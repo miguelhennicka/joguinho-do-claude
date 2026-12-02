@@ -17,13 +17,14 @@ p{display:none!important}
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · Q dash · E (ou botão direito) explosão sagrada · P pausa · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d'),W=960,H=540,GY=480;
-let viewScale=1,viewX=0,viewY=0,viewDpr=2;
+let viewScale=1,viewX=0,viewY=0,viewDpr=1;
 function resizeCanvas(){
   const vw=window.innerWidth,vh=window.innerHeight;
-  // Full HD backing resolution, while preserving the game's 16:9 logical space.
-  cv.width=1920;
-  cv.height=1080;
-  viewDpr=2;
+  // Responsive HiDPI canvas: the backing buffer matches the viewport's physical pixels.
+  // Keep the original 960x540 game coordinates and letterbox instead of cropping.
+  viewDpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(1,Math.round(vw*viewDpr));
+  cv.height=Math.max(1,Math.round(vh*viewDpr));
   viewScale=Math.min(vw/W,vh/H);
   viewX=(vw-W*viewScale)/2;
   viewY=(vh-H*viewScale)/2;
