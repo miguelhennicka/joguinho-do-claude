@@ -16,25 +16,28 @@ p{display:none!important}
 <button id="fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · Q dash · E (ou botão direito) explosão sagrada · P pausa · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
-const cv=document.getElementById('c'),X=cv.getContext('2d'),W=960,H=540,GY=480;
-let viewScale=1,viewX=0,viewY=0;
+const cv=document.getElementById('c'),X=cv.getContext('2d');
+let W=960,H=540,GY=480,viewScale=1,viewX=0,viewY=0,viewDpr=1;
 function resizeCanvas(){
-  const vw=Math.max(1,document.documentElement.clientWidth);
-  const vh=Math.max(1,document.documentElement.clientHeight);
-  // One coordinate conversion only. The canvas bitmap is in CSS pixels:
-  // at a 1920x1080 viewport it is exactly Full HD, with no extra DPR scaling.
-  cv.width=Math.round(vw);
-  cv.height=Math.round(vh);
-  viewScale=Math.min(vw/W,vh/H);
-  viewX=(vw-W*viewScale)/2;
-  viewY=(vh-H*viewScale)/2;
-  X.setTransform(viewScale,0,0,viewScale,viewX,viewY);
+  const vw=Math.max(1,window.innerWidth);
+  const vh=Math.max(1,window.innerHeight);
+  // Fill the entire viewport without letterboxing or cropping.
+  // Keep a uniform scale and adapt the logical playfield width to the viewport ratio.
+  viewScale=vh/H;
+  W=vw/viewScale;
+  GY=H-60;
+  viewX=0;viewY=0;
+  viewDpr=Math.min(window.devicePixelRatio||1,2);
+  cv.style.width=vw+'px';cv.style.height=vh+'px';
+  cv.width=Math.max(1,Math.round(vw*viewDpr));
+  cv.height=Math.max(1,Math.round(vh*viewDpr));
+  X.setTransform(viewDpr*viewScale,0,0,viewDpr*viewScale,0,0);
   X.imageSmoothingEnabled=true;
 }
 resizeCanvas();
 window.addEventListener('resize',resizeCanvas);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const keys={},M={x:480,y:200,down:false},act={};
+const keys={},M={x:W/2,y:200,down:false},act={};
 let AC;function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 // ===== Cartas (orientadas a dados) =====
@@ -88,7 +91,7 @@ function recalc(){
   const old=P.max;P.max=S.hp;P.hp+=Math.max(0,P.max-old);
 }
 function newRun(){
-  P={x:480,y:GY,vx:0,vy:0,hp:0,max:0,fuel:100,inv:0,dash:0,dcd:0,ncd:0,cd:0,face:1,own:{},syn:[],sh:0,dt:0,rt:5};
+  P={x:W/2,y:GY,vx:0,vy:0,hp:0,max:0,fuel:100,inv:0,dash:0,dcd:0,ncd:0,cd:0,face:1,own:{},syn:[],sh:0,dt:0,rt:5};
   recalc();E=[];B=[];EB=[];FX=[];TX=[];wave=0;score=0;kills=0;tm=0;rolls=3;next();
 }
 function next(){
