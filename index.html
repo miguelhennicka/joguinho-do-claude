@@ -17,18 +17,18 @@ p{display:none!important}
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · Q dash · E (ou botão direito) explosão sagrada · P pausa · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d'),W=960,H=540,GY=480;
-let viewScale=1,viewX=0,viewY=0,viewDpr=1;
+let viewScale=1,viewX=0,viewY=0;
 function resizeCanvas(){
-  const vw=window.innerWidth,vh=window.innerHeight;
-  // Responsive HiDPI canvas: the backing buffer matches the viewport's physical pixels.
-  // Keep the original 960x540 game coordinates and letterbox instead of cropping.
-  viewDpr=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.max(1,Math.round(vw*viewDpr));
-  cv.height=Math.max(1,Math.round(vh*viewDpr));
+  const vw=Math.max(1,document.documentElement.clientWidth);
+  const vh=Math.max(1,document.documentElement.clientHeight);
+  // One coordinate conversion only. The canvas bitmap is in CSS pixels:
+  // at a 1920x1080 viewport it is exactly Full HD, with no extra DPR scaling.
+  cv.width=Math.round(vw);
+  cv.height=Math.round(vh);
   viewScale=Math.min(vw/W,vh/H);
   viewX=(vw-W*viewScale)/2;
   viewY=(vh-H*viewScale)/2;
-  X.setTransform(viewDpr*viewScale,0,0,viewDpr*viewScale,viewDpr*viewX,viewDpr*viewY);
+  X.setTransform(viewScale,0,0,viewScale,viewX,viewY);
   X.imageSmoothingEnabled=true;
 }
 resizeCanvas();
