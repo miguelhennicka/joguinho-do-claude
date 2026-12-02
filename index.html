@@ -139,9 +139,9 @@ function kill(e){
 }
 function mk(t,elite){
   const D=TY[t],sc=Math.pow(1+.12*wave,1.15),left=Math.random()<.5;
-  const e={t,x:left?-30:W+30,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01),dmg:D.d,pts:D.p,mhp:D.h*sc*(elite?3:1),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(1,2.5),tele:0,oc:0,fl:0,elite,ph:rnd(0,6)};
+  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01),dmg:D.d,pts:D.p,mhp:D.h*sc*(elite?3:1),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(1,2.5),tele:0,oc:0,fl:0,elite,ph:rnd(0,6)};
   e.hp=e.mhp;if(elite){e.r*=1.25;e.dmg*=1.3}
-  e.y=rnd(60,280);if(t=='boss'){e.x=W/2;e.y=-60}E.push(e);
+  e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28}E.push(e);
 }
 function eshot(e,a,sp=260){EB.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp})}
 function hurt(d){
@@ -174,7 +174,7 @@ function update(dt){
     p.vy+=900*dt;
   }
   if(gr)p.fuel=Math.min(100,p.fuel+70*dt);else if(!up)p.fuel=Math.min(100,p.fuel+10*dt);
-  p.x=clamp(p.x+p.vx*dt,16,W-16);p.y+=p.vy*dt;if(p.y>=GY){p.y=GY;p.vy=0}if(p.y<30){p.y=30;p.vy=0}
+  p.x=clamp(p.x+p.vx*dt,52,W-52);p.y+=p.vy*dt;if(p.y>=GY){p.y=GY;p.vy=0}if(p.y<30){p.y=30;p.vy=0}
   p.hp=Math.min(p.max,p.hp+S.regen*dt);
   // tiro
   if(M.down&&p.cd<=0){
@@ -211,6 +211,8 @@ function update(dt){
         e.x+=(W/2+Math.sin(tm*.5)*300-e.x)*dt;e.y+=(140+Math.sin(tm)*40-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.6;
         if(e.cdA<=0){const ph2=e.hp<e.mhp/2,n=ph2?14:8,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*.22,230);if(ph2){Q.push({t:'flyer'},{t:'shooter'});if(spT<0)spT=0}e.cdA=2.6}break}
     }
+    // Keep flying sprites and their glow fully inside the visible playfield.
+    const edge=e.r+28;e.x=clamp(e.x,edge,W-edge);e.y=clamp(e.y,edge,GY-edge);
     if(e.t!='bomber'&&d<e.r+14)hurt(e.dmg);
   }
   E=E.filter(e=>!e.dead);
@@ -315,7 +317,7 @@ const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*clamp(v,0,1),h)}
 function draw(){
-  X.save();const sh=shake;X.translate(rnd(-sh,sh),rnd(-sh,sh));shake=Math.max(0,shake-.6);
+  X.save();const sh=shake;X.translate(rnd(-sh,sh),rnd(-sh,sh));X.beginPath();X.rect(0,0,W,H);X.clip();shake=Math.max(0,shake-.6);
   const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1535');g.addColorStop(1,'#43305a');X.fillStyle=g;X.fillRect(-20,-20,W+40,H+40);
   X.fillStyle='#ffffff90';for(const s of stars){X.fillRect(s.x,s.y,s.r,s.r)}
   X.fillStyle='#2a2038';X.fillRect(0,GY,W,H-GY);X.fillStyle='#7a69a0';X.fillRect(0,GY,W,2);
