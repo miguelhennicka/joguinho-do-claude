@@ -211,8 +211,8 @@ function update(dt){
       case 'flyer':e.x+=dx/d*v;e.y+=((p.y-70+Math.sin(tm*2+e.ph)*40)-e.y)*dt*1.5;break;
       case 'shooter':{const ds=Math.abs(dx);e.x+=(ds>340?1:ds<240?-1:0)*Math.sign(dx)*v;e.y+=(200+Math.sin(tm+e.ph)*50-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.5;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx));e.cdA=2.2}break}
       case 'boss':{
-        e.x+=(W/2+Math.sin(tm*.5)*300-e.x)*dt;e.y+=(140+Math.sin(tm)*40-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.6;
-        if(e.cdA<=0){const ph2=e.hp<e.mhp/2,n=ph2?14:8,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*.22,230);if(ph2){Q.push({t:'flyer'},{t:'shooter'});if(spT<0)spT=0}e.cdA=2.6}break}
+        e.x+=(W/2+Math.sin(tm*.5+e.bossKind)*300-e.x)*dt;e.y+=(140+Math.sin(tm*1.3+e.bossKind)*40-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.6;
+        if(e.cdA<=0){const ph2=e.hp<e.mhp/2,a0=Math.atan2(dy,dx);if(e.bossKind===1){const n=ph2?16:10;for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*.2,250)}else if(e.bossKind===2){const n=ph2?20:14;for(let i=0;i<n;i++)eshot(e,tm*.8+i*6.283/n,245)}else{for(let i=-1;i<=1;i++)eshot(e,a0+i*.18,290);if(ph2&&Q.length<45)Q.push({t:'flyer',e:1})}if(ph2&&Q.length<45){Q.push({t:'flyer'},{t:'shooter'});if(spT<0)spT=0}e.cdA=e.bossKind===2?2.05:2.45}break}
     }
     // Keep flying sprites and their glow fully inside the visible playfield.
     const edge=e.r+28;e.x=clamp(e.x,edge,W-edge);e.y=clamp(e.y,edge,GY-edge);
@@ -435,7 +435,7 @@ function draw(){
 // ===== Entrada e loop =====
 function pos(e){const r=cv.getBoundingClientRect();let mx=(e.clientX-r.left-viewX)/viewScale,my=(e.clientY-r.top-viewY)/viewScale;if(P&&scene==='play'){mx=P.x+(mx-P.x)*SETTINGS.sensitivity;my=(P.y-16)+(my-(P.y-16))*SETTINGS.sensitivity}M.x=clamp(mx,0,W);M.y=clamp(my,0,H)}
 document.getElementById('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(err){console.warn('Fullscreen não disponível',err)}});
-cv.addEventListener('pointermove',pos);
+cv.addEventListener('pointermove',e=>{pos(e);if(M.down&&scene==='options'){if(M.y>185&&M.y<235){SETTINGS.volume=clamp((M.x-(W/2-80))/260,0,1);saveSettings()}if(M.y>265&&M.y<315){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-80))/260)*1.5,.5,2);saveSettings()}}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
   pos(e);AC&&AC.resume&&AC.resume();
