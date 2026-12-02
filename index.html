@@ -142,7 +142,7 @@ function kill(e){
 }
 function mk(t,elite,kind=1){
   const D=TY[t],sc=Math.pow(1+.16*wave,1.18),left=Math.random()<.5;
-  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01),dmg:D.d,pts:D.p,mhp:D.h*sc*(elite?3:1),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,chargeT:0,chargeA:0,ph:rnd(0,6)};
+  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01),dmg:D.d,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?1:.8),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,chargeT:0,chargeA:0,ph:rnd(0,6)};
   e.hp=e.mhp;if(elite){e.r*=1.25;e.dmg*=1.3}
   e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28}E.push(e);
 }
