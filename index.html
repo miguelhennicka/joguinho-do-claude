@@ -17,6 +17,19 @@ p{display:none!important}
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · Q dash · E (ou botão direito) explosão sagrada · P pausa · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d'),W=960,H=540,GY=480;
+let viewScale=1,viewX=0,viewY=0,viewDpr=1;
+function resizeCanvas(){
+  const vw=window.innerWidth,vh=window.innerHeight;
+  viewDpr=Math.min(window.devicePixelRatio||1,2.5);
+  cv.width=Math.max(1,Math.round(vw*viewDpr));
+  cv.height=Math.max(1,Math.round(vh*viewDpr));
+  viewScale=Math.min(vw/W,vh/H);
+  viewX=(vw-W*viewScale)/2;
+  viewY=(vh-H*viewScale)/2;
+  X.setTransform(viewDpr*viewScale,0,0,viewDpr*viewScale,viewDpr*viewX,viewDpr*viewY);
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const keys={},M={x:480,y:200,down:false},act={};
 let AC;function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
@@ -294,7 +307,7 @@ function draw(){
 }
 
 // ===== Entrada e loop =====
-function pos(e){const r=cv.getBoundingClientRect();M.x=(e.clientX-r.left)*W/r.width;M.y=(e.clientY-r.top)*H/r.height}
+function pos(e){const r=cv.getBoundingClientRect();M.x=(e.clientX-r.left-viewX)/viewScale;M.y=(e.clientY-r.top-viewY)/viewScale}
 document.getElementById('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(err){console.warn('Fullscreen não disponível',err)}});
 cv.addEventListener('pointermove',pos);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
