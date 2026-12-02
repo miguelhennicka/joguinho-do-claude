@@ -6,12 +6,15 @@
 :root{--bg:#efe9dc;--fg:#1d1a16;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0c14;--fg:#ece6d8}}
 :root[data-theme="dark"]{--bg:#0d0c14;--fg:#ece6d8}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
-canvas{width:min(100%,960px);aspect-ratio:16/9;display:block;touch-action:none;cursor:crosshair;background:#1a1535}
-p{max-width:920px;padding:0 12px;opacity:.8;line-height:1.5}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;display:block}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:crosshair;background:#1a1535}
+p{display:none}
+#fullscreen{position:fixed;z-index:10;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:10px;background:#171326cc;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(5px)}
+#fullscreen:hover{background:#393052}
 </style></head><body>
 <canvas id="c" width="960" height="540"></canvas>
+<button id="fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · Q dash · E (ou botão direito) explosão sagrada · P pausa · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d'),W=960,H=540,GY=480;
@@ -191,7 +194,7 @@ function update(dt){
       case 'shooter':{const ds=Math.abs(dx);e.x+=(ds>340?1:ds<240?-1:0)*Math.sign(dx)*v;e.y+=(200+Math.sin(tm+e.ph)*50-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.5;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx));e.cdA=2.2}break}
       case 'boss':{
         e.x+=(W/2+Math.sin(tm*.5)*300-e.x)*dt;e.y+=(140+Math.sin(tm)*40-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.6;
-        if(e.cdA<=0){const ph2=e.hp<e.mhp/2,n=ph2?14:8,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*.22,230);if(ph2){Q.push({t:'runner'},{t:'runner'});if(spT<0)spT=0}e.cdA=2.6}break}
+        if(e.cdA<=0){const ph2=e.hp<e.mhp/2,n=ph2?14:8,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*.22,230);if(ph2){Q.push({t:'flyer'},{t:'shooter'});if(spT<0)spT=0}e.cdA=2.6}break}
     }
     if(e.t!='bomber'&&d<e.r+14)hurt(e.dmg);
   }
@@ -293,6 +296,7 @@ function draw(){
 
 // ===== Entrada e loop =====
 function pos(e){const r=cv.getBoundingClientRect();M.x=(e.clientX-r.left)*W/r.width;M.y=(e.clientY-r.top)*H/r.height}
+document.getElementById('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(err){console.warn('Fullscreen não disponível',err)}});
 cv.addEventListener('pointermove',pos);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
