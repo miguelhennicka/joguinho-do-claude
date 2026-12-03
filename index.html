@@ -261,7 +261,9 @@ function loadAbysProfile(){
 }
 let ABYS_PROFILE=loadAbysProfile();
 function saveAbysProfile(){try{localStorage.setItem(ABYS_PROFILE_KEY,JSON.stringify(ABYS_PROFILE))}catch(e){console.warn('Não foi possível salvar a progressão ABYSFALL',e)}}
+function isAbysAdmin(){return window.ultIsAdmin===true}
 function addFragments(amount,reason='partida'){
+ if(isAbysAdmin())return 0;
  const n=Math.max(0,Math.floor(Number(amount)||0));if(!n)return 0;
  const mult=ABYS_PROFILE.equippedAccessories.includes('fortune')?1.15:1;
  const earned=Math.max(1,Math.floor(n*mult));ABYS_PROFILE.fragments+=earned;
@@ -271,8 +273,8 @@ function purchaseAbysItem(id){
  const item=ABYS_ITEMS.find(x=>x.id===id);if(!item||item.locked)return {ok:false,reason:'Indisponível'};
  if(ABYS_PROFILE.unlocked.includes(id)||ABYS_PROFILE.owned.includes(id))return {ok:false,reason:'Já adquirido'};
  if(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId))return {ok:false,reason:'Desbloqueie a classe primeiro'};
- if(ABYS_PROFILE.fragments<item.price)return {ok:false,reason:'Fragmentos insuficientes'};
- ABYS_PROFILE.fragments-=item.price;
+ if(!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price)return {ok:false,reason:'Fragmentos insuficientes'};
+ if(!isAbysAdmin())ABYS_PROFILE.fragments-=item.price;
  if(item.kind==='class')ABYS_PROFILE.unlocked.push(id);
  else if(item.kind==='skill')ABYS_PROFILE.unlocked.push(id);
  else if(item.kind==='accessory')ABYS_PROFILE.accessories.push(id);
@@ -1345,7 +1347,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.44';
+const GAME_VERSION='ABYSFALL v1.0.45';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1701,6 +1703,39 @@ addEventListener('pointerup',()=>{M.down=false;if(coopMode&&coopRole==='guest')c
 function reroll(){if(coopMode&&(coopRole==='guest'||coopPicks.host!==null||coopPicks.guest!==null))return;if(rolls>0){rolls--;offer=roll(offer.length)}}
 
 /* ===== Loja Abissal: interface responsiva e funcional ===== */
+/* Sprites próprios em pixel art 2D: cada ID possui silhueta e paleta específicas. */
+function abysStoreSprite(id){
+ const c=document.createElement('canvas');c.width=32;c.height=32;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ const p=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)},gem=(x,y,col)=>{p(x+2,y,3,2,'#fff');p(x+1,y+2,5,4,col);p(x+2,y+6,3,2,'#44335f')},sword=(x,y,col)=>{p(x,y,3,14,'#111827');p(x+1,y,1,11,col);p(x,y+10,3,2,'#e6b95e');p(x,y+13,3,2,'#30344a')};
+ p(4,28,24,2,'#33344a');
+ switch(id){
+ case 'knight':p(10,12,12,11,'#45536a');p(12,5,9,8,'#bdc7d5');p(14,8,6,2,'#e8bc69');p(12,14,3,8,'#8998ad');p(19,14,3,8,'#8998ad');p(8,14,4,7,'#793c4c');sword(24,10,'#d9e3ee');break;
+ case 'mage':p(9,10,14,4,'#a987ed');p(12,4,9,7,'#4d3479');p(11,14,11,10,'#35275a');p(14,17,4,3,'#68d8ed');p(22,6,2,18,'#e8bc69');gem(20,2,'#68d8ed');break;
+ case 'assassin':p(9,8,15,5,'#171827');p(13,4,8,6,'#41304d');p(10,13,13,10,'#29283c');p(13,9,2,2,'#e66c79');p(20,9,2,2,'#e66c79');sword(6,12,'#d9e3ee');sword(25,12,'#d9e3ee');break;
+ case 'ranger':p(11,12,12,11,'#405a42');p(13,6,8,6,'#304631');p(15,9,4,2,'#e8bc69');p(23,7,2,16,'#88c77c');p(7,8,2,15,'#a47b4b');p(7,8,9,2,'#a47b4b');break;
+ case 'blast':for(let i=0;i<4;i++){p(15-i*3,15-i*3,2+i*6,2+i*6,i%2?'#e8bc69':'#fff0ad')}p(14,9,4,14,'#fff5ca');p(9,14,14,4,'#fff5ca');break;
+ case 'dash':p(3,13,19,3,'#68d8ed');p(8,9,17,3,'#c7f8ff');p(7,19,14,2,'#397eaa');p(19,7,8,8,'#e9ffff');break;
+ case 'chain':p(4,5,5,4,'#68d8ed');p(9,9,4,4,'#68d8ed');p(13,13,5,4,'#e6ffff');p(18,17,4,4,'#a987ed');p(22,21,5,5,'#68d8ed');break;
+ case 'relic_colossus':p(8,10,16,14,'#666b80');p(11,6,10,5,'#a3a8b6');p(11,14,10,7,'#333b50');gem(13,14,'#d2a65c');break;
+ case 'relic_iron':p(9,8,14,16,'#46566a');p(12,5,8,4,'#b8c5d5');p(12,13,8,7,'#e66c79');p(14,14,4,5,'#ffc0b2');break;
+ case 'relic_arcane':gem(12,7,'#a987ed');p(15,3,2,4,'#fff');p(8,17,16,2,'#a987ed');p(6,12,2,2,'#68d8ed');p(24,12,2,2,'#68d8ed');break;
+ case 'relic_tome':p(7,6,18,20,'#302344');p(10,8,12,16,'#b58b56');p(11,9,10,14,'#35294e');p(14,12,4,2,'#e8bc69');gem(14,19,'#a987ed');break;
+ case 'relic_shadow':p(7,9,18,14,'#171a2a');p(10,6,12,4,'#4a365e');p(10,14,12,7,'#30203f');gem(13,12,'#d18aff');break;
+ case 'relic_blade':sword(14,5,'#c7eaff');p(10,17,12,3,'#584565');p(13,20,6,5,'#e8bc69');break;
+ case 'relic_aim':p(5,15,22,2,'#a987ed');p(15,5,2,22,'#a987ed');p(9,9,14,2,'#f1e5ff');p(9,21,14,2,'#f1e5ff');gem(13,13,'#fff');break;
+ case 'relic_quiver':p(11,6,10,20,'#67482f');p(13,8,6,16,'#b58a53');for(let i=0;i<4;i++)p(12+i*2,3,1,17,'#b8c5d5');break;
+ case 'vital':p(7,11,8,3,'#e66c79');p(17,11,8,3,'#e66c79');p(6,13,20,5,'#e66c79');p(9,18,14,3,'#a82e51');break;
+ case 'fortune':p(8,11,16,12,'#e8bc69');p(10,9,12,2,'#fff0ad');p(10,23,12,2,'#8b5b27');gem(13,13,'#a46ce9');break;
+ case 'arcane_pendant':p(8,4,16,2,'#b8c5d5');p(9,6,2,8,'#b8c5d5');p(21,6,2,8,'#b8c5d5');gem(12,15,'#a987ed');break;
+ case 'shadow_boots':p(7,12,8,10,'#35304e');p(15,17,10,5,'#25223d');p(5,22,12,3,'#9a7bd5');p(16,22,12,3,'#9a7bd5');break;
+ case 'regen_relic':p(12,7,8,17,'#28634b');p(10,10,12,12,'#398f5b');p(14,12,4,8,'#c4f7a6');p(11,5,10,3,'#e8bc69');break;
+ case 'skin_ghost':case 'skin_corrupt':case 'skin_crystal':{const a=id==='skin_ghost'?'#8cb8d8':id==='skin_corrupt'?'#8b365e':'#58c8e9';p(10,12,12,12,a);p(12,5,9,8,id==='skin_ghost'?'#344e70':id==='skin_corrupt'?'#391b35':'#b7f4ff');p(14,8,2,2,'#fff');p(19,8,2,2,'#fff');p(12,15,3,7,'#293349');p(19,15,3,7,'#293349');if(id==='skin_corrupt'){p(7,13,4,8,'#e66c79');p(22,12,4,9,'#e66c79')}if(id==='skin_crystal'){p(8,11,3,8,'#c5f7ff');p(21,10,4,9,'#d9ffff')}break;}
+ case 'trail_void':for(let i=0;i<5;i++){p(3+i*4,21-i*2,5,3,'#a987ed');p(5+i*4,24-i*2,3,2,'#50378e')}gem(22,7,'#e4caff');break;
+ case 'shot_arcane':p(7,14,15,5,'#a987ed');p(10,11,11,3,'#d8baff');p(10,19,10,2,'#6e4dc3');gem(20,12,'#fff0ff');break;
+ default:gem(12,11,'#a987ed');
+ }return c.toDataURL('image/png');
+}
+function setAbysCardArt(card,id,accent){const box=document.createElement('div');box.className='as-art';box.style.setProperty('--accent',accent||'#a987ed');const img=document.createElement('img');img.alt='Pixel art: '+id.replace(/_/g,' ');img.src=abysStoreSprite(id);img.draggable=false;box.appendChild(img);card.appendChild(box);}
 function openAbysStore(tab='Classes'){
  let root=document.getElementById('abys-store');
  if(!root){
@@ -1720,10 +1755,9 @@ function openAbysStore(tab='Classes'){
   #abys-store .as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px;max-width:1450px;margin:auto}
   #abys-store .as-card{min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:14px;border:1px solid #5d5275;border-radius:14px;background:linear-gradient(155deg,#25213a,#111522 72%);box-shadow:0 8px 24px #0005;transition:transform .16s,border-color .16s}
   #abys-store .as-card:hover{transform:translateY(-3px);border-color:#b99ae8}
-  #abys-store .as-art{height:116px;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #8e79b444;border-radius:10px;background:radial-gradient(circle at 50% 48%,var(--accent,#9a77d7)44%,#29213f 45%,#111522 78%);margin-bottom:12px}
-  #abys-store .as-art:before,#abys-store .as-art:after{content:"";position:absolute;width:86px;height:86px;border:1px solid #ffffff55;transform:rotate(45deg);box-shadow:0 0 22px var(--accent,#9a77d7)}
-  #abys-store .as-art:after{width:58px;height:58px;transform:rotate(22deg);border-color:#fff8}
-  #abys-store .as-sigil{z-index:1;display:grid;place-items:center;width:58px;height:58px;border:2px solid #fff9;border-radius:50%;background:#0b0c19d9;color:#fff;font-size:30px;font-weight:900;text-shadow:0 0 12px var(--accent);box-shadow:0 0 24px var(--accent)}
+  #abys-store .as-art{height:126px;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #514d68;border-radius:5px;background:linear-gradient(180deg,#22243a,#111522 72%,#090d16);margin-bottom:12px;image-rendering:pixelated}
+  #abys-store .as-art:before{content:"";position:absolute;left:8%;right:8%;bottom:10%;height:5px;background:#080b13;box-shadow:0 4px 0 #303047}
+  #abys-store .as-art img{position:relative;z-index:1;width:116px;height:116px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #070911) drop-shadow(0 0 5px var(--accent,#9a77d7))}
   #abys-store .as-name{font-size:16px;font-weight:900;color:#f4edff;margin-bottom:6px}
   #abys-store .as-desc{font-size:12px;line-height:1.5;color:#c0bbd1;min-height:38px}
   #abys-store .as-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;color:#e3caff;font-size:12px;font-weight:800}
@@ -1731,7 +1765,7 @@ function openAbysStore(tab='Classes'){
   #abys-store .as-action:disabled{opacity:.48;cursor:default}
   #abys-store .as-status{min-height:18px;color:#b8f3d0;font-size:12px;padding:0 clamp(14px,4vw,42px) 10px}
   #abys-store .as-empty{padding:30px;text-align:center;color:#a9a2bc}
-  @media(max-width:560px){#abys-store .as-head{padding:12px}#abys-store .as-wallet{font-size:12px}#abys-store .as-close{padding:9px}#abys-store .as-tabs{padding:9px 10px}#abys-store .as-tab{padding:9px 12px;font-size:12px}#abys-store .as-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#abys-store .as-card{padding:9px}#abys-store .as-art{height:94px}#abys-store .as-name{font-size:13px}#abys-store .as-desc{font-size:11px;min-height:52px}#abys-store .as-meta{font-size:10px;flex-wrap:wrap}}
+  @media(max-width:560px){#abys-store .as-head{padding:12px}#abys-store .as-wallet{font-size:12px}#abys-store .as-close{padding:9px}#abys-store .as-tabs{padding:9px 10px}#abys-store .as-tab{padding:9px 12px;font-size:12px}#abys-store .as-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#abys-store .as-card{padding:9px}#abys-store .as-art{height:104px}#abys-store .as-art img{width:96px;height:96px}#abys-store .as-name{font-size:13px}#abys-store .as-desc{font-size:11px;min-height:52px}#abys-store .as-meta{font-size:10px;flex-wrap:wrap}}
   </style><header class="as-head"><div><div class="as-title">LOJA ABISSAL</div><div style="font-size:10px;letter-spacing:2px;color:#9386ac;margin-top:4px">FORJE SUA PRÓPRIA BUILD</div></div><div class="as-wallet">✧ <span class="as-balance">0</span> FRAGMENTOS</div><button class="as-close" type="button">VOLTAR</button></header><nav class="as-tabs"></nav><main class="as-scroll"><div class="as-intro"></div><div class="as-grid"></div></main><div class="as-status" aria-live="polite"></div>`;
   document.body.appendChild(root);
   root.querySelector('.as-close').addEventListener('click',closeAbysStore);
@@ -1743,7 +1777,7 @@ function closeAbysStore(){const r=document.getElementById('abys-store');if(r)r.s
 function renderAbysStore(tab){
  const root=document.getElementById('abys-store');if(!root)return;root._tab=tab;
  const tabs=['Classes','Habilidades','Relíquias','Acessórios','Skins','Efeitos'];
- root.querySelector('.as-balance').textContent=ABYS_PROFILE.fragments.toLocaleString('pt-BR');
+ root.querySelector('.as-balance').textContent=isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR');
  const nav=root.querySelector('.as-tabs');nav.replaceChildren();
  tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='as-tab'+(t===tab?' active':'');b.dataset.tab=t;b.textContent=t;nav.appendChild(b)});
  const grid=root.querySelector('.as-grid'),intro=root.querySelector('.as-intro');grid.replaceChildren();
@@ -1751,9 +1785,9 @@ function renderAbysStore(tab){
   intro.textContent='Escolha uma especialização permanente. Cada classe altera atributos e direciona as cartas que aparecem durante as partidas.';
   ABYS_CLASSES.forEach(item=>{
    const owned=ABYS_PROFILE.unlocked.includes(item.id),selected=ABYS_PROFILE.selectedClass===item.id;
-   const card=document.createElement('article');card.className='as-card';card.innerHTML='<div class="as-art" style="--accent:'+item.color+'"><div class="as-sigil">'+item.sigil+'</div></div><div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+'<br><b>'+item.bonus+'</b></div><div class="as-meta"><span>'+(owned?(selected?'CLASSE ATIVA':'DESBLOQUEADA'):'✧ '+item.price+' fragmentos')+'</span><span>'+item.tag+'</span></div>';
+   const card=document.createElement('article');card.className='as-card';setAbysCardArt(card,item.id,item.color);const info=document.createElement('div');info.innerHTML='<div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+'<br><b>'+item.bonus+'</b></div><div class="as-meta"><span>'+(owned?(selected?'CLASSE ATIVA':'DESBLOQUEADA'):(isAbysAdmin()?'∞ fragmentos':'✧ '+item.price+' fragmentos'))+'</span><span>'+item.tag+'</span></div>';card.appendChild(info);
    const btn=document.createElement('button');btn.className='as-action';btn.textContent=selected?'SELECIONADA':owned?'SELECIONAR':'DESBLOQUEAR';btn.disabled=selected;
-   btn.addEventListener('click',()=>{if(owned){selectAbysClass(item.id);root.querySelector('.as-status').textContent='Classe '+item.name+' selecionada.'}else if(ABYS_PROFILE.fragments>=item.price){ABYS_PROFILE.fragments-=item.price;ABYS_PROFILE.unlocked.push(item.id);selectAbysClass(item.id);saveAbysProfile();root.querySelector('.as-status').textContent='Classe '+item.name+' desbloqueada!'}else root.querySelector('.as-status').textContent='Fragmentos insuficientes.';renderAbysStore(tab)});
+   btn.addEventListener('click',()=>{if(owned){selectAbysClass(item.id);root.querySelector('.as-status').textContent='Classe '+item.name+' selecionada.'}else if(isAbysAdmin()||ABYS_PROFILE.fragments>=item.price){if(!isAbysAdmin())ABYS_PROFILE.fragments-=item.price;ABYS_PROFILE.unlocked.push(item.id);selectAbysClass(item.id);saveAbysProfile();root.querySelector('.as-status').textContent='Classe '+item.name+' desbloqueada!'}else root.querySelector('.as-status').textContent='Fragmentos insuficientes.';renderAbysStore(tab)});
    card.appendChild(btn);grid.appendChild(card);
   });return;
  }
@@ -1765,17 +1799,17 @@ function renderAbysStore(tab){
   const equipped=item.kind==='skill'&&ABYS_PROFILE.equippedSkill===item.id;
   const accessoryOn=ABYS_PROFILE.equippedAccessories.includes(item.id);
   const className=item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.name||''):'Universal';
-  card.innerHTML='<div class="as-art" style="--accent:'+(item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.color||'#9a77d7'):'#9a77d7')+'"><div class="as-sigil">'+item.sigil+'</div></div><div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+(item.classId?'<br><b>Classe: '+className+'</b>':'')+'</div><div class="as-meta"><span>'+(owned?'ADQUIRIDO':'✧ '+item.price+' fragmentos')+'</span><span>'+(equipped?'EQUIPADO':accessoryOn?'ATIVO':item.kind.toUpperCase())+'</span></div>';
+  setAbysCardArt(card,item.id,item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.color||'#9a77d7'):'#9a77d7');const info=document.createElement('div');info.innerHTML='<div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+(item.classId?'<br><b>Classe: '+className+'</b>':'')+'</div><div class="as-meta"><span>'+(owned?'ADQUIRIDO':(isAbysAdmin()?'∞ fragmentos':'✧ '+item.price+' fragmentos'))+'</span><span>'+(equipped?'EQUIPADO':accessoryOn?'ATIVO':item.kind.toUpperCase())+'</span></div>';card.appendChild(info);
   const btn=document.createElement('button');btn.className='as-action';
   if(item.kind==='skill'){
    btn.textContent=item.locked?'EM BREVE':equipped?'EQUIPADA':owned?'EQUIPAR':'COMPRAR';
    btn.disabled=item.locked||equipped;
    btn.addEventListener('click',()=>{if(owned){equipAbysSkill(item.id);root.querySelector('.as-status').textContent=item.name+' equipada na tecla E.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada!':r.reason;if(r.ok)equipAbysSkill(item.id)}renderAbysStore(tab)});
   }else if(item.kind==='accessory'){
-   btn.textContent=accessoryOn?'DESEQUIPAR':owned?'EQUIPAR':'COMPRAR';btn.disabled=!owned&&ABYS_PROFILE.fragments<item.price;
+   btn.textContent=accessoryOn?'DESEQUIPAR':owned?'EQUIPAR':'COMPRAR';btn.disabled=!owned&&!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price;
    btn.addEventListener('click',()=>{if(owned){const ok=toggleAbysAccessory(item.id);root.querySelector('.as-status').textContent=ok?(accessoryOn?'Acessório removido.':'Acessório equipado.'):'Você já está usando três acessórios.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Acessório adquirido!':r.reason}renderAbysStore(tab)});
   }else{
-   btn.textContent=owned?'ADQUIRIDO':'COMPRAR';btn.disabled=owned||item.locked||ABYS_PROFILE.fragments<item.price||(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId));
+   btn.textContent=owned?'ADQUIRIDO':'COMPRAR';btn.disabled=owned||item.locked||(!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price)||(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId));
    btn.addEventListener('click',()=>{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada e salva!':r.reason;renderAbysStore(tab)});
   }
   card.appendChild(btn);grid.appendChild(card);
@@ -1865,6 +1899,6 @@ $('ur-login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('ur-
 $('ur-logout')?.remove();const logout=document.createElement('button');logout.id='ur-logout';logout.textContent='Sair da conta';logout.style.display='none';logout.onclick=()=>signOut(auth);$('ur-account').after(logout);
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadRanking(){$('ur-list').textContent='Carregando...';try{const q=query(collection(db,'rankings'),orderBy('score','desc'),limit(50)),snap=await getDocs(q);if(snap.empty){$('ur-list').textContent='Ainda não há pontuações.';return}$('ur-list').innerHTML=snap.docs.map((d,i)=>{const v=d.data(),a=v.photoURL?'<img src="'+esc(v.photoURL)+'" alt="">':'<span class="ur-avatar">✦</span>';const sec=v.bestRunSeconds||0,round=v.bestRunWave||v.wave||0;return '<div class="ur-entry"><b>#'+(i+1)+'</b>'+a+'<div><b>'+esc(v.name||'Jogador')+'</b><div class="ur-sub">'+Math.floor(sec/60)+' min '+sec%60+' s na melhor partida · chegou à onda '+round+'</div></div><div class="ur-score">'+(v.score||0).toLocaleString('pt-BR')+' pts</div></div>'}).join('')}catch(e){$('ur-list').textContent='Não foi possível carregar. Confira as regras do Firestore.';console.error(e)}}
-onAuthStateChanged(auth,u=>{window.ultIsAdmin=!!u&&String(u.email||'').toLowerCase()==='miguelhennicka0216@gmail.com';$('ur-auth').style.display=u?'none':'grid';$('ur-account').textContent=u?'Conectado: '+(u.displayName||u.email):'Não conectado';logout.style.display=u?'block':'none';if(u)loadRanking()});
+onAuthStateChanged(auth,u=>{window.ultIsAdmin=!!u&&String(u.email||'').toLowerCase()==='miguelhennicka0216@gmail.com';const abysStore=document.getElementById('abys-store');if(abysStore&&abysStore.style.display!=='none')renderAbysStore(abysStore._tab||'Classes');$('ur-auth').style.display=u?'none':'grid';$('ur-account').textContent=u?'Conectado: '+(u.displayName||u.email):'Não conectado';logout.style.display=u?'block':'none';if(u)loadRanking()});
 window.ultFirebaseSaveRun=async(score,seconds,round=1)=>{const u=auth.currentUser;if(!u)return;try{const ref=doc(db,'rankings',u.uid),snap=await getDoc(ref),old=snap.exists()?snap.data():{},better=score>(old.score||0),bestWave=Math.max(old.bestRunWave||old.wave||0,round);await setDoc(ref,{uid:u.uid,name:u.displayName||u.email?.split('@')[0]||'Jogador',photoURL:u.photoURL||'',...(better?{score,bestRunSeconds:seconds}:{}),bestRunWave:bestWave,updatedAt:serverTimestamp()},{merge:true})}catch(e){console.error('Falha ao salvar recorde',e)}};
 </script></body></html>
