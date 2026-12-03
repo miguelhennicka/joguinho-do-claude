@@ -1,10 +1,10 @@
-# Último Serafim — Wiki
+# Abysfall — Wiki
 
 > Guia do jogo, seus sistemas, inimigos, chefes, habilidades e progressão.
 
 ## Sobre o jogo
 
-**Último Serafim** é um roguelike de ação em que você controla um serafim em uma arena celestial sombria. O objetivo é sobreviver ao maior número possível de ondas, derrotar criaturas voadoras e chefes, escolher melhorias e montar uma combinação de poderes cada vez mais forte.
+**Abysfall** é um roguelike de ação em que você controla um serafim em uma arena celestial sombria. O objetivo é sobreviver ao maior número possível de ondas, derrotar criaturas voadoras e chefes, escolher melhorias e montar uma combinação de poderes cada vez mais forte.
 
 Cada partida começa com os atributos básicos. Durante a run, as cartas escolhidas definem sua estratégia. Quando a vida chega a zero, a partida termina e sua pontuação é registrada no ranking se você estiver conectado.
 
@@ -190,4 +190,4 @@ As configurações são salvas no dispositivo.
 
 ---
 
-*Wiki da comunidade — Último Serafim.*
+*Wiki da comunidade — Abysfall.*
