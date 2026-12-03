@@ -27,17 +27,10 @@ function tintedSprite(img,color){
 function drawMagicProjectile(color,size,angle,critical=false){
   X.save();X.rotate(angle);
   const len=size*(critical?1.05:.82),thick=size*(critical?.22:.17);
-  const trail=X.createLinearGradient(-len,0,len*.35,0);
-  trail.addColorStop(0,'#ffffff00');trail.addColorStop(.38,color+'55');trail.addColorStop(1,color);
-  X.globalAlpha=.8;X.fillStyle=trail;X.beginPath();
-  X.moveTo(-len,0);X.quadraticCurveTo(-len*.45,-thick,-len*.08,-thick*.42);
-  X.lineTo(len*.32,-thick*.3);X.lineTo(len*.32,thick*.3);
-  X.lineTo(-len*.08,thick*.42);X.quadraticCurveTo(-len*.45,thick,-len,0);X.fill();
-  const orb=X.createRadialGradient(len*.18,-thick*.2,1,len*.18,0,size*.34);
-  orb.addColorStop(0,'#ffffff');orb.addColorStop(.28,color);orb.addColorStop(1,color+'00');
-  X.globalAlpha=1;X.fillStyle=orb;X.beginPath();X.arc(len*.18,0,size*.34,0,Math.PI*2);X.fill();
-  X.fillStyle='#ffffff';X.globalAlpha=.9;X.beginPath();X.ellipse(len*.2,-thick*.08,size*.12,size*.07,-.2,0,Math.PI*2);X.fill();
-  if(critical){X.strokeStyle='#fff1a8';X.lineWidth=1.5;X.globalAlpha=.85;X.beginPath();X.arc(len*.18,0,size*.43,0,Math.PI*2);X.stroke()}
+  X.globalAlpha=.55;X.fillStyle=color;X.fillRect(-len, -Math.max(1,thick*.35),len*.72,Math.max(2,thick*.7));X.fillRect(-len*.55,-thick,len*.42,Math.max(2,thick*.45));
+  X.globalAlpha=1;X.fillStyle=color;X.fillRect(-size*.08,-size*.22,size*.42,size*.44);X.fillStyle='#ffffff';X.fillRect(size*.02,-size*.12,size*.16,size*.12);
+  X.fillStyle=critical?'#fff1a8':'#d8f8ff';X.fillRect(size*.24,-size*.3,Math.max(2,size*.12),Math.max(2,size*.12));
+  if(critical){X.fillStyle='#fff1a8';X.fillRect(-size*.18,-size*.36,2,2);X.fillRect(size*.48,size*.2,2,2)}
   X.restore();return true;
 }
 function drawImpactFrame(img,x,y,size,color,progress){
@@ -673,16 +666,90 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.13';
+
+function pixelPoly(points,color){
+  X.fillStyle=color;X.beginPath();points.forEach((p,i)=>i?X.lineTo(Math.round(p[0]),Math.round(p[1])):X.moveTo(Math.round(p[0]),Math.round(p[1])));X.closePath();X.fill();
+}
+function drawPixelWorld(){
+  // Céu em faixas de cor: sem blur, mantendo a leitura dos combates.
+  const bands=['#090d20','#11142d','#1b1b3a','#242044','#302447'];
+  for(let i=0;i<bands.length;i++){X.fillStyle=bands[i];X.fillRect(0,i*92,W,94)}
+  // Lua distante e halo em anéis discretos.
+  const moonX=W*.78,moonY=104;
+  X.fillStyle='#33365b';X.fillRect(moonX-47,moonY-47,94,94);
+  X.fillStyle='#77769a';X.fillRect(moonX-39,moonY-43,78,82);
+  X.fillStyle='#c4c3c4';X.fillRect(moonX-31,moonY-37,62,68);
+  X.fillStyle='#e6d9c5';X.fillRect(moonX-24,moonY-31,48,54);
+  X.fillStyle='#a5a0b2';X.fillRect(moonX-15,moonY-18,12,8);X.fillRect(moonX+7,moonY+8,10,7);X.fillRect(moonX-24,moonY+17,9,6);
+  // Estrelas estáveis, em quatro níveis de brilho.
+  for(let i=0;i<96;i++){
+    const x=((i*137.51)%Math.max(1,W)),y=18+((i*71.7)%Math.max(1,GY-110)),q=i%7;
+    X.fillStyle=q===0?'#ffe8b0':q<3?'#8fc9e8':'#6f78a8';
+    const z=q===0?3:q<3?2:1;X.fillRect(Math.round(x),Math.round(y),z,z);
+    if(q===0){X.fillRect(x+1,y-2,1,7);X.fillRect(x-2,y+1,7,1)}
+  }
+  // Camada 1: cordilheiras e ilhas muito distantes.
+  const drift1=(tm*3)%180;
+  for(let i=-1;i<Math.ceil(W/260)+2;i++){
+    const x=i*260-drift1;
+    pixelPoly([[x,GY-118],[x+48,GY-174],[x+82,GY-153],[x+133,GY-220],[x+177,GY-163],[x+225,GY-188],[x+260,GY-120]],'#171b37');
+    pixelPoly([[x+133,GY-220],[x+177,GY-163],[x+155,GY-177],[x+140,GY-185]],'#39405f');
+    X.fillStyle='#252a4b';X.fillRect(x+40,GY-118,190,8);
+  }
+  // Camada 2: templos suspensos, deslocamento lento.
+  const drift2=(tm*8)%330;
+  for(let i=-1;i<Math.ceil(W/330)+2;i++){
+    const x=i*330-drift2+35,y=GY-205-(i%2)*28;
+    pixelPoly([[x-48,y+25],[x,y-22],[x+48,y+25]],'#252344');
+    X.fillStyle='#51466e';X.fillRect(x-48,y+25,96,9);X.fillRect(x-35,y+34,70,9);
+    X.fillStyle='#343052';X.fillRect(x-34,y+43,68,31);
+    X.fillStyle='#8d78a2';X.fillRect(x-29,y+19,7,37);X.fillRect(x+22,y+19,7,37);
+    X.fillStyle='#d5b878';X.fillRect(x-3,y+38,6,17);
+    X.fillStyle='#1b1b35';X.fillRect(x-10,y+49,20,25);
+    X.fillStyle='#3e4264';X.fillRect(x-57,y+73,114,5);
+    // fragmentos sob a ilha
+    X.fillStyle='#282743';X.fillRect(x-23,y+82,12,10);X.fillRect(x+13,y+80,8,14);
+  }
+  // Camada 3: cristais e ruínas próximas nas bordas, deixando o centro limpo.
+  const drift3=(tm*14)%240;
+  for(let i=-1;i<Math.ceil(W/240)+2;i++){
+    const x=i*240-drift3;
+    if(i%2===0){pixelPoly([[x+18,GY-78],[x+29,GY-110],[x+43,GY-91],[x+39,GY-67]],'#28758a');pixelPoly([[x+29,GY-110],[x+43,GY-91],[x+35,GY-88]],'#79d9dc');}
+    if(i%3===0){
+      X.fillStyle='#34304e';X.fillRect(x+165,GY-108,8,58);X.fillRect(x+151,GY-119,36,11);
+      X.fillStyle='#665879';X.fillRect(x+158,GY-105,6,42);X.fillRect(x+174,GY-105,6,42);
+      X.fillStyle='#d0b477';X.fillRect(x+166,GY-95,5,12);
+    }
+  }
+  // Nuvens pixeladas e pequenas partículas ambientais.
+  for(let i=0;i<7;i++){
+    const x=((i*197+tm*(8+i%3)*((i%2)?1:-1))%(W+180)+W+180)%(W+180)-90;
+    const y=85+(i*53)%230;
+    X.globalAlpha=.22;X.fillStyle='#8790b6';X.fillRect(x,y,54,7);X.fillRect(x+10,y-6,25,7);X.fillRect(x+22,y+7,37,5);X.globalAlpha=1;
+  }
+  // Chão: plataforma sólida permanece exatamente em GY para preservar colisões.
+  X.fillStyle='#171629';X.fillRect(0,GY,W,H-GY);
+  X.fillStyle='#302b49';X.fillRect(0,GY+5,W,H-GY-5);
+  X.fillStyle='#4d4566';X.fillRect(0,GY+10,W,3);
+  X.fillStyle='#83749a';
+  for(let x=0;x<W;x+=48){const n=Math.floor(x/48)%3;X.fillRect(x+5,GY+(n===1?0:2),27,3);X.fillRect(x+31,GY+8,5,2)}
+  X.fillStyle='#24213a';
+  for(let x=12;x<W;x+=73){X.fillRect(x,GY+17,18,3);X.fillRect(x+8,GY+20,11,2)}
+  X.fillStyle='#6d7890';
+  for(let x=24;x<W;x+=119){X.fillRect(x,GY-2,2,5);X.fillRect(x+2,GY-4,5,2);X.fillRect(x+8,GY+2,3,2)}
+  // Fendas ciano discretas na borda da plataforma.
+  X.fillStyle='#4e9eae';
+  for(let x=58;x<W;x+=181){X.fillRect(x,GY+4,2,5);X.fillRect(x+2,GY+7,5,2)}
+}
+
+const GAME_VERSION='ABYSFALL v1.0.14';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
 function draw(){
    cv.style.cursor=scene==='play'?'none':'default';
   X.save();const sh=SETTINGS.screenShake?shake:0;X.translate(rnd(-sh,sh),rnd(-sh,sh));X.beginPath();X.rect(0,0,W,H);X.clip();shake=Math.max(0,shake-.6);
-  const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1535');g.addColorStop(1,'#43305a');X.fillStyle=g;X.fillRect(-20,-20,W+40,H+40);
-  X.fillStyle='#ffffff90';for(const s of stars){X.fillRect(s.x,s.y,s.r,s.r)}
-  X.fillStyle='#2a2038';X.fillRect(0,GY,W,H-GY);X.fillStyle='#7a69a0';X.fillRect(0,GY,W,2);
+  drawPixelWorld();
   if(scene=='menu'){
      X.fillStyle='#080914';X.fillRect(0,0,W,H);
      const bg=X.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101329');bg.addColorStop(.55,'#251b45');bg.addColorStop(1,'#090b17');X.fillStyle=bg;X.fillRect(0,0,W,H);
