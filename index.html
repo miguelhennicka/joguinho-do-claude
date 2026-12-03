@@ -156,6 +156,8 @@ function mk(t,elite,kind=1){
 function eshot(e,a,sp=260){const k=e.t==='boss'?e.bossKind:0;const colors=['#ff3b86','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4'];const bossShot=(17.6+wave*.28)*(coopMode?1.35:1);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*sp*.9,vy:Math.sin(a)*sp*.9,d:e.t==='boss'?Math.min(36.72,bossShot):e.dmg,c:k?colors[(k-1)%6]:'#ff4d4d',r:k===4?9:k===6?7:5,type:k})}
 function spawnBossGuards(boss,count){for(let i=0;i<count;i++){mk('flyer',0);const e=E[E.length-1],a=i*6.283/count+Math.PI/5;e.x=clamp(boss.x+Math.cos(a)*105,e.r+28,W-e.r-28);e.y=clamp(boss.y+Math.sin(a)*75,e.r+28,GY-e.r-28);e.cdA=rnd(.45,1.2);e.guardShot=1}}
 function hurt(d,target=P){
+  // O administrador autenticado nunca recebe dano no personagem principal.
+  if(target===P&&window.ultIsAdmin){P.hp=P.max;P.inv=0;return}
   if(target.inv>0)return;
   if(target.sh>0){target.sh--;target.inv=.6;ring(target.x,target.y-16,40,'#9fe3ff');snd(500,.1,'sine',.04);return}
   target.hp=clamp((Number(target.hp)||0)-d,0,Math.max(1,Number(target.max)||1));target.inv=.9;shake=9;snd(110,.15,'sawtooth',.05);
@@ -163,6 +165,7 @@ function hurt(d,target=P){
   if(target.hp<=0){if(!P2||P.hp<=0&&P2.hp<=0)die();}
 }
 function die(){
+  if(window.ultIsAdmin){P.hp=P.max;return}
   scene='dead';deadT=.6;rank.push({s:score,w:wave});
   if(window.ultFirebaseSaveRun)window.ultFirebaseSaveRun(score,Math.floor(runTime));rank.sort((a,b)=>b.s-a.s);rank=rank.slice(0,5);
   try{localStorage.setItem('ult_rank',JSON.stringify(rank))}catch(e){}
@@ -175,6 +178,7 @@ function nova(){
 
 function update(dt){
   const p=P;tm+=dt;runTime+=dt;wt-=dt;
+  if(window.ultIsAdmin){P.hp=P.max;P.inv=0;}
   if(coopMode&&coopRole==='guest')return;
   if(P2&&coopMode){const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.ncd-=dt;P2.cd-=dt;if(coopInput.dash){if(P2.dcd<=0){P2.dcd=3*(1-S.cdr);P2.dash=.18;P2.inv=.4}coopInput.dash=0}if(coopInput.nova){if(P2.ncd<=0){P2.ncd=8*(1-S.cdr);ring(P2.x,P2.y-16,230,'#fff4b0');for(const e of E)if(!e.dead&&Math.hypot(e.x-P2.x,e.y-P2.y)<230)hurtE(e,30)}coopInput.nova=0}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;if(P2.dash>0){P2.vx=P2.face*650;P2.vy=0}else{P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt}P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const a=Math.atan2(coopInput.aimY-(P2.y-16),coopInput.aimX-P2.x);for(let i=0;i<S.shots;i++)pb(P2.x,P2.y-16,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620)}}
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
