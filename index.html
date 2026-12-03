@@ -1185,11 +1185,11 @@ function drawHero(p){
  const skin=ABYS_PROFILE.equippedSkin||'',grounded=p.y>=GY-2;
  const pose=!grounded?(p.vy<0?'jump':'fall'):p.inv>0?'hit':Math.abs(p.vx)>12?'run':'idle';
  const frame=pose==='run'?Math.floor(tm*12)%2:pose==='jump'?1:0;
- X.save();X.translate(Math.round(p.x),Math.round(p.y));X.scale(p.face||1,1);X.translate(-48,-132);X.scale(3,3);
+ X.save();X.translate(Math.round(p.x),Math.round(p.y));X.scale(p.face||1,1);X.translate(-16,-44);X.scale(3,3);
  paintPixelWizard(X,skin);
- if(pose==='run'){X.fillStyle='#c49a6b';X.fillRect(30,119+frame,9,3);X.fillRect(57,119+(1-frame),9,3)}
+ if(pose==='run'){X.fillStyle='#c49a6b';X.fillRect(9,40+frame,6,1);X.fillRect(19,40+(1-frame),6,1)}
  if(pose==='hit'){X.fillStyle='#ff667b';X.fillRect(28,54,3,3);X.fillRect(65,60,3,3)}
- if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=1;X.strokeRect(7,4,82,122)}
+ if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=1;X.strokeRect(3,1,26,42)}
  X.restore();
 }
 function drawCardArt(cd,x,y,w){
@@ -1783,7 +1783,7 @@ function setAbysCardArt(card,id,accent){
  const box=document.createElement('div');box.className='as-art';box.style.setProperty('--accent',accent||'#a987ed');
  if(String(id).startsWith('skin_')){
   const canvas=document.createElement('canvas');canvas.width=96;canvas.height=132;canvas.className='as-skin-preview';canvas.setAttribute('aria-label','Prévia pixel art da skin '+id);
-  const q=canvas.getContext('2d');q.imageSmoothingEnabled=false;q.fillStyle='#11172a';q.fillRect(0,0,96,132);q.fillStyle='#202b45';q.fillRect(5,5,86,122);q.fillStyle='#121a2d';q.fillRect(8,8,80,116);paintPixelWizard(q,id);box.appendChild(canvas);
+  const q=canvas.getContext('2d');q.imageSmoothingEnabled=false;q.fillStyle='#11172a';q.fillRect(0,0,96,132);q.fillStyle='#202b45';q.fillRect(5,5,86,122);q.fillStyle='#121a2d';q.fillRect(8,8,80,116);q.save();q.scale(3,3);paintPixelWizard(q,id);q.restore();box.appendChild(canvas);
  }else{const img=document.createElement('img');img.alt='Pixel art: '+id.replace(/_/g,' ');img.src=abysStoreSprite(id);img.draggable=false;box.appendChild(img)}
  card.appendChild(box);
 }
