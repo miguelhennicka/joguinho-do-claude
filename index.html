@@ -580,7 +580,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.01';
+const GAME_VERSION='ABYSFALL v1.0.02';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -786,6 +786,32 @@ function draw(){
 }
 
 // ===== Entrada e loop =====
+function openAdminCards(){
+  scene='adminCards';adminCardPage=0;
+  let root=document.getElementById('abys-admin-cards');
+  if(!root){
+    root=document.createElement('div');root.id='abys-admin-cards';
+    root.innerHTML='<style>#abys-admin-cards{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 0%,#252044 0%,#090a15 68%);color:#f4f0ff;font-family:Arial,sans-serif;display:flex;flex-direction:column;padding:22px 28px;box-sizing:border-box}#abys-admin-cards .ac-head{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;width:100%;margin:0 auto 16px}#abys-admin-cards h2{margin:0;color:#ffe0a0;font-size:clamp(19px,3vw,28px);letter-spacing:1px}#abys-admin-cards .ac-sub{color:#bdb8d2;margin-top:7px;font-size:13px}#abys-admin-cards .ac-close{background:#17182b;color:#eee;border:1px solid #766b54;border-radius:8px;padding:10px 16px;cursor:pointer}#abys-admin-cards .ac-scroll{overflow-y:auto;overscroll-behavior:contain;flex:1;width:100%;max-width:1200px;margin:0 auto;padding:12px 8px 22px;box-sizing:border-box}#abys-admin-cards .ac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;padding:8px 8px 18px}#abys-admin-cards .ac-card{appearance:none;text-align:left;min-height:142px;padding:17px 18px;background:linear-gradient(145deg,#292440,#111525);border:2px solid var(--rarity);border-radius:13px;color:#fff;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;transform-origin:center;position:relative}#abys-admin-cards .ac-card:hover,#abys-admin-cards .ac-card:focus-visible{transform:translateY(-7px) scale(1.025);box-shadow:0 12px 28px color-mix(in srgb,var(--rarity) 38%,transparent);filter:brightness(1.16);z-index:2;outline:none}#abys-admin-cards .ac-name{font-weight:800;font-size:16px;margin-bottom:8px}#abys-admin-cards .ac-rarity{font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--rarity);margin-bottom:10px;text-transform:uppercase}#abys-admin-cards .ac-desc{font-size:13px;line-height:1.45;color:#d4d1e2;min-height:38px}#abys-admin-cards .ac-pick{font-size:10px;color:#a9f2d0;font-weight:800;letter-spacing:.8px;margin-top:12px}#abys-admin-cards .ac-foot{text-align:center;color:#8f8ba4;font-size:11px;padding-top:10px}@media(max-width:560px){#abys-admin-cards{padding:16px 12px}#abys-admin-cards .ac-grid{grid-template-columns:1fr;gap:12px}#abys-admin-cards .ac-card{min-height:120px}}</style><div class="ac-head"><div><h2>ADMINISTRADOR · TESTE DE CARTAS</h2><div class="ac-sub">Todas as cartas disponíveis. Role a lista e passe o mouse para destacar; clique para iniciar a onda 1 com a habilidade.</div></div><button class="ac-close" type="button">VOLTAR</button></div><div class="ac-scroll"><div class="ac-grid"></div></div><div class="ac-foot">ESC para voltar às opções · A lista inclui todas as cartas do jogo</div>';
+    document.body.appendChild(root);
+    root.querySelector('.ac-close').addEventListener('click',closeAdminCards);
+  }
+  const grid=root.querySelector('.ac-grid');grid.replaceChildren();
+  CARDS.forEach(cd=>{
+    const card=document.createElement('button');card.type='button';card.className='ac-card';card.style.setProperty('--rarity',RAR[cd.r][1]);
+    const name=document.createElement('div');name.className='ac-name';name.textContent=cd.n;
+    const rarity=document.createElement('div');rarity.className='ac-rarity';rarity.textContent=RAR[cd.r][0];
+    const desc=document.createElement('div');desc.className='ac-desc';desc.textContent=cd.d;
+    const pick=document.createElement('div');pick.className='ac-pick';pick.textContent='CLIQUE PARA TESTAR';
+    card.append(name,rarity,desc,pick);card.addEventListener('click',()=>startAdminCard(cd.id));grid.appendChild(card);
+  });
+  root.style.display='flex';
+}
+function closeAdminCards(){const root=document.getElementById('abys-admin-cards');if(root)root.style.display='none';scene='options'}
+function startAdminCard(cardId){
+  const chosen=CARDS.find(cd=>cd.id===cardId);if(!chosen)return;
+  const root=document.getElementById('abys-admin-cards');if(root)root.style.display='none';
+  newRun();adminWaveMode=true;P.own[chosen.id]=1;recalc();P.hp=P.max;P.inv=0;
+}
 function pos(e){const r=cv.getBoundingClientRect();M.x=clamp((e.clientX-r.left-viewX)/viewScale,0,W);M.y=clamp((e.clientY-r.top-viewY)/viewScale,0,H)}
 cv.addEventListener('pointermove',e=>{pos(e);if(coopMode&&coopRole==='guest'){coopInput.aimX=M.x;coopInput.aimY=M.y}if(M.down&&scene==='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -800,7 +826,7 @@ cv.addEventListener('pointerdown',e=>{
     for(let i=0;i<items.length;i++){const col=i%cols,row=Math.floor(i/cols),x=left+col*(cardW+gap),y=top+row*(cardH+12);if(M.x>=x&&M.x<=x+cardW&&M.y>=y&&M.y<=y+cardH){const chosen=items[i];newRun();adminWaveMode=true;P.own[chosen.id]=1;recalc();P.hp=P.max;P.inv=0;M.down=false;return}}
     M.down=false;return;
   }
-  if(scene=='menu'){const ml=menuLayout(),idx=ml.ys.findIndex(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h);if(idx===0){newRun();return}if(idx===1){window.openUltRank?.();M.down=false;return}if(idx===2){scene='options';M.down=false;return}if(idx===3){window.openUltCoop?.();M.down=false;return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){adminCardPage=0;scene='adminCards'}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2-35&&M.y<=H/2+15){scene='play'}else if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2+27&&M.y<=H/2+85){if(coopMode)coopReset();scene='menu'}M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
+  if(scene=='menu'){const ml=menuLayout(),idx=ml.ys.findIndex(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h);if(idx===0){newRun();return}if(idx===1){window.openUltRank?.();M.down=false;return}if(idx===2){scene='options';M.down=false;return}if(idx===3){window.openUltCoop?.();M.down=false;return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){openAdminCards()}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2-35&&M.y<=H/2+15){scene='play'}else if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2+27&&M.y<=H/2+85){if(coopMode)coopReset();scene='menu'}M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
   else if(scene=='cards'){
     offer.forEach((cd,i)=>{const x=cardX(i);if(M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH)pick(i)});
     if(M.x>W/2-140&&M.x<W/2+140&&M.y>H-150&&M.y<H-112)reroll();
@@ -812,7 +838,7 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();keys[k]=true;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
   if(k=='e')act.nova=1;if(coopMode&&coopRole==='guest'){coopInput.keys[k]=true;if(k==='e')coopInput.nova=1}
-  if(k=='escape'){if(scene=='play')scene='pause';else if(scene=='pause')scene='play';else if(scene=='options')scene='menu';else if(scene=='adminCards')scene='options'}
+  if(k=='escape'){if(scene=='play')scene='pause';else if(scene=='pause')scene='play';else if(scene=='options')scene='menu';else if(scene=='adminCards')closeAdminCards()}
   if(k=='enter'&&(scene=='menu'||(scene=='dead'&&deadT<=0)))newRun();
   if(scene=='cards'){if(k=='r')reroll();if('1234'.includes(k)&&k)pick(+k-1)}
 });
