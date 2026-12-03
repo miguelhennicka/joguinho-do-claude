@@ -112,7 +112,7 @@ As ondas de chefe não recebem a fila normal de inimigos, mas o próprio chefe i
 
 ## Chefes
 
-Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila normal de inimigos: o chefe é o principal confronto. O jogo possui **seis chefes regulares**, em rotação contínua. A onda 15 apresenta o Titã do Impacto como o terceiro chefe regular da rotação. Ele não é classificado como chefe especial.
+Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila normal de inimigos: o chefe é o principal confronto. O jogo possui **seis chefes regulares**, em rotação contínua. A onda 15 apresenta o Titã do Impacto como o terceiro chefe regular da rotação. Ele não é classificado como chefe especial. O HUD do chefe exibe a barra de vida acima do nome, centralizados na tela.
 
 ### Rotação e padrões de ataque
 
