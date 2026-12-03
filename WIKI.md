@@ -222,3 +222,11 @@ O renderer dos inimigos foi refinado para uma grade de 2 pixels por bloco, com m
 ## Detalhamento avançado da Pixel Art (v1.0.13)
 
 Os sprites dos inimigos receberam uma camada adicional de acabamento com grade de 1 pixel: placas de armadura segmentadas, contornos internos, reflexos, máscaras, detalhes de olhos, penas individuais nas asas e elementos próprios para cada classe. Os chefes ganharam mais divisões no peitoral, ombreiras e ornamentos; Caçadores Celestes receberam asas mais definidas; Bombardeiros Astral e Atiradores receberam detalhes específicos de blindagem e foco de disparo. O efeito de dano continua localizado e não cobre o personagem com um bloco branco. A alteração é visual e mantém atributos, colisões, IA, ataques e progressão.
+
+## Direção artística e cenário Pixel Art (v1.0.14)
+
+A arena recebeu uma nova composição ambiental em pixel art, com identidade celestial sombria própria do ABYSFALL. O cenário é construído em planos de profundidade: céu em faixas de cor, lua pixelada, estrelas, cordilheiras distantes, ilhas suspensas com templos antigos, ruínas laterais, cristais, nuvens em blocos e partículas ambientais discretas. Os planos se deslocam em velocidades diferentes ao longo do tempo, criando paralaxe sem ocupar o centro da arena, que permanece livre para a leitura do combate.
+
+A plataforma ganhou uma superfície em pedra antiga com placas, rachaduras luminosas e variações de borda. A linha de colisão continua na mesma coordenada lógica; portanto, o redesenho do chão não altera pulo, gravidade, hitboxes ou movimentação. Os projéteis mágicos do jogador também passaram a usar rastros e núcleos em blocos de cor, com realces pixelados.
+
+A atualização preserva os sistemas de partida, ondas, chefes, cartas, habilidades, ranking, autenticação, modo livre, cooperação e ferramentas administrativas. O cenário é desenhado diretamente no canvas e não adiciona downloads de imagens ou spritesheets externos. Os sprites de personagens e inimigos existentes permanecem em uso; esta versão não representa ainda a substituição integral deles por spritesheets animadas novas.
