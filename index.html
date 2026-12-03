@@ -1234,7 +1234,7 @@ function drawCardArt(cd,x,y,w){
 }
 function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
 function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=margin,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
-let menuHover=[0,0,0,0,0,0];
+let menuHover=[0,0,0,0,0,0,0];
 function RR(x,y,w,h){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,10):X.rect(x,y,w,h)}
 function wrap(s,x,y,mw,lh,sz,col){X.font=sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';let l='';for(const w of s.split(' ')){if(X.measureText(l+w).width>mw){T(l,x,y,sz,col);y+=lh;l=''}l+=w+' '}T(l,x,y,sz,col);return y}
 function cardFitText(s,cx,y,mw,sz,col,bold=false){
@@ -1768,7 +1768,7 @@ function renderAbysStore(tab){
   card.innerHTML='<div class="as-art" style="--accent:'+(item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.color||'#9a77d7'):'#9a77d7')+'"><div class="as-sigil">'+item.sigil+'</div></div><div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+(item.classId?'<br><b>Classe: '+className+'</b>':'')+'</div><div class="as-meta"><span>'+(owned?'ADQUIRIDO':'✧ '+item.price+' fragmentos')+'</span><span>'+(equipped?'EQUIPADO':accessoryOn?'ATIVO':item.kind.toUpperCase())+'</span></div>';
   const btn=document.createElement('button');btn.className='as-action';
   if(item.kind==='skill'){
-   btn.textContent=equipped?'EQUIPADA':owned?'EQUIPAR':'COMPRAR';
+   btn.textContent=item.locked?'EM BREVE':equipped?'EQUIPADA':owned?'EQUIPAR':'COMPRAR';
    btn.disabled=item.locked||equipped;
    btn.addEventListener('click',()=>{if(owned){equipAbysSkill(item.id);root.querySelector('.as-status').textContent=item.name+' equipada na tecla E.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada!':r.reason;if(r.ok)equipAbysSkill(item.id)}renderAbysStore(tab)});
   }else if(item.kind==='accessory'){
