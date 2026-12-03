@@ -185,7 +185,7 @@ function update(dt){
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;if(M.down&&P.hp>0)p.face=M.x>=P.x?1:-1;
   p.dash-=dt;p.inv-=dt;p.dcd-=dt;p.ncd-=dt;p.cd-=dt;
   if(act.dash){act.dash=0;if(p.dcd<=0){p.dcd=3*(1-S.cdr);p.dash=.18;p.inv=.4;p.face=ax||p.face;snd(300,.12,'triangle',.04)}}
-  if(act.nova){act.nova=0;p._novaAnimUntil=tm+.62;nova()}
+  if(act.nova){act.nova=0;nova()}
   const jump=P.hp>0&&(keys.w||keys[' ']||keys.arrowup),gr=p.y>=GY;
   if(p.dash>0){p.vx=p.face*650;p.vy=0}else{
     p.vx=ax*S.spd;
@@ -372,14 +372,12 @@ function drawHeroFallback(p){
   X.restore();
 }
 // Spritesheets do mago principal (quadros de 231x190 px).
-const HERO_FRAME_W=231,HERO_FRAME_H=190,HERO_SCALE=.55;
+const HERO_FRAME_W=231,HERO_FRAME_H=190,HERO_SCALE=.75;
 const HERO_ANIMS={
   idle:{file:'Idle.png',frames:6,fps:7,loop:true},
   run:{file:'Run.png',frames:8,fps:12,loop:true},
   jump:{file:'Jump.png',frames:2,fps:8,loop:false},
   fall:{file:'Fall.png',frames:2,fps:6,loop:true},
-  attack1:{file:'Attack2.png',frames:8,fps:13,loop:true}, // Attack1 de corpo a corpo desativado; usar apenas magia à distância.
-  attack2:{file:'Attack2.png',frames:8,fps:13,loop:true},
   hit:{file:'Hit.png',frames:4,fps:12,loop:false},
   death:{file:'Death.png',frames:7,fps:8,loop:false}
 };
@@ -392,8 +390,6 @@ function drawHero(p){
   let name='idle';
   if(scene==='dead'&&p.hp<=0)name='death';
   else if(p.inv>0&&p.dash<=0)name='hit';
-  else if(p._novaAnimUntil>tm)name='attack2';
-  else if(M.down&&p.hp>0)name='attack2';
   else if(!grounded)name=p.vy<0?'jump':'fall';
   else if(Math.abs(p.vx)>12)name='run';
   const anim=HERO_ANIMS[name],img=HERO_IMAGES[name];
