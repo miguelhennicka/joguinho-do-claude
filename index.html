@@ -592,7 +592,6 @@ function draw(){
   X.fillStyle='#2a2038';X.fillRect(0,GY,W,H-GY);X.fillStyle='#7a69a0';X.fillRect(0,GY,W,2);
   if(scene=='menu'){
      X.fillStyle='#080914';X.fillRect(0,0,W,H);
-     X.save();X.font='600 11px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.textAlign='right';X.textBaseline='top';X.fillStyle='#bdb6d5';X.fillText(GAME_VERSION,W-22,18);X.restore();
      const bg=X.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101329');bg.addColorStop(.55,'#251b45');bg.addColorStop(1,'#090b17');X.fillStyle=bg;X.fillRect(0,0,W,H);
      X.save();X.globalAlpha=.18;for(let i=0;i<7;i++){X.strokeStyle=i%2?'#7f76d9':'#e9c777';X.lineWidth=1;X.beginPath();X.ellipse(W/2,H/2,100+i*65,45+i*35,tm*.03,0,7);X.stroke()}X.restore();
      X.fillStyle='#ffffff';for(const st of stars){X.globalAlpha=.35+Math.sin(tm*2+st.x)*.25;X.fillRect(st.x,st.y,st.r,st.r)}X.globalAlpha=1;
@@ -791,26 +790,40 @@ function openAdminCards(){
   let root=document.getElementById('abys-admin-cards');
   if(!root){
     root=document.createElement('div');root.id='abys-admin-cards';
-    root.innerHTML='<style>#abys-admin-cards{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 0%,#252044 0%,#090a15 68%);color:#f4f0ff;font-family:Arial,sans-serif;display:flex;flex-direction:column;padding:22px 28px;box-sizing:border-box}#abys-admin-cards .ac-head{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;width:100%;margin:0 auto 16px}#abys-admin-cards h2{margin:0;color:#ffe0a0;font-size:clamp(19px,3vw,28px);letter-spacing:1px}#abys-admin-cards .ac-sub{color:#bdb8d2;margin-top:7px;font-size:13px}#abys-admin-cards .ac-close{background:#17182b;color:#eee;border:1px solid #766b54;border-radius:8px;padding:10px 16px;cursor:pointer}#abys-admin-cards .ac-scroll{overflow-y:auto;overscroll-behavior:contain;flex:1;width:100%;max-width:1200px;margin:0 auto;padding:12px 8px 22px;box-sizing:border-box}#abys-admin-cards .ac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;padding:8px 8px 18px}#abys-admin-cards .ac-card{appearance:none;text-align:left;min-height:142px;padding:17px 18px;background:linear-gradient(145deg,#292440,#111525);border:2px solid var(--rarity);border-radius:13px;color:#fff;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;transform-origin:center;position:relative}#abys-admin-cards .ac-card:hover,#abys-admin-cards .ac-card:focus-visible{transform:translateY(-7px) scale(1.025);box-shadow:0 12px 28px color-mix(in srgb,var(--rarity) 38%,transparent);filter:brightness(1.16);z-index:2;outline:none}#abys-admin-cards .ac-name{font-weight:800;font-size:16px;margin-bottom:8px}#abys-admin-cards .ac-rarity{font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--rarity);margin-bottom:10px;text-transform:uppercase}#abys-admin-cards .ac-desc{font-size:13px;line-height:1.45;color:#d4d1e2;min-height:38px}#abys-admin-cards .ac-pick{font-size:10px;color:#a9f2d0;font-weight:800;letter-spacing:.8px;margin-top:12px}#abys-admin-cards .ac-foot{text-align:center;color:#8f8ba4;font-size:11px;padding-top:10px}@media(max-width:560px){#abys-admin-cards{padding:16px 12px}#abys-admin-cards .ac-grid{grid-template-columns:1fr;gap:12px}#abys-admin-cards .ac-card{min-height:120px}}</style><div class="ac-head"><div><h2>ADMINISTRADOR · TESTE DE CARTAS</h2><div class="ac-sub">Todas as cartas disponíveis. Role a lista e passe o mouse para destacar; clique para iniciar a onda 1 com a habilidade.</div></div><button class="ac-close" type="button">VOLTAR</button></div><div class="ac-scroll"><div class="ac-grid"></div></div><div class="ac-foot">ESC para voltar às opções · A lista inclui todas as cartas do jogo</div>';
+    root.innerHTML='<style>#abys-admin-cards{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 0%,#252044 0%,#090a15 68%);color:#f4f0ff;font-family:Arial,sans-serif;display:flex;flex-direction:column;padding:20px 26px;box-sizing:border-box}#abys-admin-cards .ac-head{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1250px;width:100%;margin:0 auto 14px}#abys-admin-cards h2{margin:0;color:#ffe0a0;font-size:clamp(19px,3vw,28px);letter-spacing:1px}#abys-admin-cards .ac-sub{color:#bdb8d2;margin-top:6px;font-size:13px}#abys-admin-cards .ac-close,#abys-admin-cards .ac-round{background:#17182b;color:#eee;border:1px solid #766b85;border-radius:8px;padding:10px 13px}#abys-admin-cards .ac-close{cursor:pointer}#abys-admin-cards .ac-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1250px;width:100%;margin:0 auto 12px}#abys-admin-cards .ac-tools label{font-size:12px;color:#c8c2dc;font-weight:700}#abys-admin-cards .ac-cats{display:flex;gap:8px;flex-wrap:wrap}#abys-admin-cards .ac-cat{border:1px solid #514b68;background:#151629;color:#d5d0e5;border-radius:20px;padding:8px 13px;cursor:pointer;font-size:12px;font-weight:700}#abys-admin-cards .ac-cat.active{background:#59467f;border-color:#c8a7ff;color:#fff}#abys-admin-cards .ac-scroll{overflow-y:auto;overscroll-behavior:contain;flex:1;width:100%;max-width:1250px;margin:0 auto;padding:8px 8px 20px;box-sizing:border-box}#abys-admin-cards .ac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;padding:8px}#abys-admin-cards .ac-card{appearance:none;text-align:left;min-height:142px;padding:17px 18px;background:linear-gradient(145deg,#292440,#111525);border:2px solid var(--rarity);border-radius:13px;color:#fff;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;transform-origin:center;position:relative}#abys-admin-cards .ac-card:hover,#abys-admin-cards .ac-card:focus-visible{transform:translateY(-7px) scale(1.025);box-shadow:0 12px 28px color-mix(in srgb,var(--rarity) 38%,transparent);filter:brightness(1.16);z-index:2;outline:none}#abys-admin-cards .ac-name{font-weight:800;font-size:16px;margin-bottom:8px}#abys-admin-cards .ac-rarity{font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--rarity);margin-bottom:10px;text-transform:uppercase}#abys-admin-cards .ac-desc{font-size:13px;line-height:1.45;color:#d4d1e2;min-height:38px}#abys-admin-cards .ac-pick{font-size:10px;color:#a9f2d0;font-weight:800;letter-spacing:.8px;margin-top:12px}#abys-admin-cards .ac-foot{text-align:center;color:#8f8ba4;font-size:11px;padding-top:9px}@media(max-width:560px){#abys-admin-cards{padding:14px 10px}#abys-admin-cards .ac-head{align-items:flex-start}#abys-admin-cards .ac-grid{grid-template-columns:1fr;gap:12px}#abys-admin-cards .ac-card{min-height:120px}}</style><div class="ac-head"><div><h2>ADMINISTRADOR · TESTE DE CARTAS</h2><div class="ac-sub">Filtre por classe, escolha a rodada e clique na habilidade para iniciar o teste.</div></div><button class="ac-close" type="button">VOLTAR</button></div><div class="ac-tools"><div class="ac-cats"></div><label for="abys-admin-round">RODADA</label><select class="ac-round" id="abys-admin-round"></select></div><div class="ac-scroll"><div class="ac-grid"></div></div><div class="ac-foot">Passe o mouse para destacar a carta · Clique para começar com a habilidade selecionada</div>';
     document.body.appendChild(root);
     root.querySelector('.ac-close').addEventListener('click',closeAdminCards);
+    const round=root.querySelector('.ac-round');
+    for(let n=1;n<=200;n++){const op=document.createElement('option');op.value=String(n);op.textContent='Onda '+n;round.appendChild(op)}
+    root._adminCategory='Todas';
+    const cats=[['Todas',()=>true],['Summoner',cd=>cd.t.includes('invoc')],['Vida',cd=>cd.t.includes('defesa')],['Dano',cd=>['proj','crit','fogo','gelo','veneno','raio'].some(t=>cd.t.includes(t))],['Utilidade',cd=>cd.t.includes('util')]];
+    const catBox=root.querySelector('.ac-cats');
+    cats.forEach(([name])=>{const b=document.createElement('button');b.type='button';b.className='ac-cat'+(name==='Todas'?' active':'');b.textContent=name;b.addEventListener('click',()=>{root._adminCategory=name;catBox.querySelectorAll('.ac-cat').forEach(x=>x.classList.toggle('active',x===b));renderAdminCards()});catBox.appendChild(b)});
+    root._adminFilters=cats;
   }
+  root.querySelector('.ac-round').value='1';
+  renderAdminCards();root.style.display='flex';
+}
+function renderAdminCards(){
+  const root=document.getElementById('abys-admin-cards');if(!root)return;
+  const selected=root._adminFilters.find(([name])=>name===root._adminCategory)||root._adminFilters[0];
   const grid=root.querySelector('.ac-grid');grid.replaceChildren();
-  CARDS.forEach(cd=>{
+  CARDS.filter(selected[1]).forEach(cd=>{
     const card=document.createElement('button');card.type='button';card.className='ac-card';card.style.setProperty('--rarity',RAR[cd.r][1]);
     const name=document.createElement('div');name.className='ac-name';name.textContent=cd.n;
     const rarity=document.createElement('div');rarity.className='ac-rarity';rarity.textContent=RAR[cd.r][0];
     const desc=document.createElement('div');desc.className='ac-desc';desc.textContent=cd.d;
     const pick=document.createElement('div');pick.className='ac-pick';pick.textContent='CLIQUE PARA TESTAR';
-    card.append(name,rarity,desc,pick);card.addEventListener('click',()=>startAdminCard(cd.id));grid.appendChild(card);
+    card.append(name,rarity,desc,pick);card.addEventListener('click',()=>startAdminCard(cd.id,Number(root.querySelector('.ac-round').value)||1));grid.appendChild(card);
   });
-  root.style.display='flex';
 }
 function closeAdminCards(){const root=document.getElementById('abys-admin-cards');if(root)root.style.display='none';scene='options'}
-function startAdminCard(cardId){
+function startAdminCard(cardId,targetRound=1){
   const chosen=CARDS.find(cd=>cd.id===cardId);if(!chosen)return;
   const root=document.getElementById('abys-admin-cards');if(root)root.style.display='none';
   newRun();adminWaveMode=true;P.own[chosen.id]=1;recalc();P.hp=P.max;P.inv=0;
+  const desired=Math.max(1,Math.min(200,Math.floor(Number(targetRound)||1)));
+  if(desired>1){wave=desired-1;next();P.hp=P.max;P.inv=0}
 }
 function pos(e){const r=cv.getBoundingClientRect();M.x=clamp((e.clientX-r.left-viewX)/viewScale,0,W);M.y=clamp((e.clientY-r.top-viewY)/viewScale,0,H)}
 cv.addEventListener('pointermove',e=>{pos(e);if(coopMode&&coopRole==='guest'){coopInput.aimX=M.x;coopInput.aimY=M.y}if(M.down&&scene==='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}}});
