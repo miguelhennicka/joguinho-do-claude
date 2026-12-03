@@ -73,7 +73,7 @@ const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:
 let scene='menu',P,S=base(),E=[],B=[],EB=[],FX=[],TX=[],Q=[],wave=0,spT=0,score=0,kills=0,tm=0,runTime=0,shake=0,offer=[],rolls=3,wt=0,deadT=0,rank=[];
 try{rank=JSON.parse(localStorage.getItem('ult_rank')||'[]')}catch(e){}
 const stars=Array.from({length:70},()=>({x:rnd(0,W),y:rnd(0,GY),r:rnd(.5,1.6)}));
-const TY={flyer:{h:30,sp:112,r:12,d:20,p:12,c:'#edae49',fly:1},shooter:{h:62,sp:82,r:14,d:28,p:20,c:'#66a182',fly:1},boss:{h:1250,sp:72,r:46,d:42,p:500,c:'#a0204a',fly:1}};
+const TY={flyer:{h:30,sp:112,r:12,d:20,p:12,c:'#edae49',fly:1},shooter:{h:62,sp:82,r:14,d:28,p:20,c:'#66a182',fly:1},hunter:{h:105,sp:105,r:16,d:24,p:30,c:'#55c9ed',fly:1},artillery:{h:145,sp:58,r:19,d:20,p:38,c:'#d18cff',fly:1},boss:{h:1250,sp:78,r:46,d:48,p:650,c:'#a0204a',fly:1}};
 
 function recalc(){
   S=base();const tc={};
@@ -85,7 +85,7 @@ function recalc(){
   if(n('defesa')>=4){S.thorns*=2;S.shield++;P.syn.push('Fortaleza: espinhos x2 e +1 escudo')}
   if(n('veneno')>=3){S.peste=1;P.syn.push('Peste: veneno contagia ao matar')}
   if(n('proj')>=6){S.shots++;P.syn.push('Metralha: +1 projétil')}
-  S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2);const old=P.max;P.max=S.hp;P.hp+=Math.max(0,P.max-old);
+  S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2);const old=P.max;P.max=S.hp;P.hp+=Math.max(0,P.max-old);
 }
 function newRun(){
   runTime=0;
@@ -93,7 +93,7 @@ function newRun(){
   recalc();E=[];B=[];EB=[];FX=[];TX=[];wave=0;score=0;kills=0;tm=0;rolls=3;next();
 }
 function next(){
-  wave++;wt=2;const av=['flyer'];if(wave>=3)av.push('shooter');
+  wave++;wt=2;const av=['flyer'];if(wave>=3)av.push('shooter');if(wave>=8)av.push('hunter');if(wave>=12)av.push('artillery');if(wave>=20){av.push('hunter','artillery');}
   const boss=wave%5==0;let n=boss?0:Math.min(34,Math.floor((5+wave*1.8)*.8));Q=[];
   for(let i=0;i<n;i++)Q.push({t:av[Math.floor(Math.random()*av.length)]});
   if(wave%4==0&&!boss)Q.unshift({t:av[av.length-1],e:1});
@@ -140,7 +140,7 @@ function kill(e){
 }
 function mk(t,elite,kind=1){
   const D=TY[t],sc=Math.pow(1+.16*wave,1.18),left=Math.random()<.5;
-  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9,dmg:D.d*.8,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6:.64),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,chargeT:0,chargeA:0,ph:rnd(0,6),minionsSpawned:0};
+  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9,dmg:D.d*(t==='boss'&&wave>=20?1.18:.8),pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6*(wave>=20?1.9:1):.64),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,chargeT:0,chargeA:0,ph:rnd(0,6),minionsSpawned:0};
   e.hp=e.mhp;if(elite){e.r*=1.25;e.dmg*=1.3}
   e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28}E.push(e);if(t==='boss')spawnBossGuards(e,5);
 }
@@ -211,6 +211,8 @@ function update(dt){
     switch(e.t){
       case 'flyer':e.x+=dx/d*v;e.y+=((p.y-70+Math.sin(tm*2+e.ph)*40)-e.y)*dt*1.5;if(e.guardShot){e.cdA-=dt;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx),235);e.cdA=rnd(1.5,2.1)}}break;
       case 'shooter':{const ds=Math.abs(dx);e.x+=(ds>340?1:ds<240?-1:0)*Math.sign(dx)*v;e.y+=(200+Math.sin(tm+e.ph)*50-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.5;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx));e.cdA=2.2}break}
+      case 'hunter':{e.x+=(Math.sin(tm*1.5+e.ph)*.7+Math.sign(dx)*.25)*v;e.y+=(clamp(p.y-115+Math.sin(tm*2+e.ph)*65,75,GY-100)-e.y)*dt*1.25;e.cdA-=dt*sl;e.tele=e.cdA<.8;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*205,vy:Math.sin(a)*205,d:16,r:7,c:'#65e7ff',homing:1,turn:1.25});e.cdA=rnd(2.5,3.1)}break}
+      case 'artillery':{e.x+=(Math.abs(dx)>410?Math.sign(dx):Math.abs(dx)<300?-Math.sign(dx):0)*v;e.y+=(145+Math.sin(tm*.8+e.ph)*55-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.9;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*175,vy:Math.sin(a)*175,d:20,r:14,c:'#d18cff',heavy:1});e.cdA=rnd(3,3.6)}break}
       case 'boss':{
         e.cdA-=dt*sl;e.tele=e.cdA<.65;const a0=Math.atan2(dy,dx),ph2=e.hp<e.mhp/2;
         if(e.bossKind===6&&e.chargeT>0){e.chargeT-=dt;e.x+=Math.cos(e.chargeA)*520*dt;e.y+=Math.sin(e.chargeA)*520*dt}else{e.x+=(W/2+Math.sin(tm*.5+e.bossKind)*300-e.x)*dt;e.y+=(140+Math.sin(tm*1.3+e.bossKind)*40-e.y)*dt}
@@ -221,7 +223,7 @@ function update(dt){
     const contactD=Math.hypot(e.x-p.x,e.y-(p.y-16));if(e.t!='bomber'&&contactD<e.r+20)hurt(e.dmg);
   }
   E=E.filter(e=>!e.dead);
-  for(const b of EB){b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.hypot(b.x-p.x,b.y-(p.y-16))<b.r+12){b.dead=1;hurt(b.d||18)}if(b.x<-30||b.x>W+30||b.y>GY+20||b.y<-50)b.dead=1}
+  for(const b of EB){if(b.homing){const target=Math.atan2(p.y-16-b.y,p.x-b.x),current=Math.atan2(b.vy,b.vx);let diff=Math.atan2(Math.sin(target-current),Math.cos(target-current));const a=current+clamp(diff,-b.turn*dt,b.turn*dt),speed=205;b.vx=Math.cos(a)*speed;b.vy=Math.sin(a)*speed}b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.hypot(b.x-p.x,b.y-(p.y-16))<b.r+12){b.dead=1;hurt(b.d||18)}if(b.x<-30||b.x>W+30||b.y>GY+20||b.y<-50)b.dead=1}
   EB=EB.filter(b=>!b.dead);
   // ondas
   spT-=dt;if(spT<=0&&Q.length&&E.length<28){const q=Q.shift();mk(q.t,q.e,q.kind||1);spT=Math.max(.35,.95-wave*.018)}
@@ -262,6 +264,8 @@ function drawEnemy(e){
     X.beginPath();X.moveTo(e.r*.7,-e.r*.15);X.lineTo(e.r*1.3,-e.r*.6);X.lineTo(e.r*.85,e.r*.55);X.lineTo(e.r*.25,e.r*.3);X.fill();
     X.fillStyle=['#ff5baf','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4'][((e.bossKind||1)-1)%6];X.beginPath();X.ellipse(0,-e.r*.05,e.r*.28,e.r*.42,0,0,7);X.fill();
     X.fillStyle='#fff4ff';X.fillRect(-e.r*.28,-e.r*.2,e.r*.18,5);X.fillRect(e.r*.1,-e.r*.2,e.r*.18,5);
+  }else if(e.t==='hunter'){X.fillStyle='#12364a';X.beginPath();X.moveTo(-e.r,-e.r*.3);X.lineTo(-e.r*.25,-e.r*1.1);X.lineTo(e.r*.8,-e.r*.8);X.lineTo(e.r,e.r*.2);X.lineTo(0,e.r);X.lineTo(-e.r,e.r*.35);X.closePath();X.fill();X.fillStyle=col;X.beginPath();X.arc(0,0,e.r*.62,0,7);X.fill();X.fillStyle='#c8f8ff';X.beginPath();X.arc(0,-2,4,0,7);X.fill();drawWing(-e.r*.55,0,.42,0,'#65e7ff');drawWing(e.r*.55,0,.42,1,'#65e7ff');
+  }else if(e.t==='artillery'){X.fillStyle='#38234e';X.beginPath();X.arc(0,0,e.r,0,7);X.fill();X.fillStyle=col;X.beginPath();X.arc(0,0,e.r*.68,0,7);X.fill();X.strokeStyle='#f1d7ff';X.lineWidth=3;X.beginPath();X.arc(0,0,e.r*.42,0,7);X.stroke();X.fillStyle='#fff';X.beginPath();X.arc(0,0,4,0,7);X.fill();drawWing(-e.r*.5,-4,.35,0,'#dcb4ff');drawWing(e.r*.5,-4,.35,1,'#dcb4ff');
   }else if(e.t==='shooter'){
     X.fillStyle='#183b3a';X.beginPath();X.moveTo(0,-e.r*1.2);X.lineTo(e.r*.9,-e.r*.35);X.lineTo(e.r*.7,e.r*.65);X.lineTo(0,e.r);X.lineTo(-e.r*.7,e.r*.65);X.lineTo(-e.r*.9,-e.r*.35);X.closePath();X.fill();
     X.fillStyle=col;X.beginPath();X.ellipse(0,0,e.r*.72,e.r*.9,0,0,7);X.fill();
@@ -482,7 +486,7 @@ const style=document.createElement('style');style.textContent=`#ult-rank-panel{d
 document.head.append(style);document.body.append(panel);const $=id=>panel.querySelector('#'+id),msg=t=>$('ur-message').textContent=t;
 window.openUltRank=()=>{panel.classList.add('open');loadRanking()};$('ur-close').onclick=()=>panel.classList.remove('open');
 $('ur-google').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());msg('Login Google realizado.')}catch(e){msg('Erro no login: '+e.message)}};
-$('ur-register').onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$('ur-email').value.trim(),$('ur-pass').value);const n=$('ur-name').value.trim();if(n)await updateProfile(c.user,{displayName:n});msg('Conta criada!')}catch(e){msg('Erro: '+e.message)}};
+$('ur-register').onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$('ur-email').value.trim(),$('ur-pass').value);const n=$('ur-name').value.trim();if(!n){await c.user.delete();throw new Error('Informe seu nome para criar a conta.')}await updateProfile(c.user,{displayName:n});msg('Conta criada!')}catch(e){msg('Erro: '+e.message)}};
 $('ur-login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('ur-email').value.trim(),$('ur-pass').value);msg('Login realizado.')}catch(e){msg('Erro: '+e.message)}};
 $('ur-logout')?.remove();const logout=document.createElement('button');logout.id='ur-logout';logout.textContent='Sair da conta';logout.style.display='none';logout.onclick=()=>signOut(auth);$('ur-account').after(logout);
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
