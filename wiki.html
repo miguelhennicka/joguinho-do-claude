@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a12">
+<title>Wiki | ABYSFALL</title>
+<style>
+:root{color-scheme:dark;--bg:#090a12;--panel:#111522;--line:#343448;--text:#e9e6dc;--muted:#aaa9bd;--gold:#e2c27b;--violet:#b9a0ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#292044 0,#10111e 42%,var(--bg) 78%);color:var(--text);font:16px/1.7 system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090a12ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.head{max-width:1100px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:900;letter-spacing:3px;color:var(--gold);text-decoration:none;font-size:20px}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+nav a,.back{color:var(--text);text-decoration:none;border:1px solid #49445e;border-radius:8px;padding:7px 12px;font-size:13px}
+nav a:hover,.back:hover{border-color:var(--gold);color:var(--gold)}
+main{max-width:1000px;margin:34px auto;padding:0 20px 70px}
+.hero{padding:28px 30px;margin-bottom:24px;background:linear-gradient(130deg,#211d35,#121522);border:1px solid #4a405f;border-radius:14px}
+.hero .eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px;font-weight:800}
+.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.1;margin:8px 0;color:#f5efdf;letter-spacing:2px}
+.hero p{margin:0;color:#c4c0d2}
+#content{background:#0e111b;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,38px);overflow-wrap:anywhere}
+#content h1{display:none}
+#content h2{margin:36px 0 12px;padding-bottom:8px;border-bottom:1px solid #393449;color:var(--gold);font-size:25px;line-height:1.3}
+#content h3{margin:25px 0 8px;color:var(--violet);font-size:19px}
+#content p{margin:10px 0;color:#d5d2dc}
+#content strong{color:#fff0c8}
+#content a{color:#a9d9ff}
+#content ul,#content ol{padding-left:25px;color:#d5d2dc}
+#content li{margin:5px 0}
+#content blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--violet);background:#191829;color:#c9c2dc}
+#content hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.table-wrap{width:100%;overflow-x:auto;margin:16px 0}
+#content table{border-collapse:collapse;width:100%;min-width:440px;font-size:14px}
+#content th,#content td{padding:9px 12px;border:1px solid #39394b;text-align:left}
+#content th{background:#222039;color:var(--gold)}
+#content td{background:#111522}
+#content img{display:block;max-width:min(100%,520px);max-height:330px;object-fit:contain;margin:18px auto;padding:12px;background:#090b14;border:1px solid #35344a;border-radius:10px;image-rendering:pixelated}
+#content code{background:#242337;color:#d8c7ff;padding:2px 6px;border-radius:4px}
+.status{padding:18px;border:1px solid #514766;border-radius:9px;background:#171525;color:#d8cfff}
+footer{text-align:center;color:#77798d;padding:24px;font-size:12px}
+@media(max-width:600px){.head{align-items:flex-start;flex-direction:column}.hero{padding:22px 18px}main{margin-top:20px;padding-inline:12px}#content{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="head"><a class="brand" href="index.html">ABYSFALL</a><nav><a href="index.html">Voltar ao jogo</a><a href="WIKI.md">Arquivo original</a></nav></div></header>
+<main>
+<section class="hero"><div class="eyebrow">GUIA OFICIAL DA COMUNIDADE</div><h1>WIKI</h1><p>Inimigos, chefes, habilidades, modos de jogo e progressão.</p></section>
+<article id="content"><div class="status" id="status">Carregando o conteúdo da Wiki…</div></article>
+</main>
+<footer>ABYSFALL · Wiki do jogo</footer>
+<script>
+const root=document.getElementById('content');
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function inline(s){
+ let out=esc(s);
+ out=out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(_,alt,src)=>'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(alt)+'">');
+ out=out.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+|[^)]+)\)/g,(_,label,url)=>'<a href="'+esc(url)+'">'+label+'</a>');
+ out=out.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+ return out;
+}
+function render(md){
+ const lines=md.replace(/\r/g,'').split('\n');let html='',i=0;
+ while(i<lines.length){
+  const line=lines[i],trim=line.trim();
+  if(!trim){i++;continue}
+  if(/^---+$/.test(trim)){html+='<hr>';i++;continue}
+  if(/^#{1,6}\s/.test(trim)){const n=trim.match(/^#+/)[0].length;const t=trim.slice(n).trim();if(n===1){i++;continue}html+='<h'+n+'>'+inline(t)+'</h'+n+'>';i++;continue}
+  if(trim.startsWith('>')){let b=[];while(i<lines.length&&lines[i].trim().startsWith('>'))b.push(lines[i++].trim().replace(/^>\s?/,'').trim());html+='<blockquote>'+b.map(inline).join('<br>')+'</blockquote>';continue}
+  if(trim.startsWith('|')&&i+1<lines.length&&/^\s*\|?\s*:?-{2,}/.test(lines[i+1])){
+   const rows=[];while(i<lines.length&&lines[i].trim().startsWith('|')){const cells=lines[i].trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());rows.push(cells);i++}
+   const head=rows.shift()||[];rows.shift();html+='<div class="table-wrap"><table><thead><tr>'+head.map(x=>'<th>'+inline(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+inline(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';continue
+  }
+  if(/^[-*]\s/.test(trim)||/^\d+\.\s/.test(trim)){
+   const ordered=/^\d+\.\s/.test(trim),tag=ordered?'ol':'ul',items=[];
+   while(i<lines.length&&(/^[-*]\s/.test(lines[i].trim())||/^\d+\.\s/.test(lines[i].trim()))){items.push('<li>'+inline(lines[i].trim().replace(/^([-*]|\d+\.)\s/,''))+'</li>');i++}
+   html+='<'+tag+'>'+items.join('')+'</'+tag+'>';continue
+  }
+  const p=[];while(i<lines.length&&lines[i].trim()&&!/^#{1,6}\s/.test(lines[i].trim())&&!/^---+$/.test(lines[i].trim())&&!lines[i].trim().startsWith('>')&&!/^[-*]\s/.test(lines[i].trim())&&!/^\d+\.\s/.test(lines[i].trim())&&!lines[i].trim().startsWith('|'))p.push(lines[i++].trim());
+  html+='<p>'+p.map(inline).join(' ')+'</p>';
+ }
+ return html;
+}
+fetch('WIKI.md').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(md=>{root.innerHTML=render(md);if(!root.textContent.trim())throw Error('A Wiki veio vazia');}).catch(err=>{root.innerHTML='<div class="status"><strong>Não foi possível carregar a Wiki.</strong><p>Abra o arquivo original para consultar o conteúdo:</p><a href="WIKI.md">WIKI.md</a><p>'+esc(err.message)+'</p></div>'});
+</script>
+</body>
+</html>
