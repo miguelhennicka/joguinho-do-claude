@@ -160,7 +160,7 @@ function die(){
 }
 function nova(){
   if(P.ncd>0)return;P.ncd=8*(1-S.cdr);ring(P.x,P.y-16,230,'#fff4b0');shake=8;snd(90,.3,'sawtooth',.06);
-  for(const e of E)if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<230){hurtE(e,S.dmg*6);e.x+=Math.sign(e.x-P.x)*40}
+  for(const e of E)if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<230){hurtE(e,30);e.x+=Math.sign(e.x-P.x)*40}
   EB=EB.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>230);
 }
 
@@ -209,7 +209,7 @@ function update(dt){
      if(e.t==='boss'&&e.hp<=e.mhp*.5&&!e.guardHalfSpawned){e.guardHalfSpawned=1;spawnBossGuards(e,5)}
      const dx=p.x-e.x,dy=p.y-16-e.y,d=Math.hypot(dx,dy)||1,v=e.sp*sl*dt;
     switch(e.t){
-      case 'flyer':e.x+=dx/d*v;e.y+=((p.y-70+Math.sin(tm*2+e.ph)*40)-e.y)*dt*1.5;if(e.guardShot){e.cdA-=dt;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx),235);e.cdA=rnd(1.5,2.1)}}break;
+      case 'flyer':e.x+=dx/d*v;e.y+=dy/d*v;if(e.guardShot){e.cdA-=dt;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx),235);e.cdA=rnd(1.5,2.1)}}break;
       case 'shooter':{const ds=Math.abs(dx);e.x+=(ds>340?1:ds<240?-1:0)*Math.sign(dx)*v;e.y+=(200+Math.sin(tm+e.ph)*50-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.5;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx));e.cdA=2.2}break}
       case 'hunter':{e.x+=(Math.sin(tm*1.5+e.ph)*.7+Math.sign(dx)*.25)*v;e.y+=(clamp(p.y-115+Math.sin(tm*2+e.ph)*65,75,GY-100)-e.y)*dt*1.25;e.cdA-=dt*sl;e.tele=e.cdA<.8;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*205,vy:Math.sin(a)*205,d:16,r:7,c:'#65e7ff',homing:1,turn:1.25});e.cdA=rnd(2.5,3.1)}break}
       case 'artillery':{e.x+=(Math.abs(dx)>410?Math.sign(dx):Math.abs(dx)<300?-Math.sign(dx):0)*v;e.y+=(145+Math.sin(tm*.8+e.ph)*55-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.9;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*175,vy:Math.sin(a)*175,d:20,r:14,c:'#d18cff',heavy:1});e.cdA=rnd(3,3.6)}break}
