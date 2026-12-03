@@ -596,18 +596,35 @@ function draw(){
   if(scene!='dead'&&!(p.inv>0&&Math.floor(tm*20)%2))drawHero(p);
   // Golem guardião acompanha o jogador mantendo posição lateral fixa.
   for(let i=0;i<S.golems;i++){
-    const side=p.x<W-100?1:-1,gx=clamp(p.x+side*(58+i*27),30,W-30),gy=GY-22;
-    const swing=p.golemSlam>0?1-p.golemSlam/.72:0,arm=Math.max(0,Math.min(1,(swing-.35)/.65));
-    X.save();X.translate(gx,gy);X.shadowColor='#d9b58a';X.shadowBlur=12;
-    X.fillStyle='#604b3b';X.fillRect(-13,-19,26,23);
-    X.fillStyle='#9a795b';X.fillRect(-11,-29,22,13);
-    X.fillStyle='#e5c18f';X.fillRect(-8,-35,16,10);
-    X.fillStyle='#fff0bf';X.fillRect(-5,-31,3,2);X.fillRect(2,-31,3,2);
-    X.fillStyle='#80634d';X.fillRect(-18,-16,7,15);
-    X.save();X.translate(side*10,-20);X.rotate(-.9+arm*1.75);
-    X.fillStyle='#9a795b';X.fillRect(-3,0,8,19);
-    X.fillStyle='#d9b58a';X.fillRect(-6,13,14,12);X.restore();
-    if(swing>.05){X.globalAlpha=.25+.25*Math.sin(swing*Math.PI);X.strokeStyle='#e8c99d';X.lineWidth=3;X.beginPath();X.arc(side*22,-5,22,Math.PI,Math.PI*1.8);X.stroke()}
+    const side=p.x<W-100?1:-1,gx=clamp(p.x+side*(58+i*27),30,W-30);
+    const phase=tm*5+i*1.7,active=p.golemSlam>0,progress=active?1-p.golemSlam/.72:0;
+    const wind=Math.max(0,Math.min(1,progress/.58)),impact=Math.max(0,Math.min(1,(progress-.58)/.42));
+    const bob=active?Math.sin(progress*Math.PI)*-5:Math.sin(phase)*2.8;
+    const lean=active?(wind*.22-impact*.42)*side:Math.sin(phase)*.035;
+    const gy=GY-22+bob;
+    X.save();X.translate(gx,gy);X.rotate(lean);X.shadowColor='#d9b58a';X.shadowBlur=12;
+    // Pernas animadas: passos suaves enquanto acompanha o jogador.
+    const stride=active?0:Math.sin(phase)*3.5;
+    X.fillStyle='#604b3b';X.fillRect(-10,-3,8,10+stride);X.fillRect(3,-3,8,10-stride);
+    X.fillStyle='#604b3b';X.fillRect(-13,-22,26,23);
+    X.fillStyle='#9a795b';X.fillRect(-11,-32,22,13);
+    X.fillStyle='#e5c18f';X.fillRect(-8,-38,16,10);
+    X.fillStyle='#fff0bf';X.fillRect(-5,-34,3,2);X.fillRect(2,-34,3,2);
+    // Braço livre balança; no ataque, o punho sobe e desce com força.
+    X.fillStyle='#80634d';X.fillRect(-18,-18,7,15+Math.sin(phase)*2);
+    X.save();X.translate(side*10,-23);
+    const punchAngle=active?(-1.45+wind*1.9+impact*1.25):Math.sin(phase)*.16;
+    X.rotate(punchAngle*side);
+    X.fillStyle='#9a795b';X.fillRect(-4,0,9,20);
+    X.fillStyle='#d9b58a';X.fillRect(-8,14,17,14);
+    X.restore();
+    if(active&&progress>.48){
+      X.globalAlpha=.35+.35*Math.sin(progress*18);X.strokeStyle='#e8c99d';X.lineWidth=4;
+      X.beginPath();X.arc(side*25,-4,27,Math.PI,Math.PI*1.8);X.stroke();
+    }
+    if(active&&progress>.78){
+      X.globalAlpha=.8;X.fillStyle='#e8c99d';X.beginPath();X.ellipse(side*22,1,14,5,0,0,Math.PI*2);X.fill();
+    }
     X.restore();
   }
   if(P2&&P2.hp>0&&!(P2.inv>0&&Math.floor(tm*20)%2))drawHero(P2);
