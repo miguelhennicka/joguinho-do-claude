@@ -1157,12 +1157,19 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.29';
+const GAME_VERSION='ABYSFALL v1.0.30';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
 function draw(){
-   cv.style.cursor=scene==='play'?'none':'default';
+  // Limpa o frame inteiro em coordenadas do canvas, antes de qualquer câmera/tremor.
+  // Isso remove pixels antigos que ficavam nas bordas quando o screen shake deslocava o desenho.
+  X.setTransform(1,0,0,1,0,0);
+  X.globalAlpha=1;
+  X.globalCompositeOperation='source-over';
+  X.clearRect(0,0,cv.width,cv.height);
+  X.fillStyle='#090d20';X.fillRect(0,0,W,H);
+  cv.style.cursor=scene==='play'?'none':'default';
   X.save();const sh=SETTINGS.screenShake?shake:0;X.translate(rnd(-sh,sh),rnd(-sh,sh));X.beginPath();X.rect(0,0,W,H);X.clip();shake=Math.max(0,shake-.6);
   drawPixelWorld();
   // Piso clássico recuperado da ABYSFALL v1.0.08; GY permanece igual para manter colisões.
