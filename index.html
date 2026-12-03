@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:var(--bg)}
 body{color:var(--fg);font:14px system-ui,sans-serif}
-#c{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;touch-action:none;cursor:crosshair;background:#1a1535}
+#c{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;touch-action:none;cursor:none;background:#1a1535}
 p{display:none!important}
 #fullscreen{position:fixed;z-index:9999;top:12px;right:12px;width:44px;height:44px;border:1px solid #ffffff55;border-radius:10px;background:#171326cc;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(5px)}
 #fullscreen:hover{background:#393052}
@@ -96,7 +96,7 @@ function newRun(){
 }
 function next(){
   wave++;wt=2;const av=['flyer'];if(wave>=3)av.push('shooter');
-  const boss=wave%5==0;let n=Math.min(34,Math.floor((5+wave*1.8)*(boss?.65:1)*.8));Q=[];
+  const boss=wave%5==0;let n=boss?0:Math.min(34,Math.floor((5+wave*1.8)*.8));Q=[];
   for(let i=0;i<n;i++)Q.push({t:av[Math.floor(Math.random()*av.length)]});
   if(wave%4==0&&!boss)Q.unshift({t:av[av.length-1],e:1});
   if(boss)Q.unshift({t:'boss',kind:((Math.floor(wave/5)-1)%6)+1});
@@ -142,7 +142,7 @@ function kill(e){
 }
 function mk(t,elite,kind=1){
   const D=TY[t],sc=Math.pow(1+.16*wave,1.18),left=Math.random()<.5;
-  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9,dmg:D.d*.8,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6:.64),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,chargeT:0,chargeA:0,ph:rnd(0,6)};
+  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9,dmg:D.d*.8,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6:.64),burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,chargeT:0,chargeA:0,ph:rnd(0,6),minionsSpawned:0};
   e.hp=e.mhp;if(elite){e.r*=1.25;e.dmg*=1.3}
   e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28}E.push(e);
 }
@@ -206,14 +206,15 @@ function update(dt){
     if(e.burn>0){e.burn-=dt;hurtE(e,e.bd*dt,true)}
     if(e.pt>0){e.pt-=dt;hurtE(e,e.pois*2*dt*S.dmg/10,true)}else e.pois=0;
     if(e.dead)continue;
-    const dx=p.x-e.x,dy=p.y-16-e.y,d=Math.hypot(dx,dy)||1,v=e.sp*sl*dt;
+     if(e.t==='boss'&&!e.minionsSpawned&&e.hp>=e.mhp){e.minionsSpawned=1;for(let i=0;i<2;i++)mk('flyer',0)}
+     const dx=p.x-e.x,dy=p.y-16-e.y,d=Math.hypot(dx,dy)||1,v=e.sp*sl*dt;
     switch(e.t){
       case 'flyer':e.x+=dx/d*v;e.y+=((p.y-70+Math.sin(tm*2+e.ph)*40)-e.y)*dt*1.5;break;
       case 'shooter':{const ds=Math.abs(dx);e.x+=(ds>340?1:ds<240?-1:0)*Math.sign(dx)*v;e.y+=(200+Math.sin(tm+e.ph)*50-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.5;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx));e.cdA=2.2}break}
       case 'boss':{
         e.cdA-=dt*sl;e.tele=e.cdA<.65;const a0=Math.atan2(dy,dx),ph2=e.hp<e.mhp/2;
         if(e.bossKind===6&&e.chargeT>0){e.chargeT-=dt;e.x+=Math.cos(e.chargeA)*520*dt;e.y+=Math.sin(e.chargeA)*520*dt}else{e.x+=(W/2+Math.sin(tm*.5+e.bossKind)*300-e.x)*dt;e.y+=(140+Math.sin(tm*1.3+e.bossKind)*40-e.y)*dt}
-        if(e.cdA<=0){if(e.bossKind===1){const n=ph2?15:9;for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*.19,250)}else if(e.bossKind===2){const n=ph2?20:14;for(let i=0;i<n;i++)eshot(e,tm*.8+i*6.283/n,245)}else if(e.bossKind===3){for(let i=-1;i<=1;i++)eshot(e,a0+i*.16,300);if(ph2&&Q.length<40)Q.push({t:'flyer',e:1})}else if(e.bossKind===4){for(let i=0;i<(ph2?5:3);i++)eshot(e,a0+(i-(ph2?2:1))*.35,175)}else if(e.bossKind===5){for(let i=0;i<(ph2?12:8);i++)eshot(e,tm*1.4+i*6.283/(ph2?12:8),230);for(let i=0;i<4;i++)eshot(e,tm*-.9+i*1.57,200)}else{e.chargeT=.42;e.chargeA=a0;for(let i=0;i<8;i++)eshot(e,tm+i*6.283/8,205)}if(ph2&&Q.length<40){Q.push({t:'flyer'},{t:'shooter'});if(spT<0)spT=0}e.cdA=(e.bossKind===2?2.2:e.bossKind===6?3.1:e.bossKind===4?2.8:2.5)*1.25}break}
+        if(e.cdA<=0){if(e.bossKind===1){const n=ph2?15:9;for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*.19,250)}else if(e.bossKind===2){const n=ph2?20:14;for(let i=0;i<n;i++)eshot(e,tm*.8+i*6.283/n,245)}else if(e.bossKind===3){for(let i=-1;i<=1;i++)eshot(e,a0+i*.16,300)}else if(e.bossKind===4){for(let i=0;i<(ph2?5:3);i++)eshot(e,a0+(i-(ph2?2:1))*.35,175)}else if(e.bossKind===5){for(let i=0;i<(ph2?12:8);i++)eshot(e,tm*1.4+i*6.283/(ph2?12:8),230);for(let i=0;i<4;i++)eshot(e,tm*-.9+i*1.57,200)}else{e.chargeT=.42;e.chargeA=a0;for(let i=0;i<8;i++)eshot(e,tm+i*6.283/8,205)}e.cdA=(e.bossKind===2?2.2:e.bossKind===6?3.1:e.bossKind===4?2.8:2.5)*1.25}break}
     }
     // Keep flying sprites and their glow fully inside the visible playfield.
     const edge=e.r+28;e.x=clamp(e.x,edge,W-edge);e.y=clamp(e.y,edge,GY-edge);
