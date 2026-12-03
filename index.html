@@ -699,6 +699,13 @@ function drawEnemy(e){
   const hurt=e.fl>0;
   X.save();X.translate(Math.round(e.x/u)*u,Math.round(e.y/u)*u+bob);
   X.globalAlpha=e.dead?0:1;X.shadowBlur=0;
+  // Sombra de contato em faixas de pixels, separando a criatura do cenário.
+  const shadowW=Math.max(12,Math.round((e.r||18)*1.18)),shadowY=Math.max(13,Math.round((e.r||18)*.58));
+  X.globalAlpha=.34;X.fillStyle='#070813';
+  X.fillRect(-shadowW*.42,shadowY,shadowW*.84,2);
+  X.globalAlpha=.22;X.fillRect(-shadowW*.3,shadowY+2,shadowW*.6,2);
+  X.globalAlpha=.12;X.fillRect(-shadowW*.18,shadowY+4,shadowW*.36,2);
+  X.globalAlpha=e.dead?0:1;
   if(boss){
     drawBossArt(e);
   }else if(hunter){
@@ -776,6 +783,14 @@ function drawEnemy(e){
   // Pequenos reflexos acompanham a animação sem cobrir o sprite.
   if(moving){pxRect(-2,-24,4,1,shine,u);pxRect(-18,8,3,1,glow,u);pxRect(15,8,3,1,glow,u)}
   if(hurt){X.globalAlpha=.9;pxRect(-10,-18,4,4,shine,u);pxRect(6,-18,4,4,shine,u)}
+  // Luz de recorte e reflexos em clusters pequenos; a silhueta continua legível.
+  const rim=Math.max(1,Math.round((e.r||18)/28));
+  X.globalAlpha=.82;
+  pxRect(-rim*10,-rim*18,rim*4,rim*2,shine,u);
+  pxRect(-rim*15,-rim*11,rim*2,rim*5,light,u);
+  pxRect(rim*12,-rim*15,rim*3,rim*2,glow,u);
+  pxRect(-rim*7,rim*12,rim*4,rim,light,u);
+  if(boss){pxRect(-rim*24,-rim*30,rim*3,rim*2,shine,u);pxRect(rim*21,-rim*25,rim*3,rim*2,glow,u)}
   X.restore();
   if(e.tele>0&&!boss){X.strokeStyle=glow;X.lineWidth=u;X.setLineDash([u*2,u]);X.beginPath();X.arc(e.x,e.y,e.r+u*2,0,Math.PI*2);X.stroke();X.setLineDash([])}
   if(e.hp<e.mhp&&!boss)bar(e.x-e.r,e.y-e.r-12,e.r*2,4,e.hp/e.mhp,'#ff6b8a');
@@ -854,6 +869,9 @@ function drawHero(p){
   const scale=HERO_SCALE;
   X.save();
   X.translate(p.x,p.y+bob);
+  // Sombra pixelada sob os pés para dar peso ao personagem.
+  X.globalAlpha=.28;X.fillStyle='#080914';
+  X.fillRect(-17,1,34,3);X.fillRect(-12,4,24,2);X.globalAlpha=1;
   X.scale(p.face||1,1);
   X.shadowColor='#7046c8';
   X.shadowBlur=0;
