@@ -393,7 +393,7 @@ function drawWing(x,y,scale=1,phase=0,color='#b8dfff'){
 // Pixel-art renderer: cada personagem é desenhado numa grade de pixels duros.
 function pxRect(x,y,w,h,color,u){X.fillStyle=color;X.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,Math.max(u,Math.round(w/u)*u),Math.max(u,Math.round(h/u)*u))}
 function drawEnemy(e){
-  const boss=e.t==='boss',hunter=e.t==='hunter',artillery=e.t==='artillery',shooter=e.t==='shooter',u=boss?4:3;
+  const boss=e.t==='boss',hunter=e.t==='hunter',artillery=e.t==='artillery',shooter=e.t==='shooter',u=2;
   const palette=boss?[
     ['#26152f','#542344','#a52e58','#ff5baf','#ffe1f4'],
     ['#122d42','#205a78','#318eaa','#4be7ff','#e0fbff'],
@@ -458,8 +458,20 @@ function drawEnemy(e){
     pxRect(-8,9,6,8,dark,u);pxRect(2,9,6,8,dark,u);
     if(attacking){pxRect(12,-4-wind,8,8,glow,u)}
   }
+  // Microdetalhes de armadura, face e textura em grade 2px, inspirados no sprite do mago.
+  if(boss){
+    pxRect(-18,-16,6,4,shine,u);pxRect(12,-16,6,4,shine,u);
+    pxRect(-14,-4,4,4,dark,u);pxRect(10,-4,4,4,dark,u);
+    pxRect(-18,10,8,4,mid,u);pxRect(10,10,8,4,mid,u);
+    pxRect(-26,-2,4,12,glow,u);pxRect(22,-2,4,12,glow,u);
+  }else{
+    pxRect(-6,-6,2,2,dark,u);pxRect(4,-6,2,2,dark,u);
+    pxRect(-10,2,4,2,shine,u);pxRect(8,2,4,2,shine,u);
+    pxRect(-6,12,4,2,light,u);pxRect(2,12,4,2,light,u);
+    if(moving){pxRect(-14,-2,4,2,light,u);pxRect(10,-2,4,2,light,u)}
+  }
   if(e.elite&&!boss){pxRect(-u*2,-(e.r||18)-u*3,u*4,u,shine,u);pxRect(-u*3,-(e.r||18)-u*2,u,u*2,glow,u)}
-  if(hurt){X.globalAlpha=.55;pxRect(-e.r,-e.r,e.r*2,e.r*2,'#ffffff',u)}
+  if(hurt){X.globalAlpha=.9;pxRect(-10,-18,4,4,shine,u);pxRect(6,-18,4,4,shine,u)}
   X.restore();
   if(e.tele>0&&!boss){X.strokeStyle=glow;X.lineWidth=u;X.setLineDash([u*2,u]);X.beginPath();X.arc(e.x,e.y,e.r+u*2,0,Math.PI*2);X.stroke();X.setLineDash([])}
   if(e.hp<e.mhp&&!boss)bar(e.x-e.r,e.y-e.r-12,e.r*2,4,e.hp/e.mhp,'#ff6b8a');
@@ -618,7 +630,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.11';
+const GAME_VERSION='ABYSFALL v1.0.12';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
