@@ -182,7 +182,7 @@ function update(dt){
   if(adminWaveMode){P.hp=P.max;P.inv=0;}
   if(coopMode&&coopRole==='guest')return;
   if(P2&&coopMode){const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.ncd-=dt;P2.cd-=dt;if(coopInput.dash){if(P2.dcd<=0){P2.dcd=3*(1-S.cdr);P2.dash=.18;P2.inv=.4}coopInput.dash=0}if(coopInput.nova){if(P2.ncd<=0){P2.ncd=8*(1-S.cdr);ring(P2.x,P2.y-16,230,'#fff4b0');for(const e of E)if(!e.dead&&Math.hypot(e.x-P2.x,e.y-P2.y)<230)hurtE(e,30)}coopInput.nova=0}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;if(P2.dash>0){P2.vx=P2.face*650;P2.vy=0}else{P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt}P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const a=Math.atan2(coopInput.aimY-(P2.y-16),coopInput.aimX-P2.x);for(let i=0;i<S.shots;i++)pb(P2.x,P2.y-16,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620)}}
-  const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
+  const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;if(M.down&&P.hp>0)p.face=M.x>=P.x?1:-1;
   p.dash-=dt;p.inv-=dt;p.dcd-=dt;p.ncd-=dt;p.cd-=dt;
   if(act.dash){act.dash=0;if(p.dcd<=0){p.dcd=3*(1-S.cdr);p.dash=.18;p.inv=.4;p.face=ax||p.face;snd(300,.12,'triangle',.04)}}
   if(act.nova){act.nova=0;p._novaAnimUntil=tm+.62;nova()}
@@ -372,14 +372,14 @@ function drawHeroFallback(p){
   X.restore();
 }
 // Spritesheets do mago principal (quadros de 231x190 px).
-const HERO_FRAME_W=231,HERO_FRAME_H=190,HERO_SCALE=.9;
+const HERO_FRAME_W=231,HERO_FRAME_H=190,HERO_SCALE=.55;
 const HERO_ANIMS={
   idle:{file:'Idle.png',frames:6,fps:7,loop:true},
   run:{file:'Run.png',frames:8,fps:12,loop:true},
   jump:{file:'Jump.png',frames:2,fps:8,loop:false},
   fall:{file:'Fall.png',frames:2,fps:6,loop:true},
-  attack1:{file:'Attack1.png',frames:8,fps:13,loop:true},
-  attack2:{file:'Attack2.png',frames:8,fps:13,loop:false},
+  attack1:{file:'Attack2.png',frames:8,fps:13,loop:true}, // Attack1 de corpo a corpo desativado; usar apenas magia à distância.
+  attack2:{file:'Attack2.png',frames:8,fps:13,loop:true},
   hit:{file:'Hit.png',frames:4,fps:12,loop:false},
   death:{file:'Death.png',frames:7,fps:8,loop:false}
 };
@@ -393,7 +393,7 @@ function drawHero(p){
   if(scene==='dead'&&p.hp<=0)name='death';
   else if(p.inv>0&&p.dash<=0)name='hit';
   else if(p._novaAnimUntil>tm)name='attack2';
-  else if(M.down&&p.hp>0)name='attack1';
+  else if(M.down&&p.hp>0)name='attack2';
   else if(!grounded)name=p.vy<0?'jump':'fall';
   else if(Math.abs(p.vx)>12)name='run';
   const anim=HERO_ANIMS[name],img=HERO_IMAGES[name];
@@ -404,15 +404,13 @@ function drawHero(p){
   const frame=anim.loop?rawFrame%anim.frames:Math.min(anim.frames-1,rawFrame);
   const bob=name==='idle'?Math.sin(tm*2.4)*1.2:0;
   const scale=HERO_SCALE;
-  const dx=p.x-(HERO_FRAME_W*scale)/2;
-  const dy=p.y-(141*scale)-HERO_FRAME_H*scale+bob;
   X.save();
   X.translate(p.x,p.y+bob);
   X.scale(p.face||1,1);
   X.shadowColor=name.startsWith('attack')?'#a77aff':'#7046c8';
   X.shadowBlur=name.startsWith('attack')?10:0;
   X.drawImage(img,frame*HERO_FRAME_W,0,HERO_FRAME_W,HERO_FRAME_H,
-    -HERO_FRAME_W*scale/2,-141*scale-HERO_FRAME_H*scale,
+    -HERO_FRAME_W*scale/2,-141*scale,
     HERO_FRAME_W*scale,HERO_FRAME_H*scale);
   X.shadowBlur=0;
   if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-45,48,0,7);X.stroke()}
