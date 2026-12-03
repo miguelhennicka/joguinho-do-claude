@@ -91,6 +91,9 @@ c('poi','Peçonha',1,['veneno'],'Aplica veneno por 3,5s, acumulando até 8 carga
 c('thorn','Espinhos',1,['defesa'],'Ao ser ferido, fere quem está perto.',s=>s.thorns+=12),
 c('drone','Drone Guardião',1,['invoc'],'+1 drone que atira sozinho.',s=>s.drones++),
 c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe giratório que fere.',s=>s.orbs++),
+c('familiar','Familiar Arcano',1,['invoc'],'Invoca um espírito que dispara projéteis mágicos.',s=>s.familiars++),
+c('wolf','Lobo Espectral',2,['invoc'],'Invoca um lobo que avança contra inimigos próximos.',s=>s.wolves++),
+c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia inimigos ao redor.',s=>s.golems++),
 c('ls','Sede de Sangue',1,['defesa'],'Ao eliminar um inimigo, recupera 3% da vida máxima.',s=>s.killHeal=Math.min(.09,s.killHeal+.03)),
 c('sh','Escudo Sagrado',1,['defesa'],'Bloqueia 1 golpe por onda.',s=>s.shield++),
 c('chain','Relâmpago',2,['raio'],'O dano salta para +1 inimigo.',s=>s.chain++),
@@ -99,7 +102,7 @@ c('expl','Explosiva',2,['fogo'],'Tiros explodem em área.',s=>s.expl+=45),
 c('rage','Fúria',2,['crit'],'+60% de dano com vida abaixo de 40%.',s=>s.low+=.6),
 c('rain','Chuva Divina',3,['proj'],'A cada 5s, chove luz sobre a arena.',s=>s.rain++),
 c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=Math.min(.32,s.spread+.05)})];
-const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0});
+const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0});
 
 // ===== Estado =====
 let scene='menu',P,S=base(),E=[],B=[],EB=[],FX=[],TX=[],Q=[],wave=0,spT=0,score=0,kills=0,tm=0,runTime=0,shake=0,offer=[],rolls=3,wt=0,deadT=0,rank=[];
@@ -117,7 +120,7 @@ function recalc(){
   if(n('defesa')>=4){S.thorns*=2;S.shield++;P.syn.push('Fortaleza: espinhos x2 e +1 escudo')}
   if(n('veneno')>=3){S.peste=1;P.syn.push('Peste: veneno contagia ao matar')}
   if(n('proj')>=6){S.shots++;P.syn.push('Metralha: +1 projétil')}
-  S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.killHeal=clamp(S.killHeal,0,.09);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2);const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
+  S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.killHeal=clamp(S.killHeal,0,.09);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.familiars=clamp(S.familiars,0,3);S.wolves=clamp(S.wolves,0,2);S.golems=clamp(S.golems,0,2);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2);const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
 }
 function newRun(){
   adminWaveMode=false;
@@ -234,8 +237,27 @@ function update(dt){
     for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620);
     snd(500+Math.random()*80,.04,'square',.01);
   }
-  // drones, orbes, chuva
+  // aliados invocados: familiares, lobos e golens
   p.dt-=dt;
+  p.summonT=(p.summonT||0)-dt;
+  if(S.familiars&&p.summonT<=0){
+    p.summonT=1.25;
+    for(let i=0;i<S.familiars;i++){
+      const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12,t=nearest(fx,fy,560);
+      if(t)pb(fx,fy,Math.atan2(t.y-fy,t.x-fx),S.dmg*.32*S.drX,470,{sp:1});
+    }
+  }
+  p.wolfT=(p.wolfT||0)-dt;
+  if(S.wolves&&p.wolfT<=0){
+    p.wolfT=2.35;
+    for(let i=0;i<S.wolves;i++){const t=nearest(p.x,p.y-20,270);if(t){hurtE(t,S.dmg*.95*S.drX);FX.push({x:t.x,y:t.y,l:.28,c:'#8df5ff',r:24,ring:1});}}
+  }
+  p.golemT=(p.golemT||0)-dt;
+  if(S.golems&&p.golemT<=0){
+    p.golemT=3.6;
+    for(let i=0;i<S.golems;i++){const t=nearest(p.x,p.y-20,220);if(t){hurtE(t,S.dmg*1.35*S.drX);FX.push({x:t.x,y:t.y,l:.38,c:'#d9b58a',r:38,ring:1});}}
+  }
+  // drones, orbes, chuva
   if(S.drones&&p.dt<=0){p.dt=.7;for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones,dx=p.x+Math.cos(an)*50,dy=p.y-60+Math.sin(an)*18,t=nearest(dx,dy,600);if(t)pb(dx,dy,Math.atan2(t.y-dy,t.x-dx),S.dmg*.5*S.drX,500,{sp:1})}}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs,ox=p.x+Math.cos(an)*65,oy=p.y-16+Math.sin(an)*65;for(const e of E)if(!e.dead&&e.oc<=0&&Math.hypot(e.x-ox,e.y-oy)<e.r+9){hurtE(e,S.dmg*.6*S.drX);e.oc=.3}}
   if(S.rain){p.rt-=dt;if(p.rt<=0){p.rt=5;for(let i=0;i<8*S.rain;i++)pb(rnd(40,W-40),-10,Math.PI/2+rnd(-.1,.1),S.dmg*.8,500,{sp:1})}}
@@ -359,7 +381,7 @@ function drawEnemy(e){
   if(e.tele){X.strokeStyle='#ff5577';X.lineWidth=2;X.beginPath();X.arc(0,0,e.r+8+Math.sin(tm*40)*2,0,7);X.stroke()}
   X.restore();
   if(e.hp<e.mhp&&e.t!='boss')bar(e.x-e.r,e.y-e.r-12,e.r*2,4,e.hp/e.mhp,'#ff6b8a');
-  if(e.t==='boss'){bar(W/2-200,16,400,10,e.hp/e.mhp,'#ff3b86');T('SERAFIM CORROMPIDO',W/2,42,12,'#ffd6ef','center','bold')}
+
 }
 function drawHeroFallback(p){
   // Visual-only animated wizard; existing movement/combat logic is unchanged.
@@ -511,9 +533,12 @@ function draw(){
   X.lineWidth=3;X.lineCap='round';
   for(const b of B){const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,b.cr?31:26,Math.atan2(b.vy,b.vx),b.cr);X.restore()}X.shadowBlur=0
   for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.type?15:9;const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false);X.restore()}X.shadowBlur=0
-  // drones e orbes
+  // aliados invocados
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
+  for(let i=0;i<S.familiars;i++){const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12;X.save();X.shadowColor='#c9a6ff';X.shadowBlur=14;X.fillStyle='#b995ff';X.beginPath();X.arc(fx,fy,8,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(fx-2,fy-2,2,0,7);X.fill();X.restore()}
+  for(let i=0;i<S.wolves;i++){const wx=p.x+Math.cos(tm*1.8+i*Math.PI)*48,wy=p.y-18+Math.sin(tm*2+i*Math.PI)*8;X.save();X.translate(wx,wy);X.shadowColor='#7deaff';X.shadowBlur=12;X.fillStyle='#397e9b';X.beginPath();X.moveTo(-13,2);X.lineTo(-8,-8);X.lineTo(-1,-5);X.lineTo(5,-12);X.lineTo(13,-5);X.lineTo(11,5);X.lineTo(0,9);X.closePath();X.fill();X.fillStyle='#e8ffff';X.fillRect(4,-4,3,2);X.restore()}
+  for(let i=0;i<S.golems;i++){const gx=p.x+Math.cos(tm*.8+i*Math.PI)*62,gy=p.y-20+Math.sin(tm*1.1+i*Math.PI)*5;X.save();X.translate(gx,gy);X.shadowColor='#d9b58a';X.shadowBlur=10;X.fillStyle='#80634d';X.fillRect(-9,-12,18,20);X.fillStyle='#d9b58a';X.fillRect(-7,-17,14,9);X.fillStyle='#fff0bf';X.fillRect(-4,-14,3,2);X.fillRect(2,-14,3,2);X.restore()}
   // jogador: serafim com manto, asas e halo
   if(scene!='dead'&&!(p.inv>0&&Math.floor(tm*20)%2))drawHero(p);
   if(P2&&P2.hp>0&&!(P2.inv>0&&Math.floor(tm*20)%2))drawHero(P2);
@@ -535,7 +560,7 @@ function draw(){
   T('Q Dash',hx+184,42,11,p.dcd>0?'#888':'#9fe3ff');T('E Explosão',hx+184,61,11,p.ncd>0?'#888':'#ffd98a');
   if(p.dcd>0)T(p.dcd.toFixed(1),hx+228,42,10,'#888');if(p.ncd>0)T(p.ncd.toFixed(1),hx+252,61,10,'#888');
   T('ONDA '+wave,rx,24,17,'#fff','right','bold');T('Pontos '+score+'  •  Abates '+kills,rx,49,11,'#ddd','right');if(scene=='play'){}if(SETTINGS.showHints)T('ESC: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
-  const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','DEVORADOR DE ALMAS','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','TITÃ DO IMPACTO'];bar(W/2-200,94,400,10,boss.hp/boss.mhp,['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#ff9d42'][((boss.bossKind||1)-1)%7]);X.save();const bossName=names[((boss.bossKind||1)-1)%6];X.globalAlpha=1;X.shadowBlur=0;X.font='bold 14px system-ui,sans-serif';X.textAlign='center';X.textBaseline='middle';const bossNameW=Math.min(520,X.measureText(bossName).width+28);X.fillStyle='#090914dd';panel(W/2-bossNameW/2,109,bossNameW,25,7);X.fill();X.strokeStyle='#ffffff55';X.lineWidth=1;panel(W/2-bossNameW/2,31,bossNameW,25,7);X.stroke();X.fillStyle='#fff';X.fillText(bossName,W/2,121.5);X.restore()}
+  const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','DEVORADOR DE ALMAS','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','TITÃ DO IMPACTO'];const bossName=names[((boss.bossKind||1)-1)%names.length];const bossColor=['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#ff9d42'][((boss.bossKind||1)-1)%7];X.save();X.globalAlpha=1;X.shadowBlur=0;X.font='bold 13px system-ui,sans-serif';X.textAlign='center';X.textBaseline='middle';const bossNameW=Math.min(520,X.measureText(bossName).width+26),bossY=H-64;X.fillStyle='#090914dd';panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.fill();X.strokeStyle='#ffffff55';X.lineWidth=1;panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.stroke();X.fillStyle='#fff';X.fillText(bossName,W/2,bossY-16);X.shadowColor=bossColor;X.shadowBlur=12;bar(W/2-210,bossY,420,12,boss.hp/boss.mhp,bossColor);X.restore()}
   if(scene=='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
   // telas
   if(scene=='cards'){
