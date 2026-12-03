@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Último Serafim</title>
+<title>Abysfall</title>
 <style>
 :root{--bg:#efe9dc;--fg:#1d1a16;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0c14;--fg:#ece6d8}}
@@ -221,7 +221,7 @@ function draw(){
   X.fillStyle='#ffffff90';for(const s of stars){X.fillRect(s.x,s.y,s.r,s.r)}
   X.fillStyle='#2a2038';X.fillRect(0,GY,W,H-GY);X.fillStyle='#7a69a0';X.fillRect(0,GY,W,2);
   if(scene=='menu'){
-    T('ÚLTIMO SERAFIM',W/2,200,56,'#ffd98a','center','bold');
+    T('Abysfall',W/2,200,56,'#ffd98a','center','bold');
     T('Roguelike de tiro por ondas. A cada onda, uma carta. Quebre o jogo com sua build.',W/2,250,18,'#ddd','center');
     T('Clique ou pressione Enter para começar',W/2,330,22,'#fff','center','bold');
     if(rank.length)T('Melhor pontuação: '+rank[0].s+' (onda '+rank[0].w+')',W/2,380,16,'#bbb','center');
