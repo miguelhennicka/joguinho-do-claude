@@ -102,24 +102,43 @@ Todos os inimigos do jogo são criaturas voadoras.
 | Caçador Celeste | Azul | Se movimenta pelo ar e dispara projéteis teleguiados. |
 | Bombardeiro Astral | Roxo | Mantém distância e dispara projéteis grandes e pesados. |
 
-Os tipos de inimigos são introduzidos progressivamente: o Atirador aparece a partir da onda 3, o Caçador Celeste a partir da onda 8 e o Bombardeiro Astral a partir da onda 12. Nas ondas a partir da 20, Caçadores e Bombardeiros também entram na composição dos grupos.
+Os tipos de inimigos são introduzidos progressivamente:
+
+- **Criatura Voadora:** aparece desde a primeira onda e pode surgir em qualquer grupo comum.
+- **Atirador:** começa a aparecer na onda 3.
+- **Caçador Celeste:** começa a aparecer na onda 8. A quantidade é controlada: 1 nas ondas 8 e 9; 2 nas ondas 10 a 19; a partir da onda 20, podem aparecer de 2 a 4.
+- **Bombardeiro Astral:** entra nos grupos a partir da onda 12. Também pode ser escolhido como inimigo de elite nas ondas múltiplas de 4, quando estiver disponível no grupo daquela onda.
+
+As ondas de chefe não recebem a fila normal de inimigos, mas o próprio chefe invoca cinco Criaturas Voadoras de apoio ao aparecer e mais cinco quando chega à metade da vida.
 
 ## Chefes
 
 Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila normal de inimigos: o chefe é o principal confronto.
 
-Existem seis variações de chefes:
+O ciclo normal possui seis chefes, que se repetem ao longo das ondas:
 
-1. **Aracnídeo do Vazio**
-2. **Oráculo de Gelo**
-3. **Devorador de Almas**
-4. **Sentinela Verde**
-5. **Astral, o Cometa**
-6. **Serafim da Ruína**
+1. **Aracnídeo do Vazio** — aparece na onda 5 e retorna na onda 35, seguindo o ciclo.
+2. **Oráculo de Gelo** — aparece na onda 10 e retorna conforme o ciclo.
+3. **Devorador de Almas** — aparece na onda 45 e em outras voltas do ciclo.
+4. **Sentinela Verde** — aparece na onda 20 e retorna conforme o ciclo.
+5. **Astral, o Cometa** — aparece na onda 25 e retorna conforme o ciclo.
+6. **Serafim da Ruína** — aparece na onda 30 e retorna conforme o ciclo.
 
-Cada variação possui uma identidade visual e um padrão de disparos próprio. Os ataques podem formar leques de projéteis, círculos, sequências direcionadas ou investidas. Quando o chefe perde metade da vida, ele invoca mais cinco criaturas voadoras de apoio.
+### Chefe especial da onda 15
 
-A cada chefe derrotado, o jogador recebe uma rolagem extra de cartas.
+**Titã do Impacto** é um chefe exclusivo da onda 15. Ele balança de um lado para o outro pela arena e prepara um soco periódico contra o chão. O impacto cria uma onda de choque, causa dano se o jogador estiver perto e provoca tremor na tela.
+
+Quando sua vida chega a 50%, o Titã fica mais agressivo: o soco no chão também dispara **10 projéteis em círculo**, espalhados em todas as direções.
+
+### Regras dos chefes
+
+- As ondas de chefe acontecem a cada cinco ondas.
+- O chefe aparece acompanhado por cinco Criaturas Voadoras de apoio.
+- Ao chegar à metade da vida, invoca mais cinco criaturas de apoio.
+- Cada chefe tem uma identidade visual e um padrão de ataque próprio.
+- Ao derrotar um chefe, o jogador recebe uma rolagem extra de cartas e bônus de pontuação.
+
+Depois da onda 15, o ciclo normal de seis chefes continua; o Titã do Impacto é uma batalha especial exclusiva da onda 15.
 
 ## Pontuação e recordes
 
