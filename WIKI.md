@@ -17,13 +17,12 @@ Cada partida começa com os atributos básicos. Durante a run, as cartas escolhi
 | Pular / subir | W, ↑ ou Espaço |
 | Mirar | Mouse |
 | Atirar | Segurar o botão esquerdo do mouse |
-| Dash | Q |
 | Explosão sagrada | E ou botão direito do mouse |
 | Pausar / continuar | ESC |
 | Escolher carta | Clique ou teclas 1, 2, 3 e 4 |
 | Rolar as cartas novamente | R |
 
-**Dica:** use o dash para escapar de situações perigosas. A explosão sagrada causa dano em área ao redor do personagem e também elimina projéteis inimigos próximos.
+**Dica:** use a explosão sagrada quando estiver cercado. Ela causa dano em área ao redor do personagem e também elimina projéteis inimigos próximos.
 
 ## Como funciona uma partida
 
@@ -113,34 +112,26 @@ As ondas de chefe não recebem a fila normal de inimigos, mas o próprio chefe i
 
 ## Chefes
 
-Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila normal de inimigos: o chefe é o principal confronto.
+Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila normal de inimigos: o chefe é o principal confronto. O jogo possui **seis chefes regulares**, em rotação contínua. A onda 15 não possui um chefe especial: nela aparece o terceiro chefe da rotação, o Devorador de Almas.
 
-O ciclo normal possui seis chefes, que se repetem ao longo das ondas:
+### Rotação e padrões de ataque
 
-1. ![Aracnídeo do Vazio](images/encounters/arachnideo.svg) **Aracnídeo do Vazio** — aparece na onda 5 e retorna na onda 35, seguindo o ciclo.
-2. ![Oráculo de Gelo](images/encounters/oraculo.svg) **Oráculo de Gelo** — aparece na onda 10 e retorna conforme o ciclo.
-3. ![Devorador de Almas](images/encounters/devorador.svg) **Devorador de Almas** — aparece na onda 45 e em outras voltas do ciclo.
-4. ![Sentinela Verde](images/encounters/sentinela.svg) **Sentinela Verde** — aparece na onda 20 e retorna conforme o ciclo.
-5. ![Astral, o Cometa](images/encounters/astral.svg) **Astral, o Cometa** — aparece na onda 25 e retorna conforme o ciclo.
-6. ![Serafim da Ruína](images/encounters/serafim.svg) **Serafim da Ruína** — aparece na onda 30 e retorna conforme o ciclo.
-
-### Chefe especial da onda 15
-
-![Titã do Impacto](images/encounters/tita.svg)
-
-**Titã do Impacto** é um chefe exclusivo da onda 15. Ele balança de um lado para o outro pela arena e prepara um soco periódico contra o chão. O impacto cria uma onda de choque, causa dano se o jogador estiver perto e provoca tremor na tela.
-
-Quando sua vida chega a 50%, o Titã fica mais agressivo: o soco no chão também dispara **10 projéteis em círculo**, espalhados em todas as direções.
+1. ![Aracnídeo do Vazio](images/encounters/arachnideo.svg) **Aracnídeo do Vazio** — ondas 5, 35, 65... Dispara leques largos de projéteis em direção ao jogador. Na segunda fase, aumenta a quantidade de disparos e acrescenta uma salva complementar mais aberta. Procure atravessar as brechas do leque em vez de fugir sempre na mesma direção.
+2. ![Oráculo de Gelo](images/encounters/oraculo.svg) **Oráculo de Gelo** — ondas 10, 40, 70... Cria anéis de projéteis que giram enquanto avançam, formando padrões circulares ao redor da arena. Na segunda fase, os anéis ficam mais densos e são combinados com disparos radiais. Observe a rotação e atravesse os espaços entre os projéteis.
+3. ![Devorador de Almas](images/encounters/devorador.svg) **Devorador de Almas** — ondas 15, 45, 75... Ataca com três lanças rápidas direcionadas à posição do jogador. Na segunda fase, as lanças ficam mais velozes e são acompanhadas por dois disparos centrais adicionais. Mudar de direção depois que o chefe começa a mirar ajuda a evitar a sequência.
+4. ![Sentinela Verde](images/encounters/sentinela.svg) **Sentinela Verde** — ondas 20, 50, 80... Lança uma muralha de projéteis lentos em leque, criando corredores de passagem. Na segunda fase, a muralha tem mais projéteis e aparece com maior frequência. Identifique um corredor seguro antes de avançar.
+5. ![Astral, o Cometa](images/encounters/astral.svg) **Astral, o Cometa** — ondas 25, 55, 85... Dispara uma chuva orbital em espiral e uma segunda órbita cruzada. Na segunda fase, as duas órbitas ficam mais densas e rápidas. Evite ficar parado no centro do padrão.
+6. ![Serafim da Ruína](images/encounters/serafim.svg) **Serafim da Ruína** — ondas 30, 60, 90... Prepara uma investida veloz na direção do jogador. Ao terminar a investida, dispara uma formação transversal de projéteis. Na segunda fase, a investida dura mais e a formação final ganha mais disparos. Espere a direção da investida ser definida e saia da trajetória.
 
 ### Regras dos chefes
 
 - As ondas de chefe acontecem a cada cinco ondas.
+- A rotação dos seis chefes se repete: 5, 10, 15, 20, 25, 30 e então novamente a partir do primeiro.
 - O chefe aparece acompanhado por cinco Criaturas Voadoras de apoio.
 - Ao chegar à metade da vida, invoca mais cinco criaturas de apoio.
-- Cada chefe tem uma identidade visual e um padrão de ataque próprio.
+- Todos os chefes entram em uma segunda fase ao chegar a 50% da vida, intensificando seu próprio padrão de ataque.
+- Cada chefe tem um padrão de ataque e uma estratégia de esquiva diferentes.
 - Ao derrotar um chefe, o jogador recebe uma rolagem extra de cartas e bônus de pontuação.
-
-Depois da onda 15, o ciclo normal de seis chefes continua; o Titã do Impacto é uma batalha especial exclusiva da onda 15.
 
 ## Pontuação e recordes
 
@@ -167,7 +158,6 @@ O menu de opções permite configurar:
 
 - Volume geral.
 - Sensibilidade da mira.
-- Limite de FPS: 30, 60 ou 120.
 - Tremor de tela.
 - Partículas e efeitos.
 - Números de dano.
@@ -182,7 +172,6 @@ As configurações são salvas no dispositivo.
 
 - Não fique parado: os inimigos podem cercar você.
 - Mire nos inimigos mais perigosos antes que se aproximem.
-- Guarde o dash para escapar de ataques ou atravessar áreas ocupadas.
 - Use a explosão sagrada quando houver vários inimigos ou projéteis próximos.
 - Combine cartas da mesma categoria para ativar sinergias.
 - Contra chefes, observe o padrão dos disparos e procure espaços seguros para se movimentar.
