@@ -19,8 +19,8 @@ p{display:none!important}
 #abys-mobile-controls button{width:58px;height:58px;border:1px solid #a99ac4;border-radius:17px;background:rgba(15,14,29,.82);color:#fff;font:700 19px Arial,sans-serif;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #abys-mobile-controls button.mc-wide{width:68px;height:68px;border-radius:50%;background:rgba(82,54,125,.86)}
 #abys-mobile-controls button:active{background:rgba(130,94,190,.95);transform:scale(.96)}
+@media (pointer:coarse){#abys-mobile-controls{display:flex}}
 @media (pointer:coarse), (max-width:760px){
-#abys-mobile-controls{display:flex}
 #abys-mobile-wiki{font-size:10px;padding:7px 9px;right:max(9px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}
 #abys-mobile-wiki svg{width:16px;height:16px}
 #abys-admin-cards{padding:12px!important}
@@ -978,7 +978,7 @@ function drawPixelWorld(){
   for(let x=58;x<W;x+=181){X.fillRect(x,GY+4,2,5);X.fillRect(x+2,GY+7,5,2)}
 }
 
-const GAME_VERSION='ABYSFALL v1.0.14';
+const GAME_VERSION='ABYSFALL v1.0.16';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
