@@ -184,7 +184,7 @@ function update(dt){
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
   p.dash-=dt;p.inv-=dt;p.dcd-=dt;p.ncd-=dt;p.cd-=dt;
   if(act.dash){act.dash=0;if(p.dcd<=0){p.dcd=3*(1-S.cdr);p.dash=.18;p.inv=.4;p.face=ax||p.face;snd(300,.12,'triangle',.04)}}
-  if(act.nova){act.nova=0;nova()}
+  if(act.nova){act.nova=0;p._novaAnimUntil=tm+.62;nova()}
   const jump=P.hp>0&&(keys.w||keys[' ']||keys.arrowup),gr=p.y>=GY;
   if(p.dash>0){p.vx=p.face*650;p.vy=0}else{
     p.vx=ax*S.spd;
@@ -327,7 +327,7 @@ function drawEnemy(e){
   if(e.hp<e.mhp&&e.t!='boss')bar(e.x-e.r,e.y-e.r-12,e.r*2,4,e.hp/e.mhp,'#ff6b8a');
   if(e.t==='boss'){bar(W/2-200,16,400,10,e.hp/e.mhp,'#ff3b86');T('SERAFIM CORROMPIDO',W/2,42,12,'#ffd6ef','center','bold')}
 }
-function drawHero(p){
+function drawHeroFallback(p){
   // Visual-only animated wizard; existing movement/combat logic is unchanged.
   const walk=Math.abs(p.vx)>12,air=p.y<GY-2,cast=M.down;
   const bob=air?Math.sin(tm*8)*3:Math.sin(tm*(walk?12:2.4))*(walk?2:1.2);
@@ -368,6 +368,53 @@ function drawHero(p){
   for(let i=0;i<3;i++){const a=tm*1.4+i*2.094;X.globalAlpha=.5+.35*Math.sin(tm*5+i);X.fillStyle='#b9f5ff';X.beginPath();X.arc(Math.cos(a)*21,-29+Math.sin(a)*15,1.2,0,7);X.fill()}
   X.globalAlpha=1;
   if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-25,31,0,7);X.stroke()}
+  X.restore();
+}
+// Spritesheets do mago principal (quadros de 231x190 px).
+const HERO_FRAME_W=231,HERO_FRAME_H=190,HERO_SCALE=.9;
+const HERO_ANIMS={
+  idle:{file:'Idle.png',frames:6,fps:7,loop:true},
+  run:{file:'Run.png',frames:8,fps:12,loop:true},
+  jump:{file:'Jump.png',frames:2,fps:8,loop:false},
+  fall:{file:'Fall.png',frames:2,fps:6,loop:true},
+  attack1:{file:'Attack1.png',frames:8,fps:13,loop:true},
+  attack2:{file:'Attack2.png',frames:8,fps:13,loop:false},
+  hit:{file:'Hit.png',frames:4,fps:12,loop:false},
+  death:{file:'Death.png',frames:7,fps:8,loop:false}
+};
+const HERO_IMAGES={};
+for(const [name,anim] of Object.entries(HERO_ANIMS)){
+  const img=new Image();img.src='assets/wizard/'+anim.file;HERO_IMAGES[name]=img;
+}
+function drawHero(p){
+  const grounded=p.y>=GY-2;
+  let name='idle';
+  if(scene==='dead'&&p.hp<=0)name='death';
+  else if(p.inv>0&&p.dash<=0)name='hit';
+  else if(p._novaAnimUntil>tm)name='attack2';
+  else if(M.down&&p.hp>0)name='attack1';
+  else if(!grounded)name=p.vy<0?'jump':'fall';
+  else if(Math.abs(p.vx)>12)name='run';
+  const anim=HERO_ANIMS[name],img=HERO_IMAGES[name];
+  if(!img||!img.complete||!img.naturalWidth){drawHeroFallback(p);return}
+  if(p._heroAnim!==name){p._heroAnim=name;p._heroAnimStart=tm}
+  const elapsed=Math.max(0,tm-(p._heroAnimStart||0));
+  const rawFrame=Math.floor(elapsed*anim.fps);
+  const frame=anim.loop?rawFrame%anim.frames:Math.min(anim.frames-1,rawFrame);
+  const bob=name==='idle'?Math.sin(tm*2.4)*1.2:0;
+  const scale=HERO_SCALE;
+  const dx=p.x-(HERO_FRAME_W*scale)/2;
+  const dy=p.y-(141*scale)-HERO_FRAME_H*scale+bob;
+  X.save();
+  X.translate(p.x,p.y+bob);
+  X.scale(p.face||1,1);
+  X.shadowColor=name.startsWith('attack')?'#a77aff':'#7046c8';
+  X.shadowBlur=name.startsWith('attack')?10:0;
+  X.drawImage(img,frame*HERO_FRAME_W,0,HERO_FRAME_W,HERO_FRAME_H,
+    -HERO_FRAME_W*scale/2,-141*scale-HERO_FRAME_H*scale,
+    HERO_FRAME_W*scale,HERO_FRAME_H*scale);
+  X.shadowBlur=0;
+  if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-45,48,0,7);X.stroke()}
   X.restore();
 }
 function drawCardArt(cd,x,y,w){
