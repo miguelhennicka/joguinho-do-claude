@@ -62,7 +62,7 @@ function resizeCanvas(){
   cv.width=Math.max(1,Math.round(vw*viewDpr));
   cv.height=Math.max(1,Math.round(vh*viewDpr));
   X.setTransform(viewDpr*viewScale,0,0,viewDpr*viewScale,0,0);
-  X.imageSmoothingEnabled=true;
+  X.imageSmoothingEnabled=false;
 }
 resizeCanvas();
 window.addEventListener('resize',resizeCanvas);
@@ -390,41 +390,79 @@ function drawWing(x,y,scale=1,phase=0,color='#b8dfff'){
   X.shadowBlur=0;X.fillStyle='#fff7d6';X.beginPath();X.ellipse(0,-3,5,10,0,0,7);X.fill();
   X.restore();
 }
+// Pixel-art renderer: cada personagem é desenhado numa grade de pixels duros.
+function pxRect(x,y,w,h,color,u){X.fillStyle=color;X.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,Math.max(u,Math.round(w/u)*u),Math.max(u,Math.round(h/u)*u))}
 function drawEnemy(e){
-  X.save();X.translate(e.x,e.y);
-  const pulse=1+Math.sin(tm*4+e.ph)*.035;
-  X.scale(pulse,pulse);
-  const col=e.fl>0?'#ffffff':e.col;
-  X.shadowColor=e.t==='boss'?'#ff3d86':col;X.shadowBlur=e.t==='boss'?20:8;
-  if(e.t==='boss'){
-    X.shadowColor=['#ff3d86','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#9b68c8'][((e.bossKind||1)-1)%7];
-    // Wraith-like flying boss: crown, layered wings and glowing core
-    X.fillStyle='#32132f';X.beginPath();X.moveTo(-e.r*.8,-e.r*.2);X.quadraticCurveTo(-e.r*1.35,-e.r*.75,-e.r*1.05,-e.r*1.15);X.lineTo(-e.r*.48,-e.r*.65);X.lineTo(0,-e.r*1.25);X.lineTo(e.r*.45,-e.r*.62);X.lineTo(e.r*1.1,-e.r*1.08);X.quadraticCurveTo(e.r*1.3,-e.r*.5,e.r*.75,-e.r*.15);X.lineTo(e.r*.45,e.r*.8);X.lineTo(0,e.r*1.1);X.lineTo(-e.r*.45,e.r*.8);X.closePath();X.fill();
-    X.fillStyle='#a0204a';X.beginPath();X.moveTo(-e.r*.7,-e.r*.15);X.lineTo(-e.r*1.3,-e.r*.6);X.lineTo(-e.r*.85,e.r*.55);X.lineTo(-e.r*.25,e.r*.3);X.fill();
-    X.beginPath();X.moveTo(e.r*.7,-e.r*.15);X.lineTo(e.r*1.3,-e.r*.6);X.lineTo(e.r*.85,e.r*.55);X.lineTo(e.r*.25,e.r*.3);X.fill();
-    X.fillStyle=['#ff5baf','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#c49bff'][((e.bossKind||1)-1)%7];X.beginPath();X.ellipse(0,-e.r*.05,e.r*.28,e.r*.42,0,0,7);X.fill();
-    X.fillStyle='#fff4ff';X.fillRect(-e.r*.28,-e.r*.2,e.r*.18,5);X.fillRect(e.r*.1,-e.r*.2,e.r*.18,5);
-  }else if(e.t==='hunter'){X.fillStyle='#12364a';X.beginPath();X.moveTo(-e.r,-e.r*.3);X.lineTo(-e.r*.25,-e.r*1.1);X.lineTo(e.r*.8,-e.r*.8);X.lineTo(e.r,e.r*.2);X.lineTo(0,e.r);X.lineTo(-e.r,e.r*.35);X.closePath();X.fill();X.fillStyle=col;X.beginPath();X.arc(0,0,e.r*.62,0,7);X.fill();X.fillStyle='#c8f8ff';X.beginPath();X.arc(0,-2,4,0,7);X.fill();drawWing(-e.r*.55,0,.42,0,'#65e7ff');drawWing(e.r*.55,0,.42,1,'#65e7ff');
-  }else if(e.t==='artillery'){X.fillStyle='#38234e';X.beginPath();X.arc(0,0,e.r,0,7);X.fill();X.fillStyle=col;X.beginPath();X.arc(0,0,e.r*.68,0,7);X.fill();X.strokeStyle='#f1d7ff';X.lineWidth=3;X.beginPath();X.arc(0,0,e.r*.42,0,7);X.stroke();X.fillStyle='#fff';X.beginPath();X.arc(0,0,4,0,7);X.fill();drawWing(-e.r*.5,-4,.35,0,'#dcb4ff');drawWing(e.r*.5,-4,.35,1,'#dcb4ff');
-  }else if(e.t==='shooter'){
-    X.fillStyle='#183b3a';X.beginPath();X.moveTo(0,-e.r*1.2);X.lineTo(e.r*.9,-e.r*.35);X.lineTo(e.r*.7,e.r*.65);X.lineTo(0,e.r);X.lineTo(-e.r*.7,e.r*.65);X.lineTo(-e.r*.9,-e.r*.35);X.closePath();X.fill();
-    X.fillStyle=col;X.beginPath();X.ellipse(0,0,e.r*.72,e.r*.9,0,0,7);X.fill();
-    drawWing(-e.r*.35,-2,.45,0,'#6ed4b1');drawWing(e.r*.35,-2,.45,1,'#6ed4b1');
-    X.fillStyle='#ffefad';X.fillRect(-5,-5,3,4);X.fillRect(2,-5,3,4);
-    X.strokeStyle='#c8fff0';X.lineWidth=2;X.beginPath();X.moveTo(0,e.r*.5);X.lineTo(0,e.r*1.25);X.stroke();
+  const boss=e.t==='boss',hunter=e.t==='hunter',artillery=e.t==='artillery',shooter=e.t==='shooter',u=boss?4:3;
+  const palette=boss?[
+    ['#26152f','#542344','#a52e58','#ff5baf','#ffe1f4'],
+    ['#122d42','#205a78','#318eaa','#4be7ff','#e0fbff'],
+    ['#302044','#614080','#9562c5','#d0a2ff','#f7eaff'],
+    ['#17352e','#28654b','#39966a','#7dffb3','#e3ffe9'],
+    ['#422c1b','#79502b','#b47a37','#ffb347','#fff0c7'],
+    ['#351c3d','#71316f','#ad4b9c','#ff5de4','#ffe5fb'],
+    ['#261a3b','#49306c','#7651a0','#c49bff','#f2eaff']
+  ][((e.bossKind||1)-1)%7]:hunter?['#172b42','#254b68','#397b98','#72d8ed','#e2fbff']:artillery?['#29203e','#493765','#765b9e','#d5b5ff','#fff0ff']:shooter?['#18352f','#285d4e','#3d9272','#9cf0c9','#eaffd9']:['#34213d','#68405f','#a15b84','#ffd08b','#fff2d0'];
+  const [dark,mid,light,glow,shine]=palette;
+  const moving=Math.abs(e.sp||0)>0,phase=tm*(boss?2.2:5)+(e.ph||0),bob=Math.round(Math.sin(phase)*u);
+  const attacking=(e.tele>0||e.chargeT>0||e.slamT>0),wind=attacking?Math.round(Math.sin(tm*18)*u):0;
+  const hurt=e.fl>0;
+  X.save();X.translate(Math.round(e.x/u)*u,Math.round(e.y/u)*u+bob);
+  X.globalAlpha=e.dead?0:1;X.shadowBlur=0;
+  if(boss){
+    const k=Math.max(1,e.r/32);
+    X.save();X.scale(k,k);
+    // Asas/capas em degraus pixelados.
+    pxRect(-29,-8,12,24,dark,u);pxRect(-37,-16,12,8,mid,u);pxRect(-33,8,12,8,mid,u);
+    pxRect(17,-8,12,24,dark,u);pxRect(25,-16,12,8,mid,u);pxRect(21,8,12,8,mid,u);
+    pxRect(-20,-18,40,38,dark,u);pxRect(-16,-24,32,38,mid,u);pxRect(-12,-20,24,30,light,u);
+    pxRect(-8,-14,16,22,glow,u);pxRect(-4,-10,8,12,shine,u);
+    pxRect(-20,-30,8,12,light,u);pxRect(12,-30,8,12,light,u);
+    pxRect(-16,-36,8,8,glow,u);pxRect(8,-36,8,8,glow,u);
+    pxRect(-12,-44,8,12,dark,u);pxRect(4,-44,8,12,dark,u);
+    pxRect(-12,-27,8,4,shine,u);pxRect(4,-27,8,4,shine,u);
+    pxRect(-8,18,8,8,mid,u);pxRect(0,22,8,8,light,u);
+    if(attacking){pxRect(-36,-2-wind,12,8,glow,u);pxRect(24,-2-wind,12,8,glow,u)}
+    X.restore();
+  }else if(hunter){
+    const flap=Math.round(Math.sin(phase*1.8)*4)*u;
+    pxRect(-25,-10-flap,16,5,mid,u);pxRect(-30,-17-flap,12,7,light,u);pxRect(-23,-3,12,5,glow,u);
+    pxRect(9,-10+flap,16,5,mid,u);pxRect(18,-17+flap,12,7,light,u);pxRect(11,-3,12,5,glow,u);
+    pxRect(-12,-13,24,25,dark,u);pxRect(-8,-18,16,27,mid,u);pxRect(-8,-8,16,12,light,u);
+    pxRect(-8,-22,16,9,mid,u);pxRect(-12,-27,8,8,dark,u);pxRect(4,-27,8,8,dark,u);
+    pxRect(-8,-14,4,4,shine,u);pxRect(4,-14,4,4,shine,u);
+    pxRect(-8,12,6,8,dark,u);pxRect(4,12,6,8,dark,u);
+    if(attacking){pxRect(12,-3,12,5,glow,u)}
+  }else if(artillery){
+    pxRect(-20,-8,40,20,dark,u);pxRect(-16,-16,32,28,mid,u);pxRect(-12,-12,24,20,light,u);
+    pxRect(-8,-8,16,12,glow,u);pxRect(-4,-4,8,4,shine,u);
+    pxRect(-12,-25,8,10,dark,u);pxRect(4,-25,8,10,dark,u);
+    pxRect(-8,-20,16,7,mid,u);pxRect(-4,-18,8,4,shine,u);
+    pxRect(14,-8,16,8,dark,u);pxRect(22,-12,8,16,glow,u);
+    pxRect(-16,14,8,8,mid,u);pxRect(8,14,8,8,mid,u);
+    if(attacking){pxRect(22,-16-wind,12,8,shine,u);pxRect(30,-12-wind,8,8,glow,u)}
+  }else if(shooter){
+    pxRect(-17,-7,34,18,dark,u);pxRect(-13,-15,26,25,mid,u);pxRect(-9,-12,18,16,light,u);
+    pxRect(-8,-20,16,8,dark,u);pxRect(-12,-25,8,8,mid,u);pxRect(4,-25,8,8,mid,u);
+    pxRect(-8,-9,5,5,shine,u);pxRect(4,-9,5,5,shine,u);
+    pxRect(-20,-3,8,16,mid,u);pxRect(12,-3,8,16,mid,u);
+    pxRect(-12,12,8,8,dark,u);pxRect(4,12,8,8,dark,u);
+    if(attacking){pxRect(18,-8-wind,8,20,glow,u);pxRect(22,-15-wind,8,8,shine,u)}
   }else{
-    X.fillStyle='#382344';X.beginPath();X.ellipse(0,0,e.r*1.05,e.r*.85,0,0,7);X.fill();
-    drawWing(-e.r*.35,-2,.38,0,'#e9b45f');drawWing(e.r*.35,-2,.38,1,'#e9b45f');
-    X.fillStyle=col;X.beginPath();X.ellipse(0,-2,e.r*.6,e.r*.72,0,0,7);X.fill();
-    X.fillStyle='#fff4c8';X.beginPath();X.ellipse(-4,-5,2.5,3,0,0,7);X.ellipse(4,-5,2.5,3,0,0,7);X.fill();
-    X.fillStyle='#b87942';X.beginPath();X.moveTo(-4,5);X.lineTo(0,11);X.lineTo(4,5);X.fill();
+    const flap=Math.round(Math.sin(phase*2)*3)*u;
+    pxRect(-21,-7-flap,12,5,mid,u);pxRect(-25,-12-flap,8,5,light,u);
+    pxRect(9,-7+flap,12,5,mid,u);pxRect(17,-12+flap,8,5,light,u);
+    pxRect(-12,-10,24,19,dark,u);pxRect(-8,-15,16,21,mid,u);pxRect(-8,-8,16,10,light,u);
+    pxRect(-8,-20,6,8,dark,u);pxRect(2,-20,6,8,dark,u);
+    pxRect(-6,-11,4,4,shine,u);pxRect(4,-11,4,4,shine,u);
+    pxRect(-8,9,6,8,dark,u);pxRect(2,9,6,8,dark,u);
+    if(attacking){pxRect(12,-4-wind,8,8,glow,u)}
   }
-
-  X.shadowBlur=0;
-  if(e.tele){X.strokeStyle='#ff5577';X.lineWidth=2;X.beginPath();X.arc(0,0,e.r+8+Math.sin(tm*40)*2,0,7);X.stroke()}
+  if(e.elite&&!boss){pxRect(-u*2,-(e.r||18)-u*3,u*4,u,shine,u);pxRect(-u*3,-(e.r||18)-u*2,u,u*2,glow,u)}
+  if(hurt){X.globalAlpha=.55;pxRect(-e.r,-e.r,e.r*2,e.r*2,'#ffffff',u)}
   X.restore();
-  if(e.hp<e.mhp&&e.t!='boss')bar(e.x-e.r,e.y-e.r-12,e.r*2,4,e.hp/e.mhp,'#ff6b8a');
-
+  if(e.tele>0&&!boss){X.strokeStyle=glow;X.lineWidth=u;X.setLineDash([u*2,u]);X.beginPath();X.arc(e.x,e.y,e.r+u*2,0,Math.PI*2);X.stroke();X.setLineDash([])}
+  if(e.hp<e.mhp&&!boss)bar(e.x-e.r,e.y-e.r-12,e.r*2,4,e.hp/e.mhp,'#ff6b8a');
 }
 function drawHeroFallback(p){
   // Visual-only animated wizard; existing movement/combat logic is unchanged.
@@ -580,7 +618,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.10';
+const GAME_VERSION='ABYSFALL v1.0.11';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
