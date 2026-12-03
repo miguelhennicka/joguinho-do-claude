@@ -375,7 +375,7 @@ function drawHeroFallback(p){
 const HERO_FRAME_W=231,HERO_FRAME_H=190,HERO_SCALE=.9;
 const HERO_ANIMS={
   idle:{file:'Idle.png',frames:6,fps:7,loop:true},
-  run:{file:'Idle.png',frames:6,fps:10,loop:true},
+  run:{file:'Run.png',frames:8,fps:12,loop:true},
   jump:{file:'Jump.png',frames:2,fps:8,loop:false},
   fall:{file:'Fall.png',frames:2,fps:6,loop:true},
   attack1:{file:'Attack1.png',frames:8,fps:13,loop:true},
@@ -385,7 +385,7 @@ const HERO_ANIMS={
 };
 const HERO_IMAGES={};
 for(const [name,anim] of Object.entries(HERO_ANIMS)){
-  const img=new Image();img.src='assets/wizard/'+anim.file;HERO_IMAGES[name]=img;
+  const img=new Image();img.src=anim.file;HERO_IMAGES[name]=img;
 }
 function drawHero(p){
   const grounded=p.y>=GY-2;
