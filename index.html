@@ -401,7 +401,7 @@ function draw(){
   bar(16,34,220,8,p.fuel/100,'#6ab7ff');
   T('Q Dash',16,62,12,p.dcd>0?'#888':'#9fe3ff');T('E Explosão',90,62,12,p.ncd>0?'#888':'#ffd98a');
   if(p.dcd>0)T(p.dcd.toFixed(1),55,62,12,'#888');if(p.ncd>0)T(p.ncd.toFixed(1),165,62,12,'#888');
-  T('Onda '+wave,W-16,28,20,'#fff','right','bold');T('Pontos '+score,W-16,50,14,'#ddd','right');T('Abates '+kills,W-16,68,12,'#bbb','right');if(scene=='play')T('FPS '+fpsNow,16,88,12,'#9fe3ff','left','bold');if(SETTINGS.showHints)T('P: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
+  T('Onda '+wave,W-16,28,20,'#fff','right','bold');T('Pontos '+score,W-16,50,14,'#ddd','right');T('Abates '+kills,W-16,68,12,'#bbb','right');if(scene=='play'){T('FPS '+fpsNow,16,88,12,'#9fe3ff','left','bold');X.fillStyle='#ffffff20';panel(W-112,78,96,32,8);X.fill();X.strokeStyle='#ffffff70';X.lineWidth=1;panel(W-112,78,96,32,8);X.stroke();T('Ⅱ  PAUSAR',W-64,99,12,'#fff','center','bold')}if(SETTINGS.showHints)T('ESC/P: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
   const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','DEVORADOR DE ALMAS','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA'];bar(W/2-200,16,400,10,boss.hp/boss.mhp,['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4'][((boss.bossKind||1)-1)%6]);T(names[((boss.bossKind||1)-1)%6],W/2,42,12,'#fff','center','bold')}
   if(scene=='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
   // telas
@@ -447,6 +447,7 @@ cv.addEventListener('pointerdown',e=>{
   pos(e);AC&&AC.resume&&AC.resume();
   if(e.button==2){act.nova=1;return}
   M.down=true;
+  if(scene=='play'&&M.x>W-118&&M.x<W-8&&M.y>72&&M.y<116){scene='pause';M.down=false;return}
   if(scene=='menu'){if(M.y>425&&M.y<475){scene='options';M.down=false;return}newRun()}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>270&&M.y<302){const idx=Math.floor((M.x-(W/2-132))/92);if(idx>=0&&idx<3&&M.x<(W/2-132)+idx*92+78){SETTINGS.fps=[30,60,120][idx];saveSettings()}}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2){window.openUltRank?.()}else scene='menu'}M.down=false;return}else if(scene=='pause'){scene='play';M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
   else if(scene=='cards'){
     offer.forEach((cd,i)=>{const x=cardX(i);if(M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH)pick(i)});
@@ -459,7 +460,7 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();keys[k]=true;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
   if(k=='q')act.dash=1;if(k=='e')act.nova=1;
-  if(k=='p'){if(scene=='play')scene='pause';else if(scene=='pause')scene='play'}if(k=='escape'&&scene=='options')scene='menu';
+  if(k=='p'||k=='escape'){if(scene=='play')scene='pause';else if(scene=='pause')scene='play';else if(k=='escape'&&scene=='options')scene='menu'}
   if(k=='enter'&&(scene=='menu'||(scene=='dead'&&deadT<=0)))newRun();
   if(scene=='cards'){if(k=='r')reroll();if('1234'.includes(k)&&k)pick(+k-1)}
 });
