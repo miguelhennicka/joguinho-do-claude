@@ -218,3 +218,7 @@ A camada de personagens usa agora uma linguagem visual pixelada consistente: ini
 ## Refinamento dos sprites inimigos (v1.0.12)
 
 O renderer dos inimigos foi refinado para uma grade de 2 pixels por bloco, com microdetalhes adicionais em armaduras, faces, asas e extremidades, aproximando o acabamento do sprite do mago. O flash de dano não usa mais um retângulo branco sobre o corpo: agora é um pequeno brilho localizado nos olhos/detalhes, preservando a leitura do sprite. A área de desenho dos personagens regulares segue uma referência de 64×64 pixels; chefes mantêm escala ampliada para preservar sua presença visual. Nenhuma mecânica, colisão ou atributo foi alterado.
+
+## Detalhamento avançado da Pixel Art (v1.0.13)
+
+Os sprites dos inimigos receberam uma camada adicional de acabamento com grade de 1 pixel: placas de armadura segmentadas, contornos internos, reflexos, máscaras, detalhes de olhos, penas individuais nas asas e elementos próprios para cada classe. Os chefes ganharam mais divisões no peitoral, ombreiras e ornamentos; Caçadores Celestes receberam asas mais definidas; Bombardeiros Astral e Atiradores receberam detalhes específicos de blindagem e foco de disparo. O efeito de dano continua localizado e não cobre o personagem com um bloco branco. A alteração é visual e mantém atributos, colisões, IA, ataques e progressão.
