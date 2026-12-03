@@ -146,6 +146,10 @@ O **Arauto da Seca** é um chefe especial de ondas avançadas. Sua primeira apar
 - Cada chefe tem um padrão de ataque e uma estratégia de esquiva diferentes.
 - Ao derrotar um chefe, o jogador recebe uma rolagem extra de cartas e bônus de pontuação.
 
+## Modo Livre — Console de habilidades
+
+O **Modo Livre · Sem Ranking** é uma opção própria no menu principal. A pontuação e a duração das partidas desse modo não são enviadas ao ranking mundial nem gravadas no ranking local. Durante a partida, pressione **T** para abrir a console de habilidades. Digite `/` seguido do nome da habilidade e pressione Enter, ou escolha uma das sugestões. É possível adicionar habilidades sem limite de quantidade e repetir a mesma habilidade; os efeitos são recalculados imediatamente. O modo mantém as ondas e o combate normal, mas serve para experimentar combinações sem afetar os recordes.
+
 ## Ferramentas administrativas
 
 Na tela **Opções**, a conta administradora possui o botão **ADMIN · TESTAR CARTAS**. Ele abre um catálogo rolável com filtros por classe: **Todas**, **Summoner** (invocações), **Vida** (defesa e recuperação), **Dano** (projéteis, crítico e efeitos ofensivos) e **Utilidade**. Ao passar o mouse sobre uma carta, ela se destaca e avança visualmente, como as cartas oferecidas durante a partida. O administrador também escolhe a rodada de início, de 1 a 200. Ao clicar em uma carta, a partida começa na rodada selecionada com a habilidade aplicada ao personagem. A versão do jogo é exibida no canto superior direito do menu principal. A ferramenta é restrita à conta administradora autenticada.
