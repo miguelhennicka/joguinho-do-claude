@@ -10,7 +10,40 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:v
 body{color:var(--fg);font:14px system-ui,sans-serif}
 #c{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;touch-action:none;cursor:default;background:#1a1535}
 p{display:none!important}
+
+/* ABYSFALL mobile accessibility */
+#abys-mobile-wiki{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #776b8d;border-radius:10px;background:rgba(10,10,18,.9);color:#f4eddf;text-decoration:none;font:700 12px Arial,sans-serif;letter-spacing:.6px;box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent}
+#abys-mobile-wiki svg{width:19px;height:19px;fill:currentColor;flex:none}
+#abys-mobile-controls{display:none;position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 14px;box-sizing:border-box;font-family:Arial,sans-serif}
+#abys-mobile-controls .mc-cluster{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
+#abys-mobile-controls button{width:58px;height:58px;border:1px solid #a99ac4;border-radius:17px;background:rgba(15,14,29,.82);color:#fff;font:700 19px Arial,sans-serif;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#abys-mobile-controls button.mc-wide{width:68px;height:68px;border-radius:50%;background:rgba(82,54,125,.86)}
+#abys-mobile-controls button:active{background:rgba(130,94,190,.95);transform:scale(.96)}
+@media (pointer:coarse), (max-width:760px){
+#abys-mobile-controls{display:flex}
+#abys-mobile-wiki{font-size:10px;padding:7px 9px;right:max(9px,env(safe-area-inset-right));bottom:max(9px,env(safe-area-inset-bottom))}
+#abys-mobile-wiki svg{width:16px;height:16px}
+#abys-admin-cards{padding:12px!important}
+#abys-admin-cards .ac-head{align-items:flex-start;flex-wrap:wrap}
+#abys-admin-cards .ac-tools{align-items:stretch}
+#abys-admin-cards .ac-cats{width:100%;overflow-x:auto;flex-wrap:nowrap;padding:4px 0 9px;scrollbar-width:thin}
+#abys-admin-cards .ac-cat{flex:none;min-height:42px}
+#abys-admin-cards .ac-scroll{padding:4px 0 18px}
+#abys-admin-cards .ac-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;padding:4px}
+#abys-admin-cards button,#abys-admin-cards input,#abys-admin-cards select{min-height:42px;font-size:14px}
+#abys-skill-console{padding:10px!important}
+}
+@media (max-width:420px){#abys-mobile-controls button{width:51px;height:51px}#abys-mobile-controls button.mc-wide{width:61px;height:61px}}
+@media (orientation:landscape) and (max-height:500px){#abys-mobile-controls{padding:0 10px}#abys-mobile-controls button{width:46px;height:46px}#abys-mobile-controls button.mc-wide{width:54px;height:54px}}
 </style></head><body>
+
+<a id="abys-mobile-wiki" href="https://miguelhennicka.github.io/joguinho-do-claude/wiki.html" target="_blank" rel="noopener noreferrer" aria-label="Abrir Wiki do jogo em nova aba">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.07c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.71-1.49-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.99 0 4.27-2.6 5.21-5.08 5.49.4.35.76 1.02.76 2.06V22c0 .29.2.64.77.53A11.1 11.1 0 0 0 12 .9Z"/></svg><span>WIKI DO JOGO</span></a>
+<div id="abys-mobile-controls" aria-label="Controles móveis">
+<div class="mc-cluster"><button type="button" data-mobile-key="a" aria-label="Mover para esquerda">◀</button><button type="button" data-mobile-key="d" aria-label="Mover para direita">▶</button></div>
+<div class="mc-cluster"><button type="button" data-mobile-key="w" aria-label="Pular">↑</button><button type="button" data-mobile-action="nova" aria-label="Explosão sagrada">✦</button><button type="button" class="mc-wide" data-mobile-action="fire" aria-label="Atirar">ATIRAR</button></div>
+</div>
+
 <canvas id="c" width="960" height="540"></canvas>
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · E (ou botão direito) explosão sagrada · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
@@ -61,6 +94,18 @@ resizeCanvas();
 window.addEventListener('resize',resizeCanvas);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const keys={},M={x:W/2,y:200,down:false},act={};
+let mobileFireHeld=false;
+const mobileControls=document.getElementById('abys-mobile-controls');
+if(mobileControls){
+ const releaseMobile=el=>{const k=el.dataset.mobileKey,a=el.dataset.mobileAction;if(k){keys[k]=false;if(coopMode&&coopRole==='guest')coopInput.keys[k]=false}if(a==='fire'){mobileFireHeld=false;M.down=false;if(coopMode&&coopRole==='guest')coopInput.fire=false}};
+ mobileControls.querySelectorAll('button').forEach(el=>{
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);const k=el.dataset.mobileKey,a=el.dataset.mobileAction;if(k){keys[k]=true;if(coopMode&&coopRole==='guest')coopInput.keys[k]=true}if(a==='nova'){if(coopMode&&coopRole==='guest')coopInput.nova=1;else act.nova=1}if(a==='fire'){mobileFireHeld=true;M.down=true;if(coopMode&&coopRole==='guest')coopInput.fire=true}});
+  el.addEventListener('pointerup',e=>{e.preventDefault();releaseMobile(el)});
+  el.addEventListener('pointercancel',()=>releaseMobile(el));
+  el.addEventListener('lostpointercapture',()=>releaseMobile(el));
+ });
+}
 let adminWaveMode=false,adminCardPage=0;let AC;let coopMode=false,coopRole='',coopPeer=null,coopConn=null,coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,nova:0},coopLastSend=0,coopLastSnap=0,coopSnapshotSeq=0,coopLastAppliedSeq=0,P2=null,coopPicks={host:null,guest:null},coopInterpFrom=null,coopInterpTo=null,coopInterpStart=0,coopInterpDuration=50,coopPickSentAt=0;const SETTINGS={volume:.65,sensitivity:1,screenShake:true,particles:true,damageNumbers:true,showHints:true};try{const saved=JSON.parse(localStorage.getItem('ult_settings')||'{}');SETTINGS.volume=clamp(saved.volume??.65,0,1);SETTINGS.sensitivity=clamp(saved.sensitivity??1,.5,2);for(const k of ['screenShake','particles','damageNumbers','showHints'])SETTINGS[k]=saved[k]??true}catch(e){}function saveSettings(){try{localStorage.setItem('ult_settings',JSON.stringify(SETTINGS))}catch(e){}}function resetSettings(){SETTINGS.volume=.65;SETTINGS.sensitivity=1;SETTINGS.screenShake=true;SETTINGS.particles=true;SETTINGS.damageNumbers=true;SETTINGS.showHints=true;saveSettings()}function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v*SETTINGS.volume;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 // ===== Cartas (orientadas a dados) =====
@@ -211,7 +256,9 @@ function nova(){
 }
 
 function update(dt){
-  const p=P;tm+=dt;runTime+=dt;wt-=dt;
+  const p=P;
+  if(mobileFireHeld&&P&&scene==='play'&&P.hp>0){const target=nearest(P.x,P.y,2000);if(target){M.x=target.x;M.y=target.y;if(coopMode&&coopRole==='guest'){coopInput.aimX=target.x;coopInput.aimY=target.y}}}
+  tm+=dt;runTime+=dt;wt-=dt;
   if(adminWaveMode){P.hp=P.max;P.inv=0;}
   if(coopMode&&coopRole==='guest')return;
   if(P2&&coopMode){const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.ncd-=dt;P2.cd-=dt;coopInput.dash=0;if(coopInput.nova){if(P2.ncd<=0){P2.ncd=8*(1-S.cdr);ring(P2.x,P2.y-16,230,'#fff4b0');shake=Math.max(shake,4.5);for(const e of E)if(!e.dead&&Math.hypot(e.x-P2.x,e.y-P2.y)<230)hurtE(e,30)}coopInput.nova=0}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const mx=P2.x-P2.face*38,my=P2.y-87;const a=Math.atan2(coopInput.aimY-my,coopInput.aimX-mx);for(let i=0;i<S.shots;i++)pb(mx,my,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374)}}
