@@ -595,7 +595,7 @@ function draw(){
   for(const e of E)drawEnemy(e);
   // projéteis
   X.lineWidth=3;X.lineCap='round';
-  for(const b of B){const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,b.cr?31:26,Math.atan2(b.vy,b.vx),b.cr);X.restore()}X.shadowBlur=0
+  for(const b of B){const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr);X.restore()}X.shadowBlur=0
   for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.type?15:9;const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false);X.restore()}X.shadowBlur=0
   // aliados invocados
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
