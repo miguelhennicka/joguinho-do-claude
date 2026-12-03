@@ -949,6 +949,8 @@ function drawCardArt(cd,x,y,w){
   X.fillStyle='#fff0c4';X.fillRect(cx-43,cy-32,3,3);X.fillRect(cx+40,cy-32,3,3);
   X.fillRect(cx-43,cy+29,3,3);X.fillRect(cx+40,cy+29,3,3);
   X.translate(cx,cy);
+  // Pequena compensação óptica para manter os desenhos equilibrados no medalhão.
+  X.translate(-2,0);
   const P=(a,b,c,d,col)=>{X.fillStyle=col;X.fillRect(a,b,c,d)};
   const D=(a,b,col)=>{P(a,b-9,6,6,col);P(a-6,b-3,18,6,col);P(a,b+3,6,6,col);P(a+6,b-3,6,6,col)};
   const S=(a,b,col)=>{P(a-1,b-5,3,11,col);P(a-5,b-1,11,3,col)};
@@ -1146,7 +1148,7 @@ function drawPixelWorld(){
   for(let x=58;x<W;x+=181){X.fillRect(x,GY+4,2,5);X.fillRect(x+2,GY+7,5,2)}
 }
 
-const GAME_VERSION='ABYSFALL v1.0.20';
+const GAME_VERSION='ABYSFALL v1.0.21';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1174,7 +1176,7 @@ function draw(){
        X.save();X.translate(off,0);X.translate(cx,cy);X.scale(1+k*.018,1+k*.018);X.translate(-cx,-cy);
        X.shadowBlur=k*13;X.shadowColor=i===4?'#65cfff':'#c9a9ff';X.fillStyle=hover?'#211d30':'#080808';
        panel(ml.btnX,by,ml.btnW,ml.h,7);X.fill();X.strokeStyle=hover?'#a995d8':'#514b40';X.lineWidth=hover?1.5:1;panel(ml.btnX,by,ml.btnW,ml.h,7);X.stroke();
-       T(labels[i],ml.btnX+16,by+25,14,hover?'#fff4d8':colors[i],'left','bold');X.restore();
+       X.save();X.textAlign='center';X.textBaseline='middle';T(labels[i],cx,cy+1,14,hover?'#fff4d8':colors[i],'center','bold');X.restore();X.restore();
      }
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
      if(rank.length)T('MELHOR RUN  '+rank[0].s+' PTS  •  ONDA '+rank[0].w,titleX,490,11,'#c7c7dd','left','bold');
