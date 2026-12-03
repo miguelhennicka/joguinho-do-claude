@@ -150,6 +150,14 @@ O **Arauto da Seca** é um chefe especial de ondas avançadas. Sua primeira apar
 
 O **Modo Livre · Sem Ranking** é uma opção própria no menu principal. A pontuação e a duração das partidas desse modo não são enviadas ao ranking mundial nem gravadas no ranking local. Durante a partida, pressione **T** para abrir a console de habilidades e pausar completamente a simulação: inimigos, projéteis e cronômetros ficam congelados enquanto a caixa estiver aberta. Ao digitar `/` e as primeiras letras, aparecem sugestões de nomes de habilidades em tempo real; pressione Enter ou escolha uma sugestão. A console também pode ser aberta na tela de derrota, permitindo escolher habilidades antes de reiniciar. Ao reiniciar pelo Enter, o Modo Livre continua ativo e mantém as habilidades escolhidas. É possível adicionar habilidades sem limite de quantidade e repetir a mesma habilidade; os efeitos são recalculados imediatamente. O modo mantém as ondas e o combate normal, mas serve para experimentar combinações sem afetar os recordes.
 
+## Modo Livre — Catálogo de habilidades
+
+O catálogo do Modo Livre abre com **T** e pausa a simulação enquanto está aberto. Ele usa cartões no mesmo estilo visual do catálogo administrativo, com pesquisa por nome ou descrição, filtros de categoria e descrição completa. Não é necessário digitar `/`; basta pesquisar o nome, inclusive **Lobo Espectral**, e clicar no cartão ou pressionar Enter quando houver uma correspondência exata. Cada seleção adiciona mais uma cópia da habilidade, sem limite de quantidade, inclusive depois da derrota antes de reiniciar. O modo não registra pontuação no ranking mundial.
+
+## Ranking mundial
+
+O ranking mundial exibe também a onda alcançada na melhor partida registrada de cada jogador. Esse campo é gravado junto com a pontuação do recorde; partidas antigas sem esse dado podem aparecer com onda 0 até que o jogador registre um novo recorde.
+
 ## Ferramentas administrativas
 
 Na tela **Opções**, a conta administradora possui o botão **ADMIN · TESTAR CARTAS**. Ele abre um catálogo rolável com filtros por classe: **Todas**, **Summoner** (invocações), **Vida** (defesa e recuperação), **Dano** (projéteis, crítico e efeitos ofensivos) e **Utilidade**. Ao passar o mouse sobre uma carta, ela se destaca e avança visualmente, como as cartas oferecidas durante a partida. O administrador também escolhe a rodada de início, de 1 a 200. Ao clicar em uma carta, a partida começa na rodada selecionada com a habilidade aplicada ao personagem. A versão do jogo é exibida no canto superior direito do menu principal. A ferramenta é restrita à conta administradora autenticada.
