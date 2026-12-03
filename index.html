@@ -379,8 +379,8 @@ function drawHeroFallback(p){
   if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-25,31,0,7);X.stroke()}
   X.restore();
 }
-// Spritesheets do mago principal (quadros de 231x190 px).
-const HERO_FRAME_W=231,HERO_FRAME_H=190,HERO_SCALE=.75;
+// Spritesheets do mago: cada arquivo contém vários quadros em sequência horizontal.
+const HERO_SCALE=.75;
 const HERO_ANIMS={
   idle:{file:'Idle.png',frames:6,fps:7,loop:true},
   run:{file:'Run.png',frames:8,fps:12,loop:true},
@@ -413,9 +413,12 @@ function drawHero(p){
   X.scale(p.face||1,1);
   X.shadowColor=name.startsWith('attack')?'#a77aff':'#7046c8';
   X.shadowBlur=name.startsWith('attack')?10:0;
-  X.drawImage(img,frame*HERO_FRAME_W,0,HERO_FRAME_W,HERO_FRAME_H,
-    -HERO_FRAME_W*scale/2,-141*scale,
-    HERO_FRAME_W*scale,HERO_FRAME_H*scale);
+  // Recorta somente o quadro atual da folha, sem desenhar os outros quadros juntos.
+  const frameW=img.naturalWidth/anim.frames;
+  const frameH=img.naturalHeight;
+  X.drawImage(img,frame*frameW,0,frameW,frameH,
+    -frameW*scale/2,-141*scale,
+    frameW*scale,frameH*scale);
   X.shadowBlur=0;
   if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-45,48,0,7);X.stroke()}
   X.restore();
