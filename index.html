@@ -230,7 +230,7 @@ function update(dt){
           if(e.slamT>0){
             e.slamT=Math.max(0,e.slamT-dt);
             if(e.slamT<=.18&&!e.slamHit){
-              e.slamHit=1;shake=ph2?13:9;ring(e.x,GY-4,ph2?250:175,'#ffb347');fx(e.x,GY-8,'#ffcf72',24,260);snd(65,.32,'sawtooth',.07);
+              e.slamHit=1;e.slamCd=ph2?3.1:3.8;shake=ph2?13:9;ring(e.x,GY-4,ph2?250:175,'#ffb347');fx(e.x,GY-8,'#ffcf72',24,260);snd(65,.32,'sawtooth',.07);
               if(Math.abs(p.x-e.x)<(ph2?145:115)&&p.y>GY-90)hurt(ph2?38:28);
               if(ph2){for(let i=0;i<10;i++)eshot({x:e.x,y:GY-34,bossKind:7,t:'boss'},i*6.283/10,245)}
             }
