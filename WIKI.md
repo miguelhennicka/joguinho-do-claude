@@ -123,6 +123,19 @@ Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila norma
 5. ![Astral, o Cometa](images/encounters/astral.svg) **Astral, o Cometa** — ondas 25, 55, 85... Dispara uma chuva orbital em espiral e uma segunda órbita cruzada. Na segunda fase, as duas órbitas ficam mais densas e rápidas. Evite ficar parado no centro do padrão.
 6. ![Serafim da Ruína](images/encounters/serafim.svg) **Serafim da Ruína** — ondas 30, 60, 90... Prepara uma investida veloz na direção do jogador. Ao terminar a investida, dispara uma formação transversal de projéteis. Na segunda fase, a investida dura mais e a formação final ganha mais disparos. Espere a direção da investida ser definida e saia da trajetória.
 
+### Chefe avançado: Arauto da Seca
+
+![Arauto da Seca](images/encounters/serafim.svg)
+
+O **Arauto da Seca** é um chefe especial de ondas avançadas. Sua primeira aparição acontece na **onda 50** e ele retorna a cada 30 ondas: 50, 80, 110 e assim por diante. Ele ocupa o lugar do chefe da rotação normal nessas ondas.
+
+**Ataque especial — Orbe da Seca:** entre seus ataques, o Arauto prepara e dispara um único projétil escuro e lento, com brilho violeta. Esse projétil é especial: os outros ataques do chefe não bloqueiam regeneração. Se o Orbe da Seca acertar e causar dano, o jogador atingido perde temporariamente a regeneração de vida.
+
+- O bloqueio afeta apenas o jogador atingido; no coop, o outro jogador continua regenerando normalmente se não for acertado.
+- Enquanto o Arauto estiver vivo, o jogador marcado não recebe regeneração passiva, cura por abates ou a recuperação de vida ao terminar a onda.
+- Derrotar o Arauto remove o bloqueio e restaura a capacidade de regenerar vida.
+- O Arauto avisa o disparo com uma preparação visual violeta. Fique atento e desvie do projétil especial; não é necessário evitar todos os ataques para proteger a regeneração.
+
 ### Regras dos chefes
 
 - As ondas de chefe acontecem a cada cinco ondas.
