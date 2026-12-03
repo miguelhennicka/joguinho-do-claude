@@ -1779,7 +1779,14 @@ function abysStoreSprite(id){
  default:gem(12,11,'#a987ed');
  }return c.toDataURL('image/png');
 }
-function setAbysCardArt(card,id,accent){const box=document.createElement('div');box.className='as-art';box.style.setProperty('--accent',accent||'#a987ed');const img=document.createElement('img');img.alt='Pixel art: '+id.replace(/_/g,' ');img.src=abysStoreSprite(id);img.draggable=false;box.appendChild(img);card.appendChild(box);}
+function setAbysCardArt(card,id,accent){
+ const box=document.createElement('div');box.className='as-art';box.style.setProperty('--accent',accent||'#a987ed');
+ if(String(id).startsWith('skin_')){
+  const canvas=document.createElement('canvas');canvas.width=96;canvas.height=132;canvas.className='as-skin-preview';canvas.setAttribute('aria-label','Prévia pixel art da skin '+id);
+  const q=canvas.getContext('2d');q.imageSmoothingEnabled=false;q.fillStyle='#11172a';q.fillRect(0,0,96,132);q.fillStyle='#202b45';q.fillRect(5,5,86,122);q.fillStyle='#121a2d';q.fillRect(8,8,80,116);paintPixelWizard(q,id);box.appendChild(canvas);
+ }else{const img=document.createElement('img');img.alt='Pixel art: '+id.replace(/_/g,' ');img.src=abysStoreSprite(id);img.draggable=false;box.appendChild(img)}
+ card.appendChild(box);
+}
 function openAbysStore(tab='Classes'){
  let root=document.getElementById('abys-store');
  if(!root){
@@ -1810,7 +1817,32 @@ function openAbysStore(tab='Classes'){
   #abys-store .as-status{min-height:18px;color:#b8f3d0;font-size:12px;padding:0 clamp(14px,4vw,42px) 10px}
   #abys-store .as-empty{padding:30px;text-align:center;color:#a9a2bc}
   @media(max-width:560px){#abys-store .as-head{padding:12px}#abys-store .as-wallet{font-size:12px}#abys-store .as-close{padding:9px}#abys-store .as-tabs{padding:9px 10px}#abys-store .as-tab{padding:9px 12px;font-size:12px}#abys-store .as-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#abys-store .as-card{padding:9px}#abys-store .as-art{height:104px}#abys-store .as-art img{width:96px;height:96px}#abys-store .as-name{font-size:13px}#abys-store .as-desc{font-size:11px;min-height:52px}#abys-store .as-meta{font-size:10px;flex-wrap:wrap}}
-  </style><header class="as-head"><div><div class="as-title">LOJA ABISSAL</div><div style="font-size:10px;letter-spacing:2px;color:#9386ac;margin-top:4px">FORJE SUA PRÓPRIA BUILD</div></div><div class="as-wallet">✧ <span class="as-balance">0</span> FRAGMENTOS</div><button class="as-close" type="button">VOLTAR</button></header><nav class="as-tabs"></nav><main class="as-scroll"><div class="as-intro"></div><div class="as-grid"></div></main><div class="as-status" aria-live="polite"></div>`;
+  #abys-store{background:radial-gradient(ellipse at 50% 0%,#293e70 0%,#21183d 38%,#090d1b 100%)!important}
+  #abys-store .as-head{justify-content:center;position:relative;min-height:82px;text-align:center;border-bottom:3px solid #5b4b88;background:#10162bef}
+  #abys-store .as-head>div:first-child{margin:auto}
+  #abys-store .as-title{font-size:clamp(24px,3.5vw,36px);letter-spacing:3px;color:#ffe7a5;text-shadow:3px 3px 0 #573b80,0 0 16px #a66cff}
+  #abys-store .as-wallet{position:absolute;left:clamp(12px,3vw,36px);top:50%;transform:translateY(-50%);padding:9px 12px;background:#182b45;border:2px solid #e3bd70;color:#fff0b8;box-shadow:3px 3px 0 #080b16}
+  #abys-store .as-close{position:absolute;right:clamp(12px,3vw,36px);top:50%;transform:translateY(-50%);border:2px solid #e3bd70;border-radius:0;background:#6b355d;box-shadow:3px 3px 0 #080b16}
+  #abys-store .as-tabs{justify-content:center;flex-wrap:wrap;gap:8px;padding:14px 18px 10px}
+  #abys-store .as-tab{border:2px solid #596d9d;border-radius:0;background:#172642;color:#dce9ff;box-shadow:3px 3px 0 #080b16}
+  #abys-store .as-tab.active{background:#704d9e;border-color:#ffe19a;color:#fff7d8;box-shadow:3px 3px 0 #080b16,0 0 12px #a879ff88}
+  #abys-store .as-scroll{padding:10px 22px 26px}
+  #abys-store .as-intro{text-align:center;max-width:850px;margin:4px auto 20px;color:#d1d8f0}
+  #abys-store .as-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),285px));justify-content:center;align-items:stretch;gap:18px;max-width:1260px;margin:0 auto}
+  #abys-store .as-card{min-height:350px;padding:12px;border:2px solid #52658f;border-radius:0;background:linear-gradient(160deg,#263c60 0%,#1a2542 55%,#11172b 100%);box-shadow:4px 4px 0 #080b16,inset 0 0 0 2px #ffffff0a;transition:transform .12s,border-color .12s}
+  #abys-store .as-card:hover{transform:translateY(-2px);border-color:#f1ce83}
+  #abys-store .as-art{height:150px;border:2px solid #7887b4;border-radius:0;background:linear-gradient(180deg,#344c73,#192642 70%,#10172b);box-shadow:inset 0 0 0 3px #11172b;margin-bottom:12px}
+  #abys-store .as-art:before{left:18%;right:18%;bottom:9%;height:4px;background:#080d19;box-shadow:0 3px 0 #56658d}
+  #abys-store .as-art img{width:116px;height:116px;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #080b16)}
+  #abys-store .as-art .as-skin-preview{position:relative;z-index:1;width:108px;height:144px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #080b16)}
+  #abys-store .as-name{text-align:center;color:#ffe8ad;font-size:16px;text-shadow:1px 1px 0 #33264d}
+  #abys-store .as-desc{text-align:center;color:#d0d8ee;min-height:48px}
+  #abys-store .as-meta{justify-content:center;flex-wrap:wrap;text-align:center;color:#aee8ff;border-top:1px solid #7182a644;padding-top:9px}
+  #abys-store .as-action{margin-top:auto;min-height:42px;border:2px solid #e4c17d;border-radius:0;background:linear-gradient(#9b6b42,#70432f);box-shadow:3px 3px 0 #080b16;color:#fff4d5;letter-spacing:.5px}
+  #abys-store .as-action:disabled{border-color:#77809b;background:#343c55;color:#c4c8d5;opacity:1}
+  #abys-store .as-status{text-align:center;color:#b8ffd9;font-weight:800;padding:8px 12px 12px}
+  @media(max-width:620px){#abys-store .as-head{min-height:116px;padding:10px 8px 54px}#abys-store .as-wallet{top:auto;bottom:8px;left:10px;transform:none;padding:6px 8px;font-size:11px}#abys-store .as-close{top:auto;bottom:8px;right:10px;transform:none;padding:7px 9px}#abys-store .as-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}#abys-store .as-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#abys-store .as-card{min-height:330px;padding:8px}#abys-store .as-art{height:118px}#abys-store .as-art .as-skin-preview{height:112px;width:82px}#abys-store .as-name{font-size:13px}#abys-store .as-desc{font-size:10px;min-height:64px}#abys-store .as-meta{font-size:9px}}
+  </style><header class="as-head"><div><div class="as-title">LOJA ARCANA</div><div style="font-size:10px;letter-spacing:2px;color:#9386ac;margin-top:4px">FORJE SUA PRÓPRIA BUILD</div></div><div class="as-wallet">✧ <span class="as-balance">0</span> FRAGMENTOS</div><button class="as-close" type="button">VOLTAR</button></header><nav class="as-tabs"></nav><main class="as-scroll"><div class="as-intro"></div><div class="as-grid"></div></main><div class="as-status" aria-live="polite"></div>`;
   document.body.appendChild(root);
   root.querySelector('.as-close').addEventListener('click',closeAbysStore);
   root.querySelector('.as-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)renderAbysStore(b.dataset.tab)});
@@ -1836,7 +1868,7 @@ function renderAbysStore(tab){
   });return;
  }
  const list=ABYS_ITEMS.filter(x=>x.tab===tab);
- intro.textContent=tab==='Habilidades'?'Compre habilidades e escolha qual será ativada pela tecla E. No modo cooperativo, a habilidade atual continua sincronizada como Explosão Sagrada.':tab==='Relíquias'?'Relíquias permanentes aprimoram atributos e cartas compatíveis da classe selecionada.':tab==='Skins'?'Skins adicionam detalhes ao sprite do mago. Equipe uma por vez; os acessórios acompanham a animação.':tab==='Efeitos'?'Efeitos cosméticos independentes para caminhada, projéteis, impacto e dano recebido. Combine efeitos de categorias diferentes.':'Compre itens permanentes e equipe os acessórios para montar sua combinação.';
+ intro.textContent=tab==='Habilidades'?'Habilidades permanentes: compre, equipe e escolha a habilidade ativada durante a partida.':tab==='Relíquias'?'Relíquias permanentes fortalecem cartas e atributos da classe correspondente.':tab==='Skins'?'Skins em pixel art: cada prévia mostra o mago completo com os detalhes integrados ao sprite. Equipe uma skin por vez.':tab==='Efeitos'?'Efeitos cosméticos em pixel art para caminhada, projéteis, impacto e dano recebido. Combine categorias diferentes.':tab==='Acessórios'?'Equipamentos permanentes que aprimoram atributos. Você pode manter até três acessórios equipados.':'Escolha uma classe, veja seus bônus e desbloqueie seu estilo de combate.';
  list.forEach(item=>{
   const card=document.createElement('article');card.className='as-card';
   const owned=ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id);
