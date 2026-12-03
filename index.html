@@ -14,14 +14,14 @@ p{display:none!important}
 /* ABYSFALL mobile accessibility */
 #abys-mobile-wiki{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #776b8d;border-radius:10px;background:rgba(10,10,18,.9);color:#f4eddf;text-decoration:none;font:700 12px Arial,sans-serif;letter-spacing:.6px;box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent}
 #abys-mobile-wiki svg{width:19px;height:19px;fill:currentColor;flex:none}
-#abys-mobile-controls{display:none;position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 14px;box-sizing:border-box;font-family:Arial,sans-serif}
+#abys-mobile-controls{display:none;visibility:hidden;position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 14px;box-sizing:border-box;font-family:Arial,sans-serif}
 #abys-mobile-controls .mc-cluster{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
 #abys-mobile-controls button{width:58px;height:58px;border:1px solid #a99ac4;border-radius:17px;background:rgba(15,14,29,.82);color:#fff;font:700 19px Arial,sans-serif;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #abys-mobile-controls button.mc-wide{width:68px;height:68px;border-radius:50%;background:rgba(82,54,125,.86)}
 #abys-mobile-controls button:active{background:rgba(130,94,190,.95);transform:scale(.96)}
 @media (pointer:coarse), (max-width:760px){
 #abys-mobile-controls{display:flex}
-#abys-mobile-wiki{font-size:10px;padding:7px 9px;right:max(9px,env(safe-area-inset-right));bottom:max(9px,env(safe-area-inset-bottom))}
+#abys-mobile-wiki{font-size:10px;padding:7px 9px;right:max(9px,env(safe-area-inset-right));#bottom-placeholder{display:none}#abys-mobile-wiki{bottom:calc(88px + env(safe-area-inset-bottom))}
 #abys-mobile-wiki svg{width:16px;height:16px}
 #abys-admin-cards{padding:12px!important}
 #abys-admin-cards .ac-head{align-items:flex-start;flex-wrap:wrap}
@@ -1301,6 +1301,7 @@ const coopCss=document.createElement('style');coopCss.textContent='#coop-panel{d
 
 let last=performance.now(),lastDraw=0,acc=0;
 function loop(t){
+  if(mobileControls){const mobilePlay=scene==='play';mobileControls.style.visibility=mobilePlay?'visible':'hidden';mobileControls.style.pointerEvents=mobilePlay?'auto':'none'}
   if(coopMode&&coopRole==='guest'&&coopConn&&coopConn.open&&t-coopLastSend>30){coopLastSend=t;coopSend({type:'input',keys:coopInput.keys,fire:coopInput.fire,aimX:coopInput.aimX,aimY:coopInput.aimY,dash:coopInput.dash,nova:coopInput.nova});coopInput.dash=0;coopInput.nova=0}if(coopMode&&coopRole==='guest'&&coopConn&&coopConn.open&&coopPicks.guest!==null&&t-coopPickSentAt>250){coopPickSentAt=t;coopSend({type:'pick',index:coopPicks.guest})}
   if(coopMode&&coopRole==='host'&&coopConn&&coopConn.open&&t-coopLastSnap>50&&scene!=='menu'&&P){coopLastSnap=t;coopSend({type:'snapshot',seq:++coopSnapshotSeq,scene,wave,score,kills,tm,P:{...P},P2:P2?{...P2}:null,E:E.map(e=>({...e})),B:B.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,l:b.l,cr:b.cr,sp:b.sp})),EB:EB.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,c:b.c,r:b.r,type:b.type})),offer:offer.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),rolls,runTime,wt,coopPicks:{...coopPicks}})}
   if(coopMode&&coopRole==='guest'&&coopInterpFrom&&coopInterpTo){const a=clamp((t-coopInterpStart)/coopInterpDuration,0,1),lerp=(from,to)=>from+(to-from)*a;if(P&&coopInterpTo.P&&coopInterpFrom.P){P.x=lerp(coopInterpFrom.P.x,coopInterpTo.P.x);P.y=lerp(coopInterpFrom.P.y,coopInterpTo.P.y)}if(P2&&coopInterpTo.P2&&coopInterpFrom.P2){P2.x=lerp(coopInterpFrom.P2.x,coopInterpTo.P2.x);P2.y=lerp(coopInterpFrom.P2.y,coopInterpTo.P2.y)}const elapsed=Math.min(.12,Math.max(0,(t-coopInterpStart)/1000));for(const b of B){b.x=b._sx+b.vx*elapsed;b.y=b._sy+b.vy*elapsed}for(const b of EB){b.x=b._sx+b.vx*elapsed;b.y=b._sy+b.vy*elapsed}}
