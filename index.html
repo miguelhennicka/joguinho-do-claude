@@ -181,7 +181,7 @@ function update(dt){
   const p=P;tm+=dt;runTime+=dt;wt-=dt;
   if(adminWaveMode){P.hp=P.max;P.inv=0;}
   if(coopMode&&coopRole==='guest')return;
-  if(P2&&coopMode){const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.ncd-=dt;P2.cd-=dt;if(coopInput.dash){if(P2.dcd<=0){P2.dcd=3*(1-S.cdr);P2.dash=.18;P2.inv=.4}coopInput.dash=0}if(coopInput.nova){if(P2.ncd<=0){P2.ncd=8*(1-S.cdr);ring(P2.x,P2.y-16,230,'#fff4b0');for(const e of E)if(!e.dead&&Math.hypot(e.x-P2.x,e.y-P2.y)<230)hurtE(e,30)}coopInput.nova=0}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;if(P2.dash>0){P2.vx=P2.face*650;P2.vy=0}else{P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt}P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const a=Math.atan2(coopInput.aimY-(P2.y-16),coopInput.aimX-P2.x);for(let i=0;i<S.shots;i++)pb(P2.x,P2.y-16,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620)}}
+  if(P2&&coopMode){const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.ncd-=dt;P2.cd-=dt;if(coopInput.dash){if(P2.dcd<=0){P2.dcd=3*(1-S.cdr);P2.dash=.18;P2.inv=.4}coopInput.dash=0}if(coopInput.nova){if(P2.ncd<=0){P2.ncd=8*(1-S.cdr);ring(P2.x,P2.y-16,230,'#fff4b0');for(const e of E)if(!e.dead&&Math.hypot(e.x-P2.x,e.y-P2.y)<230)hurtE(e,30)}coopInput.nova=0}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;if(P2.dash>0){P2.vx=P2.face*650;P2.vy=0}else{P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt}P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const mx=P2.x-P2.face*38,my=P2.y-87;const a=Math.atan2(coopInput.aimY-my,coopInput.aimX-mx);for(let i=0;i<S.shots;i++)pb(mx,my,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620)}}
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;if(M.down&&P.hp>0)p.face=M.x>=P.x?1:-1;
   p.dash-=dt;p.inv-=dt;p.dcd-=dt;p.ncd-=dt;p.cd-=dt;
   if(act.dash){act.dash=0;if(p.dcd<=0){p.dcd=3*(1-S.cdr);p.dash=.18;p.inv=.4;p.face=ax||p.face;snd(300,.12,'triangle',.04)}}
@@ -197,8 +197,8 @@ function update(dt){
   p.hp=Math.min(p.max,p.hp+S.regen*dt);
   // tiro
   if(M.down&&p.hp>0&&p.cd<=0){
-    p.cd=1/S.rate;const aimX=p.x+(M.x-p.x)*SETTINGS.sensitivity,aimY=(p.y-16)+(M.y-(p.y-16))*SETTINGS.sensitivity;const a=Math.atan2(aimY-(p.y-16),aimX-p.x);
-    for(let i=0;i<S.shots;i++)pb(p.x,p.y-16,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620);
+    p.cd=1/S.rate;const muzzleX=p.x-p.face*38,muzzleY=p.y-87;const aimX=muzzleX+(M.x-muzzleX)*SETTINGS.sensitivity,aimY=muzzleY+(M.y-muzzleY)*SETTINGS.sensitivity;const a=Math.atan2(aimY-muzzleY,aimX-muzzleX);
+    for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620);
     snd(500+Math.random()*80,.04,'square',.01);
   }
   // drones, orbes, chuva
