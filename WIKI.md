@@ -148,7 +148,7 @@ O **Arauto da Seca** é um chefe especial de ondas avançadas. Sua primeira apar
 
 ## Modo Livre — Console de habilidades
 
-O **Modo Livre · Sem Ranking** é uma opção própria no menu principal. A pontuação e a duração das partidas desse modo não são enviadas ao ranking mundial nem gravadas no ranking local. Durante a partida, pressione **T** para abrir a console de habilidades. Digite `/` seguido do nome da habilidade e pressione Enter, ou escolha uma das sugestões. É possível adicionar habilidades sem limite de quantidade e repetir a mesma habilidade; os efeitos são recalculados imediatamente. O modo mantém as ondas e o combate normal, mas serve para experimentar combinações sem afetar os recordes.
+O **Modo Livre · Sem Ranking** é uma opção própria no menu principal. A pontuação e a duração das partidas desse modo não são enviadas ao ranking mundial nem gravadas no ranking local. Durante a partida, pressione **T** para abrir a console de habilidades e pausar completamente a simulação: inimigos, projéteis e cronômetros ficam congelados enquanto a caixa estiver aberta. Ao digitar `/` e as primeiras letras, aparecem sugestões de nomes de habilidades em tempo real; pressione Enter ou escolha uma sugestão. A console também pode ser aberta na tela de derrota, permitindo escolher habilidades antes de reiniciar. Ao reiniciar pelo Enter, o Modo Livre continua ativo e mantém as habilidades escolhidas. É possível adicionar habilidades sem limite de quantidade e repetir a mesma habilidade; os efeitos são recalculados imediatamente. O modo mantém as ondas e o combate normal, mas serve para experimentar combinações sem afetar os recordes.
 
 ## Ferramentas administrativas
 
