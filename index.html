@@ -316,7 +316,7 @@ function mk(t,elite,kind=1){
   e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28}E.push(e);if(t==='boss')spawnBossGuards(e,coopMode?12:5);
 }
 function eshot(e,a,sp=260){const k=e.t==='boss'?e.bossKind:0;const colors=['#ff3b86','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#9b68c8'];const bossShot=(17.6+wave*.28)*(coopMode?1.35:1);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*sp*.9,vy:Math.sin(a)*sp*.9,d:e.t==='boss'?Math.min(36.72,bossShot):e.dmg,c:k?colors[(k-1)%6]:e.col||'#ff4d4d',r:k===4?9:k===6?7:5,type:k})}
-function spawnBossGuards(boss,count){for(let i=0;i<count;i++){mk('flyer',0);const e=E[E.length-1],a=i*6.283/count+Math.PI/5;e.x=clamp(boss.x+Math.cos(a)*105,e.r+28,W-e.r-28);e.y=clamp(boss.y+Math.sin(a)*75,e.r+28,GY-e.r-28);e.cdA=rnd(.45,1.2);e.guardShot=1}}
+function spawnBossGuards(boss,count){for(let i=0;i<count;i++){mk('flyer',0);const e=E[E.length-1],a=i*6.283/count+Math.PI/5;e.x=clamp(boss.x+Math.cos(a)*105,e.r+28,W-e.r-28);e.y=clamp(Math.min(boss.y+Math.sin(a)*45,GY*.38),e.r+28,GY*.48);e.guardAnchorX=e.x;e.guardAnchorY=e.y;e.guardPhase=a;e.cdA=rnd(1.2,2);e.guardShot=1}}
 function hurt(d,target=P){
   // O administrador autenticado nunca recebe dano no personagem principal.
   if(target===P&&adminWaveMode){P.hp=P.max;P.inv=0;return}
@@ -447,7 +447,15 @@ function update(dt){
      if(e.t==='boss'&&e.hp<=e.mhp*.5&&!e.guardHalfSpawned){e.guardHalfSpawned=1;spawnBossGuards(e,5)}
      const target=P2&&P2.hp>0&&Math.hypot(P2.x-e.x,P2.y-e.y)<Math.hypot(p.x-e.x,p.y-e.y)?P2:p;const dx=target.x-e.x,dy=target.y-16-e.y,d=Math.hypot(dx,dy)||1,v=e.sp*sl*dt;
     switch(e.t){
-      case 'flyer':e.x+=dx/d*v;e.y+=dy/d*v;if(e.guardShot){e.cdA-=dt;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx),235);e.cdA=rnd(coopMode?1.25:1.5,coopMode?1.8:2.1)}}break;
+      case 'flyer':if(e.guardShot){
+        // Guardiões convocados pelos bosses ficam no alto e atacam à distância.
+        // Não mergulham, não perseguem e não encostam no jogador.
+        const hoverX=clamp(e.guardAnchorX+Math.sin(tm*.85+(e.guardPhase||0))*42,e.r+28,W-e.r-28);
+        const hoverY=clamp((e.guardAnchorY||90)+Math.sin(tm*1.15+(e.guardPhase||0))*13,e.r+28,GY*.48);
+        e.x+=(hoverX-e.x)*dt*2.2;e.y+=(hoverY-e.y)*dt*2.2;
+        e.cdA-=dt;
+        if(e.cdA<=0){eshot(e,Math.atan2(dy,dx),175);e.cdA=rnd(coopMode?2.15:2.35,coopMode?2.65:2.9)}
+      }else{e.x+=dx/d*v;e.y+=dy/d*v}break;
       case 'shooter':{const ds=Math.abs(dx);e.x+=(ds>340?1:ds<240?-1:0)*Math.sign(dx)*v;e.y+=(200+Math.sin(tm+e.ph)*50-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.5;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx));e.cdA=2.2}break}
       case 'hunter':{e.x+=(Math.sin(tm*1.5+e.ph)*.7+Math.sign(dx)*.25)*v;e.y+=(clamp(p.y-115+Math.sin(tm*2+e.ph)*65,75,GY-100)-e.y)*dt*1.25;e.cdA-=dt*sl;e.tele=e.cdA<.8;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*205,vy:Math.sin(a)*205,d:16,r:7,c:'#65e7ff',homing:1,turn:1.25});e.cdA=rnd(coopMode?2.15:2.5,coopMode?2.7:3.1)}break}
       case 'artillery':{e.x+=(Math.abs(dx)>410?Math.sign(dx):Math.abs(dx)<300?-Math.sign(dx):0)*v;e.y+=(145+Math.sin(tm*.8+e.ph)*55-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.9;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*175,vy:Math.sin(a)*175,d:20,r:14,c:'#d18cff',heavy:1});e.cdA=rnd(coopMode?2.6:3,coopMode?3.1:3.6)}break}
@@ -1199,7 +1207,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.37';
+const GAME_VERSION='ABYSFALL v1.0.38';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
