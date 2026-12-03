@@ -395,7 +395,7 @@ function draw(){
   bar(16,34,220,8,p.fuel/100,'#6ab7ff');
   T('Q Dash',16,62,12,p.dcd>0?'#888':'#9fe3ff');T('E Explosão',90,62,12,p.ncd>0?'#888':'#ffd98a');
   if(p.dcd>0)T(p.dcd.toFixed(1),55,62,12,'#888');if(p.ncd>0)T(p.ncd.toFixed(1),165,62,12,'#888');
-  T('Onda '+wave,W-16,28,20,'#fff','right','bold');T('Pontos '+score,W-16,50,14,'#ddd','right');T('Abates '+kills,W-16,68,12,'#bbb','right');if(SETTINGS.showHints)T('P: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
+  T('Onda '+wave,W-16,28,20,'#fff','right','bold');T('Pontos '+score,W-16,50,14,'#ddd','right');T('Abates '+kills,W-16,68,12,'#bbb','right');if(scene=='play')T('FPS '+fpsNow,16,88,12,'#9fe3ff','left','bold');if(SETTINGS.showHints)T('P: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
   const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','DEVORADOR DE ALMAS','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA'];bar(W/2-200,16,400,10,boss.hp/boss.mhp,['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4'][((boss.bossKind||1)-1)%6]);T(names[((boss.bossKind||1)-1)%6],W/2,42,12,'#fff','center','bold')}
   if(scene=='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
   // telas
@@ -459,12 +459,12 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;M.down=false});
-let last=performance.now(),lastDraw=0,acc=0;
+let last=performance.now(),lastDraw=0,acc=0,fpsNow=0,fpsFrames=0,fpsStamp=performance.now();
 function loop(t){
   acc+=Math.min(.1,(t-last)/1000);last=t;
   while(acc>=1/60){if(scene=='play')update(1/60);if(scene=='dead')deadT-=1/60;acc-=1/60}
   const frameInterval=1000/SETTINGS.fps;
-  if(!lastDraw||t-lastDraw>=frameInterval){draw();lastDraw=t-(t-lastDraw)%frameInterval}
+  if(!lastDraw||t-lastDraw>=frameInterval){draw();fpsFrames++;if(t-fpsStamp>=1000){fpsNow=Math.round(fpsFrames*1000/(t-fpsStamp));fpsFrames=0;fpsStamp=t}lastDraw=t-(t-lastDraw)%frameInterval}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
