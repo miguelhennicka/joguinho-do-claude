@@ -1157,7 +1157,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.31';
+const GAME_VERSION='ABYSFALL v1.0.32';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1296,17 +1296,40 @@ function draw(){
     else{X.globalAlpha=clamp(f.l*2,0,1);X.fillStyle=f.c;X.fillRect(f.x,f.y,3,3);X.globalAlpha=1}
   }
   if(scene==='play'){for(const t of TX){X.save();X.globalAlpha=clamp(t.t/.18,0,1);T(t.s,t.x,Math.max(58,Math.min(GY-105,t.y)),t.c?18:13,t.c?'#ffd34d':'#fff','center','bold');X.restore()}}
-  // HUD
-  // HUD compacto e agrupado no topo, mantendo todas as informações próximas.
-  const hx=Math.max(14,W/2-245),rx=Math.min(W-14,W/2+245);
+  // HUD clássico: informações separadas nos cantos, como nas versões antigas.
   const hp1max=Math.max(1,Number(p.max)||1),hp1=clamp(Number(p.hp)||0,0,hp1max);
-  bar(hx,18,170,11,hp1/hp1max,'#e5484d');T('P1  '+Math.ceil(hp1)+'/'+Math.ceil(hp1max),hx,45,11,'#fff');
-  if(P2){const hp2max=Math.max(1,Number(P2.max)||1),hp2=clamp(Number(P2.hp)||0,0,hp2max);bar(hx,54,170,9,hp2/hp2max,'#4daeff');T('P2  '+Math.ceil(hp2)+'/'+Math.ceil(hp2max),hx,78,10,'#d7efff');}
-  T('E · Explosão Sagrada',hx+184,42,11,p.blastCooldown>0?'#888':'#ffd98a');
-  if(p.blastCooldown>0)T(p.blastCooldown.toFixed(1),hx+184,54,9,'#888');
-  T('ONDA '+wave,rx,24,17,'#fff','right','bold');T('Pontos '+score+'  •  Abates '+kills,rx,49,11,'#ddd','right');if(scene=='play'&&SETTINGS.showHints){X.save();X.globalAlpha=.78;X.fillStyle='#090b18';panel(W/2-112,78,224,22,6);X.fill();T('ESC: pausar  •  E: Explosão Sagrada',W/2,93,9,'#c5c2da','center');X.restore();}
-  const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','TITÃ DO IMPACTO','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','ARAUTO DA SECA'];const bossName=names[((boss.bossKind||1)-1)%names.length];const bossColor=['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#9b68c8'][((boss.bossKind||1)-1)%7];X.save();X.globalAlpha=1;X.shadowBlur=0;X.font='bold 13px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.textAlign='center';X.textBaseline='middle';const bossNameW=Math.min(520,X.measureText(bossName).width+26),bossY=H-64;X.shadowColor=bossColor;X.shadowBlur=12;bar(W/2-210,bossY+8,420,12,boss.hp/boss.mhp,bossColor);X.shadowBlur=0;X.fillStyle='#090914dd';panel(W/2-bossNameW/2,bossY+25,bossNameW,22,7);X.fill();X.strokeStyle='#ffffff55';X.lineWidth=1;panel(W/2-bossNameW/2,bossY+25,bossNameW,22,7);X.stroke();X.fillStyle='#fff';X.fillText(bossName,W/2,bossY+36);X.restore()}
-  if(scene=='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
+  bar(16,16,220,12,hp1/hp1max,'#e5484d');
+  T('P1  '+Math.ceil(hp1)+' / '+Math.ceil(hp1max),22,42,11,'#fff');
+  if(P2){
+    const hp2max=Math.max(1,Number(P2.max)||1),hp2=clamp(Number(P2.hp)||0,0,hp2max);
+    bar(16,50,220,12,hp2/hp2max,'#4daeff');
+    T('P2  '+Math.ceil(hp2)+' / '+Math.ceil(hp2max),22,76,11,'#d7efff');
+  }
+  T('E  Explosão Sagrada',16,105,12,p.blastCooldown>0?'#888':'#ffd98a');
+  if(p.blastCooldown>0)T(p.blastCooldown.toFixed(1),154,105,12,'#888');
+  T('Onda '+wave,W-16,28,20,'#fff','right','bold');
+  T('Pontos '+score,W-16,50,14,'#ddd','right');
+  T('Abates '+kills,W-16,68,12,'#bbb','right');
+  if(scene==='play'&&SETTINGS.showHints)T('ESC: pausar  •  E: Explosão Sagrada',W/2,H-12,11,'#c5c2da','center');
+  const boss=E.find(e=>e.t==='boss');
+  if(boss){
+    const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','TITÃ DO IMPACTO','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','ARAUTO DA SECA'];
+    const bossName=names[((boss.bossKind||1)-1)%names.length];
+    const bossColor=['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#9b68c8'][((boss.bossKind||1)-1)%7];
+    X.save();X.globalAlpha=1;X.shadowBlur=0;
+    X.font='bold 13px CedillaBlock,Saltblackcombat,Arial,sans-serif';
+    X.textAlign='center';X.textBaseline='middle';
+    const bossNameW=Math.min(520,X.measureText(bossName).width+26),bossY=H-64;
+    X.shadowColor=bossColor;X.shadowBlur=12;
+    bar(W/2-210,bossY+8,420,12,boss.hp/boss.mhp,bossColor);
+    X.shadowBlur=0;X.fillStyle='#090914dd';
+    panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.fill();
+    X.strokeStyle='#ffffff55';X.lineWidth=1;
+    panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.stroke();
+    X.fillStyle='#fff';X.fillText(bossName,W/2,bossY-16);
+    X.restore();
+  }
+  if(scene==='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
   // telas
   if(scene=='adminCards'){
     X.fillStyle='#050610ee';X.fillRect(0,0,W,H);
