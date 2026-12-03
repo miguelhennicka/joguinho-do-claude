@@ -494,6 +494,27 @@ function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.
 let menuHover=[0,0,0,0];
 function RR(x,y,w,h){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,10):X.rect(x,y,w,h)}
 function wrap(s,x,y,mw,lh,sz,col){X.font=sz+'px ByteBounce,sans-serif';let l='';for(const w of s.split(' ')){if(X.measureText(l+w).width>mw){T(l,x,y,sz,col);y+=lh;l=''}l+=w+' '}T(l,x,y,sz,col);return y}
+function cardFitText(s,cx,y,mw,sz,col,bold=false){
+  let size=sz;X.font=(bold?'bold ':'')+size+'px ByteBounce,sans-serif';
+  while(size>9&&X.measureText(s).width>mw){size--;X.font=(bold?'bold ':'')+size+'px ByteBounce,sans-serif'}
+  T(s,cx,y,size,col,'center',bold?'bold':'normal');
+}
+function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=2){
+  const words=String(s).split(/\\s+/),lines=[];let line='';
+  X.font=sz+'px ByteBounce,sans-serif';
+  for(const word of words){
+    const test=line?line+' '+word:word;
+    if(X.measureText(test).width>mw&&line){lines.push(line);line=word}else line=test;
+  }
+  if(line)lines.push(line);
+  if(lines.length>maxLines){
+    lines.length=maxLines;
+    let last=lines[maxLines-1];
+    while(last.length&&X.measureText(last+'…').width>mw)last=last.slice(0,-1);
+    lines[maxLines-1]=last.trimEnd()+'…';
+  }
+  lines.forEach((line,i)=>T(line,cx,y+i*lh,sz,col,'center'));
+}
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -576,9 +597,9 @@ function draw(){
       X.fillStyle=rc;panel(x+12,y+10,CW-24,24,7);X.fill();
       T(RAR[cd.r][0].toUpperCase(),x+CW/2,y+26,11,'#171526','center','bold');
       drawCardArt(cd,x,y,CW);
-      T(cd.n,x+CW/2,y+157,17,'#fff','center','bold');
-      T(cd.t.join(' · '),x+CW/2,y+178,10,'#aeb5d0','center');
-      wrap(cd.d,x+16,y+204,CW-32,18,13,'#e8e4f4');
+      cardFitText(cd.n,x+CW/2,y+157,CW-28,17,'#fff',true);
+      cardFitText(cd.t.join(' · '),x+CW/2,y+178,CW-28,10,'#aeb5d0');
+      cardWrapText(cd.d,x+CW/2,y+195,CW-36,16,12,'#e8e4f4',2);
       X.fillStyle='#ffffff12';panel(x+12,y+CH-54,CW-24,28,7);X.fill();
       T('Possui ×'+(P.own[cd.id]||0),x+CW/2,y+CH-36,12,'#c6c9df','center');
       T('['+(i+1)+']',x+CW/2,y+CH-12,12,rc,'center','bold');
