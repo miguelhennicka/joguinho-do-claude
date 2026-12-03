@@ -593,6 +593,7 @@ function draw(){
   if(scene=='menu'){
      X.fillStyle='#080914';X.fillRect(0,0,W,H);
      const bg=X.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101329');bg.addColorStop(.55,'#251b45');bg.addColorStop(1,'#090b17');X.fillStyle=bg;X.fillRect(0,0,W,H);
+     X.save();X.font='600 11px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.textAlign='right';X.textBaseline='top';X.fillStyle='#e4def5';X.fillText(GAME_VERSION,W-22,18);X.restore();
      X.save();X.globalAlpha=.18;for(let i=0;i<7;i++){X.strokeStyle=i%2?'#7f76d9':'#e9c777';X.lineWidth=1;X.beginPath();X.ellipse(W/2,H/2,100+i*65,45+i*35,tm*.03,0,7);X.stroke()}X.restore();
      X.fillStyle='#ffffff';for(const st of stars){X.globalAlpha=.35+Math.sin(tm*2+st.x)*.25;X.fillRect(st.x,st.y,st.r,st.r)}X.globalAlpha=1;
      drawWing(W/2-295,235,1.35,0,'#d8b66f');drawWing(W/2+295,235,1.35,1,'#9bcfff');
