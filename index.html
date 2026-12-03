@@ -14,10 +14,10 @@ p{display:none!important}
 /* ABYSFALL mobile accessibility */
 #abys-mobile-wiki{display:none!important;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #776b8d;border-radius:10px;background:rgba(10,10,18,.9);color:#f4eddf;text-decoration:none;font:700 12px Arial,sans-serif;letter-spacing:.6px;box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent}
 #abys-mobile-wiki svg{width:19px;height:19px;fill:currentColor;flex:none}
-#abys-mobile-controls{display:none;visibility:hidden;position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 14px;box-sizing:border-box;font-family:Arial,sans-serif}
-#abys-mobile-controls .mc-cluster{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
-#abys-mobile-controls button{width:58px;height:58px;border:1px solid #a99ac4;border-radius:17px;background:rgba(15,14,29,.82);color:#fff;font:700 19px Arial,sans-serif;box-shadow:0 4px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#abys-mobile-controls button.mc-wide{width:68px;height:68px;border-radius:50%;background:rgba(82,54,125,.86)}
+#abys-mobile-controls{display:none;visibility:hidden;position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 16px;box-sizing:border-box;font-family:Arial,sans-serif}
+#abys-mobile-controls .mc-cluster{display:flex;gap:11px;align-items:flex-end;pointer-events:auto}
+#abys-mobile-controls button{width:74px;height:74px;border:2px solid #a99ac4;border-radius:20px;background:rgba(15,14,29,.88);color:#fff;font:700 23px Arial,sans-serif;box-shadow:0 5px 17px #0009;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#abys-mobile-controls button.mc-wide{width:86px;height:86px;border-radius:50%;background:rgba(82,54,125,.9);font-size:16px}
 #abys-mobile-controls button:active{background:rgba(130,94,190,.95);transform:scale(.96)}
 @media (pointer:coarse){#abys-mobile-controls{display:flex}}
 @media (pointer:coarse), (max-width:760px){
@@ -33,8 +33,8 @@ p{display:none!important}
 #abys-admin-cards button,#abys-admin-cards input,#abys-admin-cards select{min-height:42px;font-size:14px}
 #abys-skill-console{padding:10px!important}
 }
-@media (max-width:420px){#abys-mobile-controls button{width:51px;height:51px}#abys-mobile-controls button.mc-wide{width:61px;height:61px}}
-@media (orientation:landscape) and (max-height:500px){#abys-mobile-controls{padding:0 10px}#abys-mobile-controls button{width:46px;height:46px}#abys-mobile-controls button.mc-wide{width:54px;height:54px}}
+@media (max-width:420px){#abys-mobile-controls{padding:0 10px}#abys-mobile-controls .mc-cluster{gap:8px}#abys-mobile-controls button{width:66px;height:66px;font-size:22px}#abys-mobile-controls button.mc-wide{width:76px;height:76px;font-size:14px}}
+@media (orientation:landscape) and (max-height:500px){#abys-mobile-controls{padding:0 12px;inset:auto 0 max(8px,env(safe-area-inset-bottom))}#abys-mobile-controls .mc-cluster{gap:8px}#abys-mobile-controls button{width:58px;height:58px;font-size:20px}#abys-mobile-controls button.mc-wide{width:68px;height:68px;font-size:13px}}
 </style></head><body>
 
 <a id="abys-mobile-wiki" href="https://miguelhennicka.github.io/joguinho-do-claude/wiki.html" target="_blank" rel="noopener noreferrer" aria-label="Abrir Wiki do jogo em nova aba">
@@ -1148,7 +1148,7 @@ function drawPixelWorld(){
   for(let x=58;x<W;x+=181){X.fillRect(x,GY+4,2,5);X.fillRect(x+2,GY+7,5,2)}
 }
 
-const GAME_VERSION='ABYSFALL v1.0.21';
+const GAME_VERSION='ABYSFALL v1.0.22';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
