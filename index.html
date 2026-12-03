@@ -173,7 +173,7 @@ if(mobileControls){
  const releaseMobile=el=>{const k=el.dataset.mobileKey,a=el.dataset.mobileAction;if(k){keys[k]=false;if(coopMode&&coopRole==='guest')coopInput.keys[k]=false}if(a==='sacred-blast')mobileBlastHeld=false;if(a==='fire'){mobileFireHeld=false;M.down=false;if(coopMode&&coopRole==='guest')coopInput.fire=false}};
  mobileControls.querySelectorAll('button').forEach(el=>{
   el.addEventListener('contextmenu',e=>e.preventDefault());
-  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);const k=el.dataset.mobileKey,a=el.dataset.mobileAction;if(k){keys[k]=true;if(coopMode&&coopRole==='guest')coopInput.keys[k]=true}if(a==='sacred-blast'&&!mobileBlastHeld){mobileBlastHeld=true;requestSacredBlast()}if(a==='fire'){mobileFireHeld=true;M.down=true;if(coopMode&&coopRole==='guest')coopInput.fire=true}});
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);const k=el.dataset.mobileKey,a=el.dataset.mobileAction;if(k){keys[k]=true;if(coopMode&&coopRole==='guest')coopInput.keys[k]=true}if(a==='sacred-blast'&&!mobileBlastHeld){mobileBlastHeld=true;requestEquippedAbility()}if(a==='fire'){mobileFireHeld=true;M.down=true;if(coopMode&&coopRole==='guest')coopInput.fire=true}});
   el.addEventListener('pointerup',e=>{e.preventDefault();releaseMobile(el)});
   el.addEventListener('pointercancel',()=>releaseMobile(el));
   el.addEventListener('lostpointercapture',()=>releaseMobile(el));
@@ -214,7 +214,100 @@ c('expl','Explosiva',2,['fogo'],'Tiros explodem em área.',s=>s.expl+=45),
 c('rage','Fúria',2,['crit'],'+60% de dano com vida abaixo de 40%.',s=>s.low+=.6),
 c('rain','Chuva Divina',3,['proj'],'A cada 5s, chove luz sobre a arena.',s=>s.rain++),
 c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+30% de velocidade dos projéteis.',s=>s.projSpeed*=1.3)];
+
+/* ===== Progressão permanente ABYSFALL v1 ===== */
+const ABYS_PROFILE_KEY='abysfall_profile_v1';
+const ABYS_CLASSES=[
+ {id:'knight',name:'Cavaleiro',tag:'RESISTÊNCIA',desc:'Resistência, força física, proteção e impacto.',bonus:'Vida máxima +15%',sigil:'K',color:'#d5b16b',price:0},
+ {id:'mage',name:'Mago',tag:'MAGIA',desc:'Energia arcana, explosões e ataques à distância.',bonus:'Dano +8%',sigil:'M',color:'#a88aff',price:900},
+ {id:'assassin',name:'Assassino',tag:'MOBILIDADE',desc:'Velocidade, precisão e ataques rápidos.',bonus:'Movimento +8%',sigil:'A',color:'#67d8ce',price:900},
+ {id:'ranger',name:'Ranger',tag:'PRECISÃO',desc:'Alcance, projéteis e controle de área.',bonus:'Velocidade dos projéteis +10%',sigil:'R',color:'#9bd77d',price:900}
+];
+const ABYS_ITEMS=[
+ {id:'blast',tab:'Habilidades',name:'Explosão Sagrada',desc:'Libera uma onda de energia ao redor do personagem.',price:0,kind:'skill',sigil:'✦'},
+ {id:'dash',tab:'Habilidades',name:'Dash Espectral',desc:'Avança rapidamente na direção escolhida e recebe breve proteção.',price:800,kind:'skill',sigil:'➤'},
+ {id:'chain',tab:'Habilidades',name:'Corrente Elétrica',desc:'Habilidade arcana em cadeia. Disponível para compra; integração de combate em etapa futura.',price:1400,kind:'skill',sigil:'ϟ',locked:true},
+ {id:'relic_colossus',tab:'Relíquias',name:'Núcleo do Colosso',desc:'Aprimora cartas de invocação e resistência do Cavaleiro.',price:650,kind:'relic',classId:'knight',sigil:'◆'},
+ {id:'relic_iron',tab:'Relíquias',name:'Coração de Ferro',desc:'Reforça cartas defensivas do Cavaleiro.',price:750,kind:'relic',classId:'knight',sigil:'⬟'},
+ {id:'relic_arcane',tab:'Relíquias',name:'Catalisador Arcano',desc:'Aprimora cartas mágicas do Mago.',price:650,kind:'relic',classId:'mage',sigil:'✧'},
+ {id:'relic_tome',tab:'Relíquias',name:'Tomo do Abismo',desc:'Fortalece cartas de energia e projéteis do Mago.',price:750,kind:'relic',classId:'mage',sigil:'▤'},
+ {id:'relic_shadow',tab:'Relíquias',name:'Sombra Condensada',desc:'Aprimora cartas de mobilidade do Assassino.',price:650,kind:'relic',classId:'assassin',sigil:'◈'},
+ {id:'relic_blade',tab:'Relíquias',name:'Lâmina Ancestral',desc:'Fortalece cartas de crítico do Assassino.',price:750,kind:'relic',classId:'assassin',sigil:'⚔'},
+ {id:'relic_aim',tab:'Relíquias',name:'Mira Espectral',desc:'Aprimora cartas de precisão do Ranger.',price:650,kind:'relic',classId:'ranger',sigil:'◎'},
+ {id:'relic_quiver',tab:'Relíquias',name:'Aljava Abissal',desc:'Fortalece cartas de projéteis do Ranger.',price:750,kind:'relic',classId:'ranger',sigil:'⌁'},
+ {id:'vital',tab:'Acessórios',name:'Amuleto Vital',desc:'Aumenta a vida máxima em 12 pontos.',price:500,kind:'accessory',bonus:'hp',sigil:'♥'},
+ {id:'fortune',tab:'Acessórios',name:'Anel da Fortuna',desc:'Recebe 15% mais Fragmentos Abissais.',price:700,kind:'accessory',bonus:'fortune',sigil:'◉'},
+ {id:'arcane_pendant',tab:'Acessórios',name:'Pingente Arcano',desc:'Reduz em 8% a recarga da habilidade equipada.',price:700,kind:'accessory',bonus:'cdr',sigil:'✧'},
+ {id:'shadow_boots',tab:'Acessórios',name:'Botas Sombrias',desc:'Aumenta a velocidade em 6%.',price:650,kind:'accessory',bonus:'speed',sigil:'⋰'},
+ {id:'regen_relic',tab:'Acessórios',name:'Relíquia da Regeneração',desc:'Adiciona 0,5 de regeneração por segundo.',price:800,kind:'accessory',bonus:'regen',sigil:'✚'},
+ {id:'skin_ghost',tab:'Skins',name:'Cavaleiro Espectral',desc:'Visual alternativo cosmético para o Cavaleiro.',price:1000,kind:'skin',sigil:'♜'},
+ {id:'skin_corrupt',tab:'Skins',name:'Guardião Corrompido',desc:'Visual alternativo cosmético para um inimigo.',price:900,kind:'skin',sigil:'♟'},
+ {id:'skin_crystal',tab:'Skins',name:'Criatura Cristalina',desc:'Visual alternativo cosmético para um inimigo.',price:1100,kind:'skin',sigil:'◇'},
+ {id:'trail_void',tab:'Efeitos',name:'Rastro do Vazio',desc:'Efeito visual cosmético para movimentação.',price:550,kind:'effect',sigil:'〰'},
+ {id:'shot_arcane',tab:'Efeitos',name:'Projétil Arcano',desc:'Efeito visual cosmético para os projéteis.',price:650,kind:'effect',sigil:'✦'}
+];
+function loadAbysProfile(){
+ let p;try{p=JSON.parse(localStorage.getItem(ABYS_PROFILE_KEY)||'null')}catch(e){}
+ if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','blast'],selectedClass:'knight',equippedSkill:'blast',owned:[],accessories:[],equippedAccessories:[],skins:[],effects:[],purchases:[]};
+ p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));
+ p.unlocked=Array.isArray(p.unlocked)?p.unlocked:['knight','blast'];
+ p.owned=Array.isArray(p.owned)?p.owned:[];p.accessories=Array.isArray(p.accessories)?p.accessories:[];
+ p.equippedAccessories=Array.isArray(p.equippedAccessories)?p.equippedAccessories:[];
+ p.skins=Array.isArray(p.skins)?p.skins:[];p.effects=Array.isArray(p.effects)?p.effects:[];
+ p.purchases=Array.isArray(p.purchases)?p.purchases:[];
+ if(!ABYS_CLASSES.some(x=>x.id===p.selectedClass&&p.unlocked.includes(x.id)))p.selectedClass='knight';
+ if(!['blast','dash'].includes(p.equippedSkill)||!p.unlocked.includes(p.equippedSkill))p.equippedSkill='blast';
+ return p;
+}
+let ABYS_PROFILE=loadAbysProfile();
+function saveAbysProfile(){try{localStorage.setItem(ABYS_PROFILE_KEY,JSON.stringify(ABYS_PROFILE))}catch(e){console.warn('Não foi possível salvar a progressão ABYSFALL',e)}}
+function addFragments(amount,reason='partida'){
+ const n=Math.max(0,Math.floor(Number(amount)||0));if(!n)return 0;
+ const mult=ABYS_PROFILE.equippedAccessories.includes('fortune')?1.15:1;
+ const earned=Math.max(1,Math.floor(n*mult));ABYS_PROFILE.fragments+=earned;
+ ABYS_PROFILE.lastReward={amount:earned,reason,at:Date.now()};saveAbysProfile();return earned;
+}
+function purchaseAbysItem(id){
+ const item=ABYS_ITEMS.find(x=>x.id===id);if(!item||item.locked)return {ok:false,reason:'Indisponível'};
+ if(ABYS_PROFILE.unlocked.includes(id)||ABYS_PROFILE.owned.includes(id))return {ok:false,reason:'Já adquirido'};
+ if(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId))return {ok:false,reason:'Desbloqueie a classe primeiro'};
+ if(ABYS_PROFILE.fragments<item.price)return {ok:false,reason:'Fragmentos insuficientes'};
+ ABYS_PROFILE.fragments-=item.price;
+ if(item.kind==='class')ABYS_PROFILE.unlocked.push(id);
+ else if(item.kind==='skill')ABYS_PROFILE.unlocked.push(id);
+ else if(item.kind==='accessory')ABYS_PROFILE.accessories.push(id);
+ else if(item.kind==='skin')ABYS_PROFILE.skins.push(id);
+ else if(item.kind==='effect')ABYS_PROFILE.effects.push(id);
+ else ABYS_PROFILE.owned.push(id);
+ ABYS_PROFILE.purchases.push({id,price:item.price,at:Date.now()});saveAbysProfile();return {ok:true};
+}
+function equipAbysSkill(id){if(!['blast','dash'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
+function selectAbysClass(id){if(!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.selectedClass=id;saveAbysProfile();return true}
+function toggleAbysAccessory(id){
+ if(!ABYS_PROFILE.accessories.includes(id))return false;
+ const a=ABYS_PROFILE.equippedAccessories,i=a.indexOf(id);
+ if(i>=0)a.splice(i,1);else{if(a.length>=3)return false;a.push(id)}
+ saveAbysProfile();return true;
+}
+function hasAbysRelic(id){return ABYS_PROFILE.owned.includes(id)}
+
 const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0});
+
+
+CARDS.push(
+ Object.assign(c('knight_guard','Pele de Basalto',1,['defesa'],'Cavaleiro: +25 de vida máxima.',s=>s.hp+=25),{classId:'knight'}),
+ Object.assign(c('knight_thorns','Punho Tectônico',2,['defesa'],'Cavaleiro: +18 de espinhos.',s=>s.thorns+=18),{classId:'knight'}),
+ Object.assign(c('knight_summon','Sentinela de Pedra',2,['invoc','defesa'],'Cavaleiro: invoca um aliado de pedra.',s=>s.golems++),{classId:'knight'}),
+ Object.assign(c('mage_orb','Orbe Abissal',1,['proj'],'Mago: +1 projétil e +8% de dano.',s=>{s.shots++;s.dmg*=1.08}),{classId:'mage'}),
+ Object.assign(c('mage_storm','Tempestade Arcana',2,['raio','proj'],'Mago: melhora os ataques em cadeia.',s=>{s.chain++;s.projSpeed*=1.08}),{classId:'mage'}),
+ Object.assign(c('mage_flame','Chamas Etéreas',1,['fogo'],'Mago: tiros recebem queimadura arcana.',s=>s.fire++),{classId:'mage'}),
+ Object.assign(c('assassin_step','Passo Sombrio',1,['util'],'Assassino: +12% de velocidade.',s=>s.spd*=1.12),{classId:'assassin'}),
+ Object.assign(c('assassin_crit','Lâmina Espectral',2,['crit'],'Assassino: +12% de crítico.',s=>s.crit+=.12),{classId:'assassin'}),
+ Object.assign(c('assassin_blood','Dança das Sombras',2,['defesa','crit'],'Assassino: recupera vida ao eliminar inimigos.',s=>s.killHeal+=.025),{classId:'assassin'}),
+ Object.assign(c('ranger_pierce','Flecha Perfurante',1,['proj'],'Ranger: tiros atravessam +1 inimigo.',s=>s.pierce++),{classId:'ranger'}),
+ Object.assign(c('ranger_rate','Chuva de Flechas',2,['proj'],'Ranger: +18% de cadência.',s=>s.rate*=1.18),{classId:'ranger'}),
+ Object.assign(c('ranger_aim','Olho do Predador',1,['crit'],'Ranger: +10% de crítico.',s=>s.crit+=.10),{classId:'ranger'})
+);
 
 // ===== Estado =====
 let freeMode=false,skillConsolePaused=false;
@@ -233,6 +326,21 @@ function recalc(){
   if(n('defesa')>=4){S.thorns*=2;S.shield++;P.syn.push('Fortaleza: espinhos x2 e +1 escudo')}
   if(n('veneno')>=3){S.peste=1;P.syn.push('Peste: veneno contagia ao matar')}
   if(n('proj')>=6){S.shots++;P.syn.push('Metralha: +1 projétil')}
+   const cls=ABYS_PROFILE.selectedClass;
+   if(cls==='knight')S.hp*=1.15;
+   if(cls==='mage')S.dmg*=1.08;
+   if(cls==='assassin')S.spd*=1.08;
+   if(cls==='ranger')S.projSpeed*=1.10;
+   const relicBoost=(ids,stat,mult)=>{if(ids.some(id=>P.own[id]>0))S[stat]*=mult};
+   if(cls==='knight'){relicBoost(['knight_summon'],'golems',1.35);if(hasAbysRelic('relic_colossus')){S.golems*=1.2;S.hp*=1.06}if(hasAbysRelic('relic_iron')){S.thorns*=1.2;S.shield=Math.min(5,S.shield+1)}}
+   if(cls==='mage'){if(hasAbysRelic('relic_arcane')){S.dmg*=1.08;S.projSpeed*=1.08}if(hasAbysRelic('relic_tome')){S.chain=Math.min(4,S.chain+1);S.rain=Math.min(2,S.rain+1)}}
+   if(cls==='assassin'){if(hasAbysRelic('relic_shadow'))S.spd*=1.08;if(hasAbysRelic('relic_blade'))S.crit=Math.min(.65,S.crit+.06)}
+   if(cls==='ranger'){if(hasAbysRelic('relic_aim'))S.crit=Math.min(.65,S.crit+.06);if(hasAbysRelic('relic_quiver')){S.pierce=Math.min(4,S.pierce+1);S.projSpeed*=1.08}}
+   const equipped=ABYS_PROFILE.equippedAccessories;
+   if(equipped.includes('vital'))S.hp+=12;
+   if(equipped.includes('arcane_pendant'))S.cdr=Math.min(.6,S.cdr+.08);
+   if(equipped.includes('shadow_boots'))S.spd*=1.06;
+   if(equipped.includes('regen_relic'))S.regen+=.5;
   S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.killHeal=clamp(S.killHeal,0,.09);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.familiars=clamp(S.familiars,0,3);S.wolves=clamp(S.wolves,0,2);S.golems=clamp(S.golems,0,2);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2)}const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
 }
 function newRun(){
@@ -261,7 +369,7 @@ function roll(n){
   const out=[];let g=0;
   while(out.length<n&&g++<200){
     let r=Math.random()*111.4,k=0;for(;k<3;k++){r-=RAR[k][2];if(r<0)break}
-    const pool=CARDS.filter(x=>x.r==k&&!out.includes(x));if(pool.length)out.push(pool[Math.floor(Math.random()*pool.length)]);
+    const cls=ABYS_PROFILE.selectedClass;const pool=CARDS.filter(x=>x.r==k&&!out.includes(x)&&(!x.classId||x.classId===cls));if(pool.length)out.push(pool[Math.floor(Math.random()*pool.length)]);
   }
   return out;
 }
@@ -339,6 +447,21 @@ function requestSacredBlast(){
   else act.sacredBlast=1;
   return true;
 }
+
+function performEquippedDash(player=P){
+ if(!player||scene!=='play'||player.hp<=0||player.abilityCooldown>0)return false;
+ const direction=(player===P?((keys.d||keys.arrowright)?1:(keys.a||keys.arrowleft)?-1:(player.face||1)):(player.face||1));
+ player.abilityCooldown=5;player.x=clamp(player.x+direction*165,52,W-52);player.inv=Math.max(player.inv||0,.34);
+ FX=FX.filter(f=>!f.playerDash);FX.push({playerDash:1,x:player.x,y:player.y-32,dir:direction,l:.34,life:.34});
+ ring(player.x,player.y-24,54,'#9b8cff');fx(player.x,player.y-25,'#9b8cff',18,220);snd(340,.12,'triangle',.04);return true;
+}
+function requestEquippedAbility(){
+ if(scene!=='play')return false;
+ if(coopMode)return requestSacredBlast();
+ if(ABYS_PROFILE.equippedSkill==='dash')return performEquippedDash(P);
+ return requestSacredBlast();
+}
+
 function performSacredBlast(player){
   if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
   player.blastCooldown=Math.max(.1,SACRED_BLAST_COOLDOWN*(1-S.cdr));
@@ -369,7 +492,7 @@ function update(dt){
   if(coopMode&&coopRole==='guest')return;
   if(P2&&coopMode){const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.cd-=dt;coopInput.dash=0;if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const mx=P2.x-P2.face*38,my=P2.y-87;const a=Math.atan2(coopInput.aimY-my,coopInput.aimX-mx);for(let i=0;i<S.shots;i++)pb(mx,my,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374)}}
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;if(M.down&&P.hp>0)p.face=M.x>=P.x?1:-1;
-  p.inv-=dt;p.blastCooldown-=dt;p.cd-=dt;act.dash=0;
+  p.inv-=dt;p.blastCooldown-=dt;p.abilityCooldown=Math.max(0,(p.abilityCooldown||0)-dt);p.cd-=dt;act.dash=0;
   if(act.sacredBlast){act.sacredBlast=0;performSacredBlast(P)}
   const jump=P.hp>0&&(keys.w||keys[' ']||keys.arrowup),gr=p.y>=GY;
   p.vx=ax*S.spd;
@@ -1108,7 +1231,7 @@ function drawCardArt(cd,x,y,w){
   X.restore();
 }
 function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
-function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=margin,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,252,290,328,366,404],h:32}}
+function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=margin,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
 let menuHover=[0,0,0,0,0,0];
 function RR(x,y,w,h){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,10):X.rect(x,y,w,h)}
 function wrap(s,x,y,mw,lh,sz,col){X.font=sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';let l='';for(const w of s.split(' ')){if(X.measureText(l+w).width>mw){T(l,x,y,sz,col);y+=lh;l=''}l+=w+' '}T(l,x,y,sz,col);return y}
@@ -1220,7 +1343,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.43';
+const GAME_VERSION='ABYSFALL v1.0.44';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1252,7 +1375,7 @@ function draw(){
      X.save();X.shadowBlur=18;X.shadowColor='#8c6cff';T('ABYSFALL',titleX,142,titleSize,'#eee8d9','left','bold');X.restore();
      T('ROGUELIKE DE AÇÃO',titleX,168,11,'#aaa69d','left','bold');
      T('Enfrente criaturas e sobreviva às ondas.',titleX,191,Math.min(15,Math.max(11,W*.018)),'#d8d4ca','left');
-     X.fillStyle='#101010';panel(ml.panelX,205,ml.panelW,247,10);X.fill();X.strokeStyle='#393630';X.lineWidth=1;panel(ml.panelX,205,ml.panelW,263,10);X.stroke();
+     X.fillStyle='#101010';panel(ml.panelX,205,ml.panelW,269,10);X.fill();X.strokeStyle='#393630';X.lineWidth=1;panel(ml.panelX,205,ml.panelW,285,10);X.stroke();
      const labels=['COMEÇAR  ·  ENTER','MODO LIVRE · SEM RANKING','RANKING MUNDIAL','OPÇÕES','COOP ONLINE','WIKI DO JOGO'],colors=['#eeeae1','#bca5ff','#e8e5dc','#e8e5dc','#9fe3ff','#d8c18a'];
      for(let i=0;i<6;i++){
        const by=ml.ys[i],hover=M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h;
@@ -1266,7 +1389,7 @@ function draw(){
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
      if(rank.length)T('MELHOR RUN  '+rank[0].s+' PTS  •  ONDA '+rank[0].w,titleX,490,11,'#c7c7dd','left','bold');
      X.restore();return}
-   if(scene=='options'){X.fillStyle='#080914';X.fillRect(0,0,W,H);const og=X.createLinearGradient(0,0,0,H);og.addColorStop(0,'#17142c');og.addColorStop(1,'#080914');X.fillStyle=og;X.fillRect(0,0,W,H);T('OPÇÕES',W/2,65,34,'#ffe4a3','center','bold');T('VOLUME GERAL',W/2,112,14,'#e9e7f4','center','bold');bar(W/2-160,126,320,12,SETTINGS.volume,'#d5b66b');T(Math.round(SETTINGS.volume*100)+'%',W/2,155,12,'#fff','center');T('SENSIBILIDADE DA MIRA',W/2,190,14,'#e9e7f4','center','bold');bar(W/2-160,204,320,12,(SETTINGS.sensitivity-.5)/1.5,'#9bcfff');T(SETTINGS.sensitivity.toFixed(1)+'×',W/2,233,12,'#fff','center');const opts=[['screenShake','Tremor de tela',W/2-205,315],['particles','Partículas e efeitos',W/2+15,315],['damageNumbers','Números de dano',W/2-205,355],['showHints','Mostrar dicas de controles',W/2+15,355]];for(const [key,label,x,y] of opts){X.fillStyle='#ffffff12';panel(x,y,190,34,8);X.fill();X.strokeStyle=SETTINGS[key]?'#7bd9ae':'#777b91';X.lineWidth=1.5;panel(x,y,190,34,8);X.stroke();cardFitText((SETTINGS[key]?'●  ':'○  ')+label,x+95,y+22,170,10,SETTINGS[key]?'#b8f5d5':'#aeb5d0',true);}X.fillStyle='#ffffff12';panel(W/2-205,405,190,34,8);X.fill();cardFitText(document.fullscreenElement?'SAIR DA TELA CHEIA':'TELA CHEIA',W/2-110,427,170,11,'#e8e7f4',true);X.fillStyle='#ffffff12';panel(W/2+15,405,190,34,8);X.fill();cardFitText('RESTAURAR PADRÕES',W/2+110,427,170,11,'#e8e7f4',true);if(window.ultIsAdmin){X.fillStyle='#080808';panel(W/2-205,449,190,34,9);X.fill();X.strokeStyle='#766b54';X.lineWidth=1;panel(W/2-205,449,190,34,9);X.stroke();cardFitText('ADMIN · TESTAR CARTAS',W/2-110,471,170,11,'#d8c9a5',true)}X.fillStyle='#ffffff12';panel(W/2+15,449,190,34,9);X.fill();cardFitText('VOLTAR',W/2+110,471,170,12,'#e8e7f4',true);T('As configurações ficam salvas neste dispositivo.',W/2,530,10,'#aeb5d0','center');T('A/D mover  •  W/ESPAÇO pular  •  Mouse atirar  •  E explosão  •  ESC pausa',W/2,548,9,'#8f91ad','center');X.restore();return}
+   if(scene=='options'){X.fillStyle='#080914';X.fillRect(0,0,W,H);const og=X.createLinearGradient(0,0,0,H);og.addColorStop(0,'#17142c');og.addColorStop(1,'#080914');X.fillStyle=og;X.fillRect(0,0,W,H);T('OPÇÕES',W/2,65,34,'#ffe4a3','center','bold');T('VOLUME GERAL',W/2,112,14,'#e9e7f4','center','bold');bar(W/2-160,126,320,12,SETTINGS.volume,'#d5b66b');T(Math.round(SETTINGS.volume*100)+'%',W/2,155,12,'#fff','center');T('SENSIBILIDADE DA MIRA',W/2,190,14,'#e9e7f4','center','bold');bar(W/2-160,204,320,12,(SETTINGS.sensitivity-.5)/1.5,'#9bcfff');T(SETTINGS.sensitivity.toFixed(1)+'×',W/2,233,12,'#fff','center');const opts=[['screenShake','Tremor de tela',W/2-205,315],['particles','Partículas e efeitos',W/2+15,315],['damageNumbers','Números de dano',W/2-205,355],['showHints','Mostrar dicas de controles',W/2+15,355]];for(const [key,label,x,y] of opts){X.fillStyle='#ffffff12';panel(x,y,190,34,8);X.fill();X.strokeStyle=SETTINGS[key]?'#7bd9ae':'#777b91';X.lineWidth=1.5;panel(x,y,190,34,8);X.stroke();cardFitText((SETTINGS[key]?'●  ':'○  ')+label,x+95,y+22,170,10,SETTINGS[key]?'#b8f5d5':'#aeb5d0',true);}X.fillStyle='#ffffff12';panel(W/2-205,405,190,34,8);X.fill();cardFitText(document.fullscreenElement?'SAIR DA TELA CHEIA':'TELA CHEIA',W/2-110,427,170,11,'#e8e7f4',true);X.fillStyle='#ffffff12';panel(W/2+15,405,190,34,8);X.fill();cardFitText('RESTAURAR PADRÕES',W/2+110,427,170,11,'#e8e7f4',true);if(window.ultIsAdmin){X.fillStyle='#080808';panel(W/2-205,449,190,34,9);X.fill();X.strokeStyle='#766b54';X.lineWidth=1;panel(W/2-205,449,190,34,9);X.stroke();cardFitText('ADMIN · TESTAR CARTAS',W/2-110,471,170,11,'#d8c9a5',true)}X.fillStyle='#ffffff12';panel(W/2+15,449,190,34,9);X.fill();cardFitText('VOLTAR',W/2+110,471,170,12,'#e8e7f4',true);T('As configurações ficam salvas neste dispositivo.',W/2,530,10,'#aeb5d0','center');T('A/D mover  •  W/ESPAÇO pular  •  Mouse atirar  •  E habilidade equipada  •  ESC pausa',W/2,548,9,'#8f91ad','center');X.restore();return}
   const p=P;
   // inimigos: sprites vetoriais detalhados, todos voadores
   for(const e of E)drawEnemy(e);
@@ -1566,7 +1689,7 @@ cv.addEventListener('pointerdown',e=>{
     for(let i=0;i<items.length;i++){const col=i%cols,row=Math.floor(i/cols),x=left+col*(cardW+gap),y=top+row*(cardH+12);if(M.x>=x&&M.x<=x+cardW&&M.y>=y&&M.y<=y+cardH){const chosen=items[i];newRun();adminWaveMode=true;P.own[chosen.id]=1;recalc();P.hp=P.max;P.inv=0;M.down=false;return}}
     M.down=false;return;
   }
-  if(scene=='menu'){const ml=menuLayout(),idx=ml.ys.findIndex(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h);if(idx===0){newRun();return}if(idx===1){newRun();freeMode=true;return}if(idx===2){window.openUltRank?.();M.down=false;return}if(idx===3){scene='options';M.down=false;return}if(idx===4){window.openUltCoop?.();M.down=false;return}if(idx===5){window.open('wiki.html','_blank','noopener');M.down=false;return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){openAdminCards()}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2-35&&M.y<=H/2+15){scene='play'}else if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2+27&&M.y<=H/2+85){if(coopMode)coopReset();scene='menu'}M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
+  if(scene=='menu'){const ml=menuLayout(),idx=ml.ys.findIndex(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h);if(idx===0){newRun();return}if(idx===1){newRun();freeMode=true;return}if(idx===2){window.openUltRank?.();M.down=false;return}if(idx===3){scene='options';M.down=false;return}if(idx===4){window.openUltCoop?.();M.down=false;return}if(idx===5){window.open('wiki.html','_blank','noopener');M.down=false;return}if(idx===6){openAbysStore('Classes');M.down=false;return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){openAdminCards()}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2-35&&M.y<=H/2+15){scene='play'}else if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2+27&&M.y<=H/2+85){if(coopMode)coopReset();scene='menu'}M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
   else if(scene=='cards'){
     offer.forEach((cd,i)=>{const x=cardX(i);if(M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH)pick(i)});
     if(M.x>W/2-140&&M.x<W/2+140&&M.y>H-150&&M.y<H-112)reroll();
@@ -1574,6 +1697,90 @@ cv.addEventListener('pointerdown',e=>{
 });
 addEventListener('pointerup',()=>{M.down=false;if(coopMode&&coopRole==='guest')coopInput.fire=false});
 function reroll(){if(coopMode&&(coopRole==='guest'||coopPicks.host!==null||coopPicks.guest!==null))return;if(rolls>0){rolls--;offer=roll(offer.length)}}
+
+/* ===== Loja Abissal: interface responsiva e funcional ===== */
+function openAbysStore(tab='Classes'){
+ let root=document.getElementById('abys-store');
+ if(!root){
+  root=document.createElement('div');root.id='abys-store';
+  root.innerHTML=`<style>
+  #abys-store{position:fixed;inset:0;z-index:12000;display:flex;flex-direction:column;color:#f5efff;background:radial-gradient(ellipse at 50% -15%,#38285e 0%,#151326 42%,#080a14 100%);font-family:Arial,sans-serif;overflow:hidden}
+  #abys-store *{box-sizing:border-box;font-family:Arial,sans-serif}
+  #abys-store .as-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(14px,4vw,42px);border-bottom:1px solid #76639a66;background:#090b18b8}
+  #abys-store .as-title{font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:2px;color:#f1d9ff;text-shadow:0 0 20px #9b69ff88}
+  #abys-store .as-wallet{color:#e8d4ff;font-weight:800;white-space:nowrap}
+  #abys-store .as-close{border:1px solid #82739e;background:#211c32;color:#fff;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer}
+  #abys-store .as-tabs{display:flex;gap:8px;padding:12px clamp(12px,4vw,42px);overflow-x:auto;flex:none}
+  #abys-store .as-tab{border:1px solid #514568;background:#171729;color:#c9c1dc;border-radius:9px;padding:10px 15px;font-weight:800;white-space:nowrap;cursor:pointer}
+  #abys-store .as-tab.active{background:linear-gradient(135deg,#674b91,#382d59);border-color:#d1aaff;color:#fff;box-shadow:0 0 18px #9568d855}
+  #abys-store .as-scroll{overflow:auto;overscroll-behavior:contain;padding:8px clamp(12px,4vw,42px) 28px;flex:1}
+  #abys-store .as-intro{color:#bcb4d2;font-size:13px;margin:2px 0 16px;line-height:1.5}
+  #abys-store .as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px;max-width:1450px;margin:auto}
+  #abys-store .as-card{min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:14px;border:1px solid #5d5275;border-radius:14px;background:linear-gradient(155deg,#25213a,#111522 72%);box-shadow:0 8px 24px #0005;transition:transform .16s,border-color .16s}
+  #abys-store .as-card:hover{transform:translateY(-3px);border-color:#b99ae8}
+  #abys-store .as-art{height:116px;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #8e79b444;border-radius:10px;background:radial-gradient(circle at 50% 48%,var(--accent,#9a77d7)44%,#29213f 45%,#111522 78%);margin-bottom:12px}
+  #abys-store .as-art:before,#abys-store .as-art:after{content:"";position:absolute;width:86px;height:86px;border:1px solid #ffffff55;transform:rotate(45deg);box-shadow:0 0 22px var(--accent,#9a77d7)}
+  #abys-store .as-art:after{width:58px;height:58px;transform:rotate(22deg);border-color:#fff8}
+  #abys-store .as-sigil{z-index:1;display:grid;place-items:center;width:58px;height:58px;border:2px solid #fff9;border-radius:50%;background:#0b0c19d9;color:#fff;font-size:30px;font-weight:900;text-shadow:0 0 12px var(--accent);box-shadow:0 0 24px var(--accent)}
+  #abys-store .as-name{font-size:16px;font-weight:900;color:#f4edff;margin-bottom:6px}
+  #abys-store .as-desc{font-size:12px;line-height:1.5;color:#c0bbd1;min-height:38px}
+  #abys-store .as-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;color:#e3caff;font-size:12px;font-weight:800}
+  #abys-store .as-action{border:1px solid #9278b8;background:linear-gradient(135deg,#594078,#302544);color:#fff;border-radius:8px;padding:10px 12px;font-weight:900;cursor:pointer}
+  #abys-store .as-action:disabled{opacity:.48;cursor:default}
+  #abys-store .as-status{min-height:18px;color:#b8f3d0;font-size:12px;padding:0 clamp(14px,4vw,42px) 10px}
+  #abys-store .as-empty{padding:30px;text-align:center;color:#a9a2bc}
+  @media(max-width:560px){#abys-store .as-head{padding:12px}#abys-store .as-wallet{font-size:12px}#abys-store .as-close{padding:9px}#abys-store .as-tabs{padding:9px 10px}#abys-store .as-tab{padding:9px 12px;font-size:12px}#abys-store .as-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#abys-store .as-card{padding:9px}#abys-store .as-art{height:94px}#abys-store .as-name{font-size:13px}#abys-store .as-desc{font-size:11px;min-height:52px}#abys-store .as-meta{font-size:10px;flex-wrap:wrap}}
+  </style><header class="as-head"><div><div class="as-title">LOJA ABISSAL</div><div style="font-size:10px;letter-spacing:2px;color:#9386ac;margin-top:4px">FORJE SUA PRÓPRIA BUILD</div></div><div class="as-wallet">✧ <span class="as-balance">0</span> FRAGMENTOS</div><button class="as-close" type="button">VOLTAR</button></header><nav class="as-tabs"></nav><main class="as-scroll"><div class="as-intro"></div><div class="as-grid"></div></main><div class="as-status" aria-live="polite"></div>`;
+  document.body.appendChild(root);
+  root.querySelector('.as-close').addEventListener('click',closeAbysStore);
+  root.querySelector('.as-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)renderAbysStore(b.dataset.tab)});
+ }
+ root.style.display='flex';root._tab=tab;renderAbysStore(tab);
+}
+function closeAbysStore(){const r=document.getElementById('abys-store');if(r)r.style.display='none'}
+function renderAbysStore(tab){
+ const root=document.getElementById('abys-store');if(!root)return;root._tab=tab;
+ const tabs=['Classes','Habilidades','Relíquias','Acessórios','Skins','Efeitos'];
+ root.querySelector('.as-balance').textContent=ABYS_PROFILE.fragments.toLocaleString('pt-BR');
+ const nav=root.querySelector('.as-tabs');nav.replaceChildren();
+ tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='as-tab'+(t===tab?' active':'');b.dataset.tab=t;b.textContent=t;nav.appendChild(b)});
+ const grid=root.querySelector('.as-grid'),intro=root.querySelector('.as-intro');grid.replaceChildren();
+ if(tab==='Classes'){
+  intro.textContent='Escolha uma especialização permanente. Cada classe altera atributos e direciona as cartas que aparecem durante as partidas.';
+  ABYS_CLASSES.forEach(item=>{
+   const owned=ABYS_PROFILE.unlocked.includes(item.id),selected=ABYS_PROFILE.selectedClass===item.id;
+   const card=document.createElement('article');card.className='as-card';card.innerHTML='<div class="as-art" style="--accent:'+item.color+'"><div class="as-sigil">'+item.sigil+'</div></div><div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+'<br><b>'+item.bonus+'</b></div><div class="as-meta"><span>'+(owned?(selected?'CLASSE ATIVA':'DESBLOQUEADA'):'✧ '+item.price+' fragmentos')+'</span><span>'+item.tag+'</span></div>';
+   const btn=document.createElement('button');btn.className='as-action';btn.textContent=selected?'SELECIONADA':owned?'SELECIONAR':'DESBLOQUEAR';btn.disabled=selected;
+   btn.addEventListener('click',()=>{if(owned){selectAbysClass(item.id);root.querySelector('.as-status').textContent='Classe '+item.name+' selecionada.'}else if(ABYS_PROFILE.fragments>=item.price){ABYS_PROFILE.fragments-=item.price;ABYS_PROFILE.unlocked.push(item.id);selectAbysClass(item.id);saveAbysProfile();root.querySelector('.as-status').textContent='Classe '+item.name+' desbloqueada!'}else root.querySelector('.as-status').textContent='Fragmentos insuficientes.';renderAbysStore(tab)});
+   card.appendChild(btn);grid.appendChild(card);
+  });return;
+ }
+ const list=ABYS_ITEMS.filter(x=>x.tab===tab);
+ intro.textContent=tab==='Habilidades'?'Compre habilidades e escolha qual será ativada pela tecla E. No modo cooperativo, a habilidade atual continua sincronizada como Explosão Sagrada.':tab==='Relíquias'?'Relíquias permanentes aprimoram atributos e cartas compatíveis da classe selecionada.':'Compre itens permanentes e equipe os acessórios para montar sua combinação.';
+ list.forEach(item=>{
+  const card=document.createElement('article');card.className='as-card';
+  const owned=ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id);
+  const equipped=item.kind==='skill'&&ABYS_PROFILE.equippedSkill===item.id;
+  const accessoryOn=ABYS_PROFILE.equippedAccessories.includes(item.id);
+  const className=item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.name||''):'Universal';
+  card.innerHTML='<div class="as-art" style="--accent:'+(item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.color||'#9a77d7'):'#9a77d7')+'"><div class="as-sigil">'+item.sigil+'</div></div><div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+(item.classId?'<br><b>Classe: '+className+'</b>':'')+'</div><div class="as-meta"><span>'+(owned?'ADQUIRIDO':'✧ '+item.price+' fragmentos')+'</span><span>'+(equipped?'EQUIPADO':accessoryOn?'ATIVO':item.kind.toUpperCase())+'</span></div>';
+  const btn=document.createElement('button');btn.className='as-action';
+  if(item.kind==='skill'){
+   btn.textContent=equipped?'EQUIPADA':owned?'EQUIPAR':'COMPRAR';
+   btn.disabled=item.locked||equipped;
+   btn.addEventListener('click',()=>{if(owned){equipAbysSkill(item.id);root.querySelector('.as-status').textContent=item.name+' equipada na tecla E.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada!':r.reason;if(r.ok)equipAbysSkill(item.id)}renderAbysStore(tab)});
+  }else if(item.kind==='accessory'){
+   btn.textContent=accessoryOn?'DESEQUIPAR':owned?'EQUIPAR':'COMPRAR';btn.disabled=!owned&&ABYS_PROFILE.fragments<item.price;
+   btn.addEventListener('click',()=>{if(owned){const ok=toggleAbysAccessory(item.id);root.querySelector('.as-status').textContent=ok?(accessoryOn?'Acessório removido.':'Acessório equipado.'):'Você já está usando três acessórios.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Acessório adquirido!':r.reason}renderAbysStore(tab)});
+  }else{
+   btn.textContent=owned?'ADQUIRIDO':'COMPRAR';btn.disabled=owned||item.locked||ABYS_PROFILE.fragments<item.price||(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId));
+   btn.addEventListener('click',()=>{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada e salva!':r.reason;renderAbysStore(tab)});
+  }
+  card.appendChild(btn);grid.appendChild(card);
+ });
+ if(!list.length)grid.innerHTML='<div class="as-empty">Em breve.</div>';
+}
+
 function normalizeSkillName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function getSkillMatches(root){const selected=root._filters.find(([name])=>name===root._category)||root._filters[0],q=normalizeSkillName(root._query);return CARDS.filter(cd=>selected[1](cd)&&(!q||normalizeSkillName(cd.n).includes(q)||normalizeSkillName(cd.id).includes(q)||normalizeSkillName(cd.d).includes(q)))}
 function applyFreeSkill(cd){if(!P||(scene!=='play'&&scene!=='dead')||!freeMode)return;P.own[cd.id]=(P.own[cd.id]||0)+1;recalc();P.hp=Math.min(P.max,P.hp);const root=document.getElementById('abys-skill-console');if(root){root.querySelector('.sc-status').textContent=cd.n+' adicionada! Total: '+P.own[cd.id];root.querySelector('.sc-search').focus()}}
@@ -1604,7 +1811,7 @@ addEventListener('keydown',e=>{
   if(k==='t'&&(scene==='play'||scene==='dead')&&freeMode){e.preventDefault();openSkillConsole();return}
   if(k==='escape'&&document.getElementById('abys-skill-console')?.style.display==='flex'){closeSkillConsole();return}
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
-  if(k==='e'&&!e.repeat)requestSacredBlast();if(coopMode&&coopRole==='guest')coopInput.keys[k]=true;
+  if(k==='e'&&!e.repeat)requestEquippedAbility();if(coopMode&&coopRole==='guest')coopInput.keys[k]=true;
   if(k=='escape'){if(scene=='play')scene='pause';else if(scene=='pause')scene='play';else if(scene=='options')scene='menu';else if(scene=='adminCards')closeAdminCards()}
   if(k=='enter'&&scene=='menu')newRun();
   if(k=='enter'&&scene=='dead'&&deadT<=0){if(freeMode){const savedOwn={...(P?.own||{})};newRun();freeMode=true;P.own=savedOwn;recalc()}else newRun();}
