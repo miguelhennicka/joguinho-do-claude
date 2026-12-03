@@ -95,12 +95,12 @@ Combinar cartas de determinadas categorias pode ativar efeitos adicionais:
 
 Todos os inimigos do jogo são criaturas voadoras.
 
-| Inimigo | Aparência | Comportamento |
+| Inimigo | Imagem | Aparência e comportamento |
 |---|---|---|
-| Criatura Voadora | Amarela / dourada | Persegue diretamente o jogador e causa dano por contato. |
-| Atirador | Verde | Mantém distância e dispara projéteis na direção do jogador. |
-| Caçador Celeste | Azul | Se movimenta pelo ar e dispara projéteis teleguiados. |
-| Bombardeiro Astral | Roxo | Mantém distância e dispara projéteis grandes e pesados. |
+| Criatura Voadora | ![Criatura Voadora](images/encounters/flyer.svg) | Amarela / dourada. Persegue diretamente o jogador e causa dano por contato. |
+| Atirador | ![Atirador](images/encounters/shooter.svg) | Verde. Mantém distância e dispara projéteis na direção do jogador. |
+| Caçador Celeste | ![Caçador Celeste](images/encounters/hunter.svg) | Azul. Se movimenta pelo ar e dispara projéteis teleguiados. |
+| Bombardeiro Astral | ![Bombardeiro Astral](images/encounters/artillery.svg) | Roxo. Mantém distância e dispara projéteis grandes e pesados. |
 
 Os tipos de inimigos são introduzidos progressivamente:
 
@@ -117,14 +117,16 @@ Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila norma
 
 O ciclo normal possui seis chefes, que se repetem ao longo das ondas:
 
-1. **Aracnídeo do Vazio** — aparece na onda 5 e retorna na onda 35, seguindo o ciclo.
-2. **Oráculo de Gelo** — aparece na onda 10 e retorna conforme o ciclo.
-3. **Devorador de Almas** — aparece na onda 45 e em outras voltas do ciclo.
-4. **Sentinela Verde** — aparece na onda 20 e retorna conforme o ciclo.
-5. **Astral, o Cometa** — aparece na onda 25 e retorna conforme o ciclo.
-6. **Serafim da Ruína** — aparece na onda 30 e retorna conforme o ciclo.
+1. ![Aracnídeo do Vazio](images/encounters/arachnideo.svg) **Aracnídeo do Vazio** — aparece na onda 5 e retorna na onda 35, seguindo o ciclo.
+2. ![Oráculo de Gelo](images/encounters/oraculo.svg) **Oráculo de Gelo** — aparece na onda 10 e retorna conforme o ciclo.
+3. ![Devorador de Almas](images/encounters/devorador.svg) **Devorador de Almas** — aparece na onda 45 e em outras voltas do ciclo.
+4. ![Sentinela Verde](images/encounters/sentinela.svg) **Sentinela Verde** — aparece na onda 20 e retorna conforme o ciclo.
+5. ![Astral, o Cometa](images/encounters/astral.svg) **Astral, o Cometa** — aparece na onda 25 e retorna conforme o ciclo.
+6. ![Serafim da Ruína](images/encounters/serafim.svg) **Serafim da Ruína** — aparece na onda 30 e retorna conforme o ciclo.
 
 ### Chefe especial da onda 15
+
+![Titã do Impacto](images/encounters/tita.svg)
 
 **Titã do Impacto** é um chefe exclusivo da onda 15. Ele balança de um lado para o outro pela arena e prepara um soco periódico contra o chão. O impacto cria uma onda de choque, causa dano se o jogador estiver perto e provoca tremor na tela.
 
