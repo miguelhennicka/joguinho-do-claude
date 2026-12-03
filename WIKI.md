@@ -214,3 +214,7 @@ As configurações são salvas no dispositivo.
 ## Reformulação visual Pixel Art (v1.0.11)
 
 A camada de personagens usa agora uma linguagem visual pixelada consistente: inimigos comuns, caçadores, artilharia, atiradores e chefes têm silhuetas e paletas próprias, com desenho em grade de pixels, brilho em blocos e pequenas variações de idle/voo e antecipação de ataque. O protagonista continua usando suas spritesheets individuais `Idle.png`, `Run.png`, `Jump.png`, `Fall.png`, `Hit.png` e `Death.png`, renderizadas sem suavização para preservar os pixels. Lobos e golens mantêm seus desenhos pixelados e a formação bilateral; os golens continuam acompanhando os saltos do jogador. A alteração é exclusivamente visual: atributos, colisões, IA, ondas, ataques e balanceamento permanecem intactos.
+
+## Refinamento dos sprites inimigos (v1.0.12)
+
+O renderer dos inimigos foi refinado para uma grade de 2 pixels por bloco, com microdetalhes adicionais em armaduras, faces, asas e extremidades, aproximando o acabamento do sprite do mago. O flash de dano não usa mais um retângulo branco sobre o corpo: agora é um pequeno brilho localizado nos olhos/detalhes, preservando a leitura do sprite. A área de desenho dos personagens regulares segue uma referência de 64×64 pixels; chefes mantêm escala ampliada para preservar sua presença visual. Nenhuma mecânica, colisão ou atributo foi alterado.
