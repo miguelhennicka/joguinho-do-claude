@@ -23,13 +23,21 @@ function tintedSprite(img,color){
   const cx=c.getContext('2d');cx.drawImage(img,0,0);cx.globalCompositeOperation='source-atop';cx.fillStyle=color;cx.fillRect(0,0,c.width,c.height);cx.globalCompositeOperation='source-over';tintedSprites.set(key,c);return c;
 }
 // bullet.png é uma spritesheet 4x8: 4 quadros de animação para cada uma das 8 direções.
-function drawBulletFrame(img,x,y,angle,size,color){
-  const sheet=tintedSprite(img,color);if(!sheet)return false;
-  const cellW=sheet.width/4,cellH=sheet.height/8;
-  const row=((Math.round(angle/(Math.PI/4))+2)%8+8)%8;
-  const col=Math.floor(tm*16)%4;
-  X.drawImage(sheet,col*cellW,row*cellH,cellW,cellH,-size/2,-size/2,size,size);
-  return true;
+function drawMagicProjectile(color,size,angle,critical=false){
+  X.save();X.rotate(angle);
+  const len=size*(critical?1.05:.82),thick=size*(critical?.22:.17);
+  const trail=X.createLinearGradient(-len,0,len*.35,0);
+  trail.addColorStop(0,'#ffffff00');trail.addColorStop(.38,color+'55');trail.addColorStop(1,color);
+  X.globalAlpha=.8;X.fillStyle=trail;X.beginPath();
+  X.moveTo(-len,0);X.quadraticCurveTo(-len*.45,-thick,-len*.08,-thick*.42);
+  X.lineTo(len*.32,-thick*.3);X.lineTo(len*.32,thick*.3);
+  X.lineTo(-len*.08,thick*.42);X.quadraticCurveTo(-len*.45,thick,-len,0);X.fill();
+  const orb=X.createRadialGradient(len*.18,-thick*.2,1,len*.18,0,size*.34);
+  orb.addColorStop(0,'#ffffff');orb.addColorStop(.28,color);orb.addColorStop(1,color+'00');
+  X.globalAlpha=1;X.fillStyle=orb;X.beginPath();X.arc(len*.18,0,size*.34,0,Math.PI*2);X.fill();
+  X.fillStyle='#ffffff';X.globalAlpha=.9;X.beginPath();X.ellipse(len*.2,-thick*.08,size*.12,size*.07,-.2,0,Math.PI*2);X.fill();
+  if(critical){X.strokeStyle='#fff1a8';X.lineWidth=1.5;X.globalAlpha=.85;X.beginPath();X.arc(len*.18,0,size*.43,0,Math.PI*2);X.stroke()}
+  X.restore();return true;
 }
 function drawImpactFrame(img,x,y,size,color,progress){
   const sheet=tintedSprite(img,color);if(!sheet)return false;
@@ -79,7 +87,7 @@ c('bnc','Ricochete',1,['proj'],'Tiros ricocheteiam +1 vez.',s=>s.bounce++),
 c('cm','Golpe Divino',1,['crit'],'+50% de dano crítico.',s=>s.cm+=.5),
 c('fire','Brasa',1,['fogo'],'Tiros queimam os inimigos.',s=>s.fire++),
 c('ice','Geada',1,['gelo'],'Tiros desaceleram os inimigos.',s=>s.ice++),
-c('poi','Peçonha',1,['veneno'],'Veneno acumulável nos acertos.',s=>s.poison++),
+c('poi','Peçonha',1,['veneno'],'Aplica veneno por 3,5s, acumulando até 8 cargas.',s=>s.poison++),
 c('thorn','Espinhos',1,['defesa'],'Ao ser ferido, fere quem está perto.',s=>s.thorns+=12),
 c('drone','Drone Guardião',1,['invoc'],'+1 drone que atira sozinho.',s=>s.drones++),
 c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe giratório que fere.',s=>s.orbs++),
@@ -162,14 +170,14 @@ function hitE(e,b){
   hurtE(e,b.d,false,b.cr);snd(220,.04,'square',.012);
   if(S.fire){e.burn=3;e.bd=Math.max(e.bd,S.dmg*.4*S.fire*S.burnX)}
   if(S.ice){e.slow=2;e.sf=Math.max(.3,1-.15*S.ice)}
-  if(S.poison){e.pois=Math.min(30,e.pois+S.poison);e.pt=4}
+  if(S.poison){e.pois=Math.min(8,e.pois+S.poison);e.pt=3.5}
   if(S.chain){let from=e;const hit=new Set([e]);for(let i=0;i<S.chain;i++){let t=null,bd=170;for(const o of E)if(!o.dead&&!hit.has(o)){const d=Math.hypot(o.x-from.x,o.y-from.y);if(d<bd){bd=d;t=o}}if(!t)break;FX.push({ln:1,x:from.x,y:from.y,x2:t.x,y2:t.y,l:.15});hurtE(t,b.d*.5);hit.add(t);from=t}}
   if(S.expl>0){ring(b.x,b.y,S.expl,'#ff9a4d');for(const o of E)if(o!=e&&!o.dead&&Math.hypot(o.x-b.x,o.y-b.y)<S.expl)hurtE(o,b.d*.5)}
 }
 function kill(e){
   e.dead=1;score+=Math.round(e.pts*(1+wave*.1));kills++;const heal=P.max*S.killHeal;P.hp=Math.min(P.max,P.hp+heal);if(P2)P2.hp=Math.min(P2.max,P2.hp+P2.max*S.killHeal);P.dcd-=S.kcd;P.ncd-=S.kcd;fx(e.x,e.y,e.col,12);
   for(let i=0;i<S.split;i++)for(let k=0;k<3;k++)pb(e.x,e.y,rnd(0,6.28),S.dmg*.4,420,{sp:1});
-  if(S.peste&&e.pois>0)for(const o of E)if(!o.dead&&o!=e&&Math.hypot(o.x-e.x,o.y-e.y)<130){o.pois=Math.min(30,o.pois+3);o.pt=4}
+  if(S.peste&&e.pois>0)for(const o of E)if(!o.dead&&o!=e&&Math.hypot(o.x-e.x,o.y-e.y)<130){o.pois=Math.min(8,o.pois+2);o.pt=Math.max(o.pt,2.5)}
   if(e.t=='boss'){rolls++;score+=500}
 }
 function mk(t,elite,kind=1){
@@ -222,7 +230,6 @@ function update(dt){
   // tiro
   if(M.down&&p.hp>0&&p.cd<=0){
     p.cd=1/S.rate;
-    if(!(p._heroAttackEnd>tm)){p._heroAttackName=p._nextHeroAttack===2?'attack2':'attack1';p._nextHeroAttack=p._heroAttackName==='attack1'?2:1;p._heroAttackEnd=tm+.45;p._heroAnim=p._heroAttackName;p._heroAnimStart=tm;}
     const staffAim=Math.atan2(M.y-(p.y-25),M.x-p.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=p.x+p.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=p.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const aimX=muzzleX+(M.x-muzzleX)*SETTINGS.sensitivity,aimY=muzzleY+(M.y-muzzleY)*SETTINGS.sensitivity;const a=Math.atan2(aimY-muzzleY,aimX-muzzleX);
     for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620);
     snd(500+Math.random()*80,.04,'square',.01);
@@ -246,7 +253,7 @@ function update(dt){
     if(e.dead)continue;
     const sl=e.slow>0?e.sf:1;e.slow-=dt;e.fl-=dt;e.oc-=dt;
     if(e.burn>0){e.burn-=dt;hurtE(e,e.bd*dt,true)}
-    if(e.pt>0){e.pt-=dt;hurtE(e,e.pois*2*dt*S.dmg/10,true)}else e.pois=0;
+    if(e.pt>0){e.pt-=dt;hurtE(e,e.pois*.85*dt*S.dmg/10,true)}else e.pois=0;
     if(e.dead)continue;
      if(e.t==='boss'&&e.hp<=e.mhp*.5&&!e.guardHalfSpawned){e.guardHalfSpawned=1;spawnBossGuards(e,5)}
      const target=P2&&P2.hp>0&&Math.hypot(P2.x-e.x,P2.y-e.y)<Math.hypot(p.x-e.x,p.y-e.y)?P2:p;const dx=target.x-e.x,dy=target.y-16-e.y,d=Math.hypot(dx,dy)||1,v=e.sp*sl*dt;
@@ -266,9 +273,9 @@ function update(dt){
           if(e.slamT>0){
             e.slamT=Math.max(0,e.slamT-dt);
             if(e.slamT<=.18&&!e.slamHit){
-              e.slamHit=1;e.slamCd=ph2?3.1:3.8;shake=ph2?13:9;ring(e.x,GY-4,ph2?250:175,'#ffb347');fx(e.x,GY-8,'#ffcf72',24,260);snd(65,.32,'sawtooth',.07);
-              if(Math.abs(target.x-e.x)<(ph2?145:115)&&target.y>GY-90)hurt(ph2?38:28,target);
-              if(ph2){for(let i=0;i<10;i++)eshot({x:e.x,y:GY-34,bossKind:7,t:'boss'},i*6.283/10,245)}
+              e.slamHit=1;e.slamCd=ph2?2.65:3.25;shake=ph2?17:12;ring(e.x,GY-4,ph2?310:235,'#ff8b32');fx(e.x,GY-8,'#ffcf72',34,330);snd(52,.42,'sawtooth',.09);
+              if(Math.abs(target.x-e.x)<(ph2?220:175)&&target.y>GY-115)hurt(ph2?58:44,target);
+              if(ph2){for(let i=0;i<14;i++)eshot({x:e.x,y:GY-34,bossKind:7,t:'boss'},i*6.283/14,295)}
             }
           }else if(e.slamCd<=0)e.slamCd=ph2?3.1:3.8;
         }else{
@@ -356,7 +363,7 @@ function drawEnemy(e){
 }
 function drawHeroFallback(p){
   // Visual-only animated wizard; existing movement/combat logic is unchanged.
-  const walk=Math.abs(p.vx)>12,air=p.y<GY-2,cast=M.down;
+  const walk=Math.abs(p.vx)>12,air=p.y<GY-2,cast=false;
   const bob=air?Math.sin(tm*8)*3:Math.sin(tm*(walk?12:2.4))*(walk?2:1.2);
   const stride=walk?Math.sin(tm*13)*4:0;
   X.save();X.translate(p.x,p.y+bob+(air?Math.sin(tm*6)*2:0));X.scale(p.face||1,1);
@@ -402,8 +409,6 @@ const HERO_SCALE=.75;
 const HERO_ANIMS={
   idle:{file:'Idle.png',frames:6,fps:7,loop:true},
   run:{file:'Run.png',frames:8,fps:12,loop:true},
-  attack1:{file:'Attack1.png',frames:8,fps:18,loop:false},
-  attack2:{file:'Attack2.png',frames:8,fps:18,loop:false},
   jump:{file:'Jump.png',frames:2,fps:8,loop:false},
   fall:{file:'Fall.png',frames:2,fps:6,loop:true},
   hit:{file:'Hit.png',frames:4,fps:12,loop:false},
@@ -418,7 +423,6 @@ function drawHero(p){
   let name='idle';
   if(scene==='dead'&&p.hp<=0)name='death';
   else if(p.inv>0&&p.dash<=0)name='hit';
-  else if(p._heroAttackEnd>tm&&p._heroAttackName)name=p._heroAttackName;
   else if(!grounded)name=p.vy<0?'jump':'fall';
   else if(Math.abs(p.vx)>12)name='run';
   const anim=HERO_ANIMS[name],img=HERO_IMAGES[name];
@@ -432,8 +436,8 @@ function drawHero(p){
   X.save();
   X.translate(p.x,p.y+bob);
   X.scale(p.face||1,1);
-  X.shadowColor=name.startsWith('attack')?'#a77aff':'#7046c8';
-  X.shadowBlur=name.startsWith('attack')?10:0;
+  X.shadowColor='#7046c8';
+  X.shadowBlur=0;
   // Recorta somente o quadro atual da folha, sem desenhar os outros quadros juntos.
   const frameW=img.naturalWidth/anim.frames;
   const frameH=img.naturalHeight;
@@ -505,8 +509,8 @@ function draw(){
   for(const e of E)drawEnemy(e);
   // projéteis
   X.lineWidth=3;X.lineCap='round';
-  for(const b of B){const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#bfe9ff';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.cr?16:8;if(!drawBulletFrame(bulletSprite,0,0,Math.atan2(b.vy,b.vx),26,col)){X.fillStyle=col;X.beginPath();X.arc(0,0,b.cr?4:3,0,7);X.fill()}X.restore()}X.shadowBlur=0
-  for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.type?13:7;const size=b.heavy?34:b.type?26:22;if(!drawBulletFrame(bulletSprite,0,0,Math.atan2(b.vy,b.vx),size,col)){X.fillStyle=col;X.beginPath();X.arc(0,0,b.r||5,0,7);X.fill()}X.restore()}X.shadowBlur=0
+  for(const b of B){const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,b.cr?31:26,Math.atan2(b.vy,b.vx),b.cr);X.restore()}X.shadowBlur=0
+  for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.type?15:9;const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false);X.restore()}X.shadowBlur=0
   // drones e orbes
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
