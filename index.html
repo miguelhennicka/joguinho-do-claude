@@ -499,6 +499,18 @@ function cardFitText(s,cx,y,mw,sz,col,bold=false){
   while(size>9&&X.measureText(s).width>mw){size--;X.font=(bold?'bold ':'')+size+'px CedillaBlock,Saltblackcombat,Arial,sans-serif'}
   T(s,cx,y,size,col,'center',bold?'bold':'normal');
 }
+function cardReadableFit(s,cx,y,mw,sz,col,bold=false){
+  let size=sz;X.font=(bold?'bold ':'')+size+'px Arial,sans-serif';
+  while(size>8&&X.measureText(s).width>mw){size--;X.font=(bold?'bold ':'')+size+'px Arial,sans-serif'}
+  X.fillStyle=col;X.textAlign='center';X.fillText(s,cx,y);
+}
+function cardReadableWrap(s,cx,y,mw,lh,sz,col,maxLines=3){
+  const words=String(s).split(/\\s+/),lines=[];let line='';X.font=sz+'px Arial,sans-serif';
+  for(const word of words){const test=line?line+' '+word:word;if(X.measureText(test).width>mw&&line){lines.push(line);line=word}else line=test}
+  if(line)lines.push(line);
+  if(lines.length>maxLines){lines.length=maxLines;let last=lines[maxLines-1];while(last.length&&X.measureText(last+'…').width>mw)last=last.slice(0,-1);lines[maxLines-1]=last.trimEnd()+'…'}
+  X.fillStyle=col;X.textAlign='center';lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh));
+}
 function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=2){
   const words=String(s).split(/\\s+/),lines=[];let line='';
   X.font=sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';
@@ -597,12 +609,12 @@ function draw(){
       X.fillStyle=rc;panel(x+12,y+10,CW-24,24,7);X.fill();
       T(RAR[cd.r][0].toUpperCase(),x+CW/2,y+26,11,'#171526','center','bold');
       drawCardArt(cd,x,y,CW);
-      cardFitText(cd.n,x+CW/2,y+157,CW-28,17,'#fff',true);
-      cardFitText(cd.t.join(' · '),x+CW/2,y+178,CW-28,10,'#aeb5d0');
-      cardWrapText(cd.d,x+CW/2,y+195,CW-36,16,12,'#e8e4f4',2);
+      cardReadableFit(cd.n,x+CW/2,y+157,CW-36,15,'#fff',true);
+      cardReadableFit(cd.t.join(' · '),x+CW/2,y+178,CW-36,9,'#aeb5d0');
+      cardReadableWrap(cd.d,x+CW/2,y+195,CW-36,14,10,'#e8e4f4',3);
       X.fillStyle='#ffffff12';panel(x+12,y+CH-54,CW-24,28,7);X.fill();
-      T('Possui ×'+(P.own[cd.id]||0),x+CW/2,y+CH-36,12,'#c6c9df','center');
-      T('['+(i+1)+']',x+CW/2,y+CH-12,12,rc,'center','bold');
+      cardReadableFit('Possui ×'+(P.own[cd.id]||0),x+CW/2,y+CH-36,CW-36,11,'#c6c9df',true);
+      cardReadableFit('['+(i+1)+']',x+CW/2,y+CH-12,CW-36,11,rc,true);
     });
     const bx=W/2-90,by=H-150;X.fillStyle=rolls>0?'#33406b':'#333';RR(bx,by,180,34);X.fill();T('Rolar de novo (R) · '+rolls,W/2,by+22,14,'#fff','center');
     T('Dano '+S.dmg.toFixed(0)+' · Cadência '+S.rate.toFixed(1)+'/s · Tiros '+S.shots+' · Crítico '+Math.round(S.crit*100)+'% ×'+S.cm.toFixed(1)+' · Vida '+P.max,W/2,H-92,14,'#ddd','center');
