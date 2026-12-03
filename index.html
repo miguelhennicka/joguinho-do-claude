@@ -81,7 +81,7 @@ c('hp','Coração Forte',0,['defesa'],'+30 de vida máxima.',s=>s.hp+=30),
 c('reg','Regeneração',2,['defesa'],'+1,5 de vida por segundo.',s=>s.regen+=1.5),
 c('crit','Olho Sagrado',0,['crit'],'+10% de chance de crítico.',s=>s.crit+=.1),
 c('kcd','Pontual',0,['util'],'Cada abate reduz as recargas em 0,3s.',s=>s.kcd+=.3),
-c('cdr','Resfriamento',0,['util'],'-15% nas recargas das habilidades.',s=>s.cdr=Math.min(.6,s.cdr+.15)),
+c('cdr','Resfriamento',0,['util'],'-15% nas recargas das habilidades.',s=>s.cdr=freeMode?s.cdr+.15:Math.min(.6,s.cdr+.15)),
 c('multi','Tiro Duplo',1,['proj'],'+1 projétil por disparo.',s=>s.shots++),
 c('pierce','Perfurante',1,['proj'],'Tiros atravessam +1 inimigo.',s=>s.pierce++),
 c('bnc','Ricochete',1,['proj'],'Tiros ricocheteiam +1 vez.',s=>s.bounce++),
@@ -95,14 +95,14 @@ c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe giratório que fere.',s=>s.orbs++)
 c('familiar','Familiar Arcano',1,['invoc'],'Invoca um espírito que dispara projéteis mágicos.',s=>s.familiars++),
 c('wolf','Lobo Espectral',2,['invoc'],'Invoca um lobo que avança contra inimigos próximos.',s=>s.wolves++),
 c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia inimigos ao redor.',s=>s.golems++),
-c('ls','Sede de Sangue',1,['defesa'],'Ao eliminar um inimigo, recupera 3% da vida máxima.',s=>s.killHeal=Math.min(.09,s.killHeal+.03)),
+c('ls','Sede de Sangue',1,['defesa'],'Ao eliminar um inimigo, recupera 3% da vida máxima.',s=>s.killHeal=freeMode?s.killHeal+.03:Math.min(.09,s.killHeal+.03)),
 c('sh','Escudo Sagrado',1,['defesa'],'Bloqueia 1 golpe por onda.',s=>s.shield++),
 c('chain','Relâmpago',2,['raio'],'O dano salta para +1 inimigo.',s=>s.chain++),
 c('split','Fragmentação',3,['proj'],'Inimigos eliminados liberam 3 estilhaços mágicos.',s=>s.split++),
 c('expl','Explosiva',2,['fogo'],'Tiros explodem em área.',s=>s.expl+=45),
 c('rage','Fúria',2,['crit'],'+60% de dano com vida abaixo de 40%.',s=>s.low+=.6),
 c('rain','Chuva Divina',3,['proj'],'A cada 5s, chove luz sobre a arena.',s=>s.rain++),
-c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+30% de velocidade dos projéteis.',s=>s.projSpeed*=1.3)];
+c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+30% de velocidade dos projéteis.',s=>s.projSpeed*=1.3)];
 const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0});
 
 // ===== Estado =====
@@ -122,7 +122,7 @@ function recalc(){
   if(n('defesa')>=4){S.thorns*=2;S.shield++;P.syn.push('Fortaleza: espinhos x2 e +1 escudo')}
   if(n('veneno')>=3){S.peste=1;P.syn.push('Peste: veneno contagia ao matar')}
   if(n('proj')>=6){S.shots++;P.syn.push('Metralha: +1 projétil')}
-  S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.killHeal=clamp(S.killHeal,0,.09);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.familiars=clamp(S.familiars,0,3);S.wolves=clamp(S.wolves,0,2);S.golems=clamp(S.golems,0,2);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2);const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
+  S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.killHeal=clamp(S.killHeal,0,.09);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.familiars=clamp(S.familiars,0,3);S.wolves=clamp(S.wolves,0,2);S.golems=clamp(S.golems,0,2);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2)}const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
 }
 function newRun(){
   freeMode=false;skillConsolePaused=false;closeSkillConsole();adminWaveMode=false;
@@ -250,7 +250,7 @@ function update(dt){
   if(S.wolves&&p.wolfT<=0){
     p.wolfT=2.8;
     const targets=E.filter(e=>!e.dead&&!e.stun&&Math.hypot(e.x-p.x,e.y-(p.y-20))<560)
-      .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,3);
+      .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
     const wolfSide=p.face||1;
     targets.forEach((target,i)=>{
       const wolfIndex=i%S.wolves;
@@ -580,7 +580,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.07';
+const GAME_VERSION='ABYSFALL v1.0.08';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
