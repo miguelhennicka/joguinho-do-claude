@@ -352,7 +352,8 @@ function newRun(){
   recalc();if(P2){P2.max=P.max;P2.hp=P2.max}E=[];B=[];EB=[];FX=[];TX=[];wave=0;score=0;kills=0;tm=0;rolls=3;next();
 }
 function next(){
-  wave++;wt=2;const av=['flyer'];if(wave>=3)av.push('shooter');if(wave>=12)av.push('artillery');
+  if(wave>0)addFragments(Math.min(35,4+Math.floor(wave/2)),'onda '+wave);
+   wave++;wt=2;const av=['flyer'];if(wave>=3)av.push('shooter');if(wave>=12)av.push('artillery');
   const boss=wave%5==0;let n=boss?0:Math.min(82,Math.floor((5+wave*1.8)*.8)*(coopMode?2.3:1));Q=[];
   for(let i=0;i<n;i++)Q.push({t:av[Math.floor(Math.random()*av.length)]});
   // Caçadores Celestes têm quantidade controlada por onda, sem sorteio no grupo comum.
@@ -410,6 +411,7 @@ function hitE(e,b){
 }
 function kill(e){
   e.dead=1;
+   addFragments(e.t==='boss'?100:(e.elite?8:2),'eliminação');
   if(e.t==='boss')FX.push({bossBurst:1,kind:e.bossKind||1,x:e.x,y:e.y,l:1.25,life:1.25});
   if(e.t==='boss'&&e.bossKind===7){P.regenSealed=0;if(P2)P2.regenSealed=0;T('REGENERAÇÃO RESTAURADA',W/2,105,16,'#a8ffd2','center','bold');}
   score+=Math.round(e.pts*(1+wave*.1));kills++;const heal=P.max*S.killHeal;if(!P.regenSealed)P.hp=Math.min(P.max,P.hp+heal);if(P2&&!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+P2.max*S.killHeal);P.dcd-=S.kcd;P.blastCooldown-=S.kcd;fx(e.x,e.y,e.col,12);
