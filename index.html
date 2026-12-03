@@ -393,7 +393,7 @@ function drawWing(x,y,scale=1,phase=0,color='#b8dfff'){
 // Pixel-art renderer: cada personagem é desenhado numa grade de pixels duros.
 function pxRect(x,y,w,h,color,u){X.fillStyle=color;X.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,Math.max(u,Math.round(w/u)*u),Math.max(u,Math.round(h/u)*u))}
 function drawEnemy(e){
-  const boss=e.t==='boss',hunter=e.t==='hunter',artillery=e.t==='artillery',shooter=e.t==='shooter',u=2;
+  const boss=e.t==='boss',hunter=e.t==='hunter',artillery=e.t==='artillery',shooter=e.t==='shooter',u=1;
   const palette=boss?[
     ['#26152f','#542344','#a52e58','#ff5baf','#ffe1f4'],
     ['#122d42','#205a78','#318eaa','#4be7ff','#e0fbff'],
@@ -471,6 +471,49 @@ function drawEnemy(e){
     if(moving){pxRect(-14,-2,4,2,light,u);pxRect(10,-2,4,2,light,u)}
   }
   if(e.elite&&!boss){pxRect(-u*2,-(e.r||18)-u*3,u*4,u,shine,u);pxRect(-u*3,-(e.r||18)-u*2,u,u*2,glow,u)}
+  // Camada extra de acabamento: placas, costuras, penas e runas em pixels de 1px.
+  X.globalAlpha=.96;
+  if(boss){
+    // Peitoral segmentado, ombreiras e máscara.
+    pxRect(-15,-20,30,2,shine,u);pxRect(-18,-15,5,2,glow,u);pxRect(13,-15,5,2,glow,u);
+    pxRect(-11,-9,22,2,dark,u);pxRect(-9,-7,18,2,shine,u);
+    pxRect(-7,-3,14,2,dark,u);pxRect(-5,0,10,2,shine,u);
+    pxRect(-17,3,4,9,dark,u);pxRect(13,3,4,9,dark,u);
+    pxRect(-12,15,8,2,glow,u);pxRect(4,15,8,2,glow,u);
+    pxRect(-31,-7,5,3,shine,u);pxRect(26,-7,5,3,shine,u);
+    pxRect(-35,0,3,10,light,u);pxRect(32,0,3,10,light,u);
+    pxRect(-3,-32,6,5,shine,u);
+  }else if(hunter){
+    // Asas com penas separadas e núcleo energético.
+    for(let i=0;i<4;i++){pxRect(-29+i*4,-15-i%2*3,3,2,glow,u);pxRect(14+i*4,-15+i%2*3,3,2,glow,u)}
+    pxRect(-5,-17,3,7,shine,u);pxRect(2,-17,3,7,shine,u);
+    pxRect(-7,-2,14,2,dark,u);pxRect(-4,5,8,2,shine,u);
+    pxRect(-15,3,4,3,glow,u);pxRect(11,3,4,3,glow,u);
+    pxRect(-10,17,5,3,light,u);pxRect(5,17,5,3,light,u);
+  }else if(artillery){
+    // Blindagem pesada, visor e canhão em camadas.
+    pxRect(-15,-12,30,2,shine,u);pxRect(-18,-5,4,12,light,u);pxRect(14,-5,4,12,light,u);
+    pxRect(-7,-22,14,2,glow,u);pxRect(-4,-19,8,2,shine,u);
+    pxRect(-12,3,24,2,dark,u);pxRect(-9,7,18,2,glow,u);
+    pxRect(20,-5,12,2,shine,u);pxRect(27,-2,5,2,light,u);
+    pxRect(-15,17,7,2,shine,u);pxRect(8,17,7,2,shine,u);
+  }else if(shooter){
+    // Capuz, olhos, ombreiras e detalhes do foco de disparo.
+    pxRect(-11,-17,22,2,shine,u);pxRect(-14,-9,4,7,light,u);pxRect(10,-9,4,7,light,u);
+    pxRect(-5,-12,3,3,shine,u);pxRect(3,-12,3,3,shine,u);
+    pxRect(-8,1,16,2,dark,u);pxRect(-5,5,10,2,glow,u);
+    pxRect(-20,1,5,3,glow,u);pxRect(15,1,5,3,glow,u);
+    pxRect(-11,16,6,2,shine,u);pxRect(5,16,6,2,shine,u);
+  }else{
+    // Criatura comum: máscara, pequenas placas e penas nas asas.
+    for(let i=0;i<3;i++){pxRect(-25+i*4,-14-i%2*2,3,2,glow,u);pxRect(14+i*4,-14+i%2*2,3,2,glow,u)}
+    pxRect(-6,-17,4,2,shine,u);pxRect(3,-17,4,2,shine,u);
+    pxRect(-5,-4,10,2,dark,u);pxRect(-3,0,6,2,shine,u);
+    pxRect(-13,3,4,3,glow,u);pxRect(9,3,4,3,glow,u);
+    pxRect(-9,17,5,2,light,u);pxRect(4,17,5,2,light,u);
+  }
+  // Pequenos reflexos acompanham a animação sem cobrir o sprite.
+  if(moving){pxRect(-2,-24,4,1,shine,u);pxRect(-18,8,3,1,glow,u);pxRect(15,8,3,1,glow,u)}
   if(hurt){X.globalAlpha=.9;pxRect(-10,-18,4,4,shine,u);pxRect(6,-18,4,4,shine,u)}
   X.restore();
   if(e.tele>0&&!boss){X.strokeStyle=glow;X.lineWidth=u;X.setLineDash([u*2,u]);X.beginPath();X.arc(e.x,e.y,e.r+u*2,0,Math.PI*2);X.stroke();X.setLineDash([])}
@@ -630,7 +673,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.12';
+const GAME_VERSION='ABYSFALL v1.0.13';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
