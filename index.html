@@ -1182,7 +1182,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.34';
+const GAME_VERSION='ABYSFALL v1.0.35';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1393,14 +1393,15 @@ function draw(){
     X.save();X.globalAlpha=1;X.shadowBlur=0;
     X.font='bold 13px CedillaBlock,Saltblackcombat,Arial,sans-serif';
     X.textAlign='center';X.textBaseline='middle';
+    // PADRÃO FIXO PARA TODOS OS BOSSES: barra de vida em cima e nome logo abaixo.
     const bossNameW=Math.min(520,X.measureText(bossName).width+26),bossY=H-64;
     X.shadowColor=bossColor;X.shadowBlur=12;
     bar(W/2-210,bossY+8,420,12,boss.hp/boss.mhp,bossColor);
     X.shadowBlur=0;X.fillStyle='#090914dd';
-    panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.fill();
+    panel(W/2-bossNameW/2,bossY+24,bossNameW,22,7);X.fill();
     X.strokeStyle='#ffffff55';X.lineWidth=1;
-    panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.stroke();
-    X.fillStyle='#fff';X.fillText(bossName,W/2,bossY-16);
+    panel(W/2-bossNameW/2,bossY+24,bossNameW,22,7);X.stroke();
+    X.fillStyle='#fff';X.fillText(bossName,W/2,bossY+35);
     X.restore();
   }
   if(scene==='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
