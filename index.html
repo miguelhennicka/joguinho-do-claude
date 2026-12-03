@@ -175,6 +175,7 @@ function hitE(e,b){
 }
 function kill(e){
   e.dead=1;
+  if(e.t==='boss')FX.push({bossBurst:1,kind:e.bossKind||1,x:e.x,y:e.y,l:1.25,life:1.25});
   if(e.t==='boss'&&e.bossKind===7){P.regenSealed=0;if(P2)P2.regenSealed=0;T('REGENERAÇÃO RESTAURADA',W/2,105,16,'#a8ffd2','center','bold');}
   score+=Math.round(e.pts*(1+wave*.1));kills++;const heal=P.max*S.killHeal;if(!P.regenSealed)P.hp=Math.min(P.max,P.hp+heal);if(P2&&!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+P2.max*S.killHeal);P.dcd-=S.kcd;P.ncd-=S.kcd;fx(e.x,e.y,e.col,12);
   for(let i=0;i<S.split;i++)for(let k=0;k<3;k++)pb(e.x,e.y,rnd(0,6.28),S.dmg*.4,420,{sp:1});
@@ -183,7 +184,7 @@ function kill(e){
 }
 function mk(t,elite,kind=1){
   const D=TY[t],sc=Math.pow(1+.16*wave,1.18),left=Math.random()<.5,coopHp=coopMode?1.7:1,coopDmg=coopMode?1.35:1,coopSpeed=coopMode?1.08:1;
-  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9*coopSpeed,dmg:D.d*(t==='boss'&&wave>=20?1.18:.8)*(coopMode?2:1)*coopDmg,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6*(wave>=20?1.4:1):.64)*(coopMode?2:1)*coopHp,burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,chargeT:0,chargeA:0,sealCd:rnd(2.2,3.4),slamT:0,slamCd:2.2,slamHit:0,ph:rnd(0,6),minionsSpawned:0};
+  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9*coopSpeed,dmg:D.d*(t==='boss'&&wave>=20?1.18:.8)*(coopMode?2:1)*coopDmg,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6*(wave>=20?1.4:1):.64)*(coopMode?2:1)*coopHp,burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,artBirth:tm,chargeT:0,chargeA:0,sealCd:rnd(2.2,3.4),slamT:0,slamCd:2.2,slamHit:0,ph:rnd(0,6),minionsSpawned:0};
   e.hp=e.mhp;if(elite){e.r*=1.25;e.dmg*=1.3}
   e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28}E.push(e);if(t==='boss')spawnBossGuards(e,coopMode?12:5);
 }
@@ -362,7 +363,7 @@ function update(dt){
   spT-=dt;if(spT<=0&&Q.length&&E.length<(coopMode?68:28)){const q=Q.shift();mk(q.t,q.e,q.kind||1);spT=Math.max(.35,.95-wave*.018)}
   if(!Q.length&&!E.length&&wt<0){scene='cards';offer=roll(wave%10==0?4:3);coopPicks={host:null,guest:null};if(!P.regenSealed)P.hp=Math.min(P.max,P.hp+P.max*.15);if(P2&&!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+P2.max*.15);B=[];EB=[]}
   // efeitos
-  for(const f of FX){f.l-=dt;if(f.ring){f.r+=(f.mr-f.r)*dt*14}else if(!f.ln&&!f.impact){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);
+  for(const f of FX){f.l-=dt;if(f.ring){f.r+=(f.mr-f.r)*dt*14}else if(!f.ln&&!f.impact&&!f.bossBurst){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);
   for(const t of TX){t.t-=dt;t.y-=30*dt}TX=TX.filter(t=>t.t>0);
 }
 
@@ -388,8 +389,8 @@ function pxRect(x,y,w,h,color,u){X.fillStyle=color;X.fillRect(Math.round(x/u)*u,
 
 function drawBossArt(e){
   const kind=e.bossKind||1,phase2=e.hp<=e.mhp*.5,charge=e.tele>0;
-  const t=tm,sc=clamp((e.r||46)/46,.82,1.38);
-  X.save();X.scale(sc,sc);
+  const t=tm,sc=clamp((e.r||46)/46,.82,1.38),entry=clamp((t-(e.artBirth??t))/.72,0,1);
+  X.save();X.translate(0,Math.round((1-entry)*-42));X.scale(sc,sc);X.globalAlpha=.22+entry*.78;
   const p=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
   const poly=(pts,c)=>{X.fillStyle=c;X.beginPath();X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.fill()};
   const stroke=(pts,c,w=4)=>{X.strokeStyle=c;X.lineWidth=w;X.lineCap='square';X.lineJoin='miter';X.beginPath();X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.stroke()};
@@ -593,6 +594,9 @@ function drawBossArt(e){
     if(charge){X.strokeStyle=shine;X.lineWidth=3;X.beginPath();X.arc(orbX,orbY,19+Math.sin(t*12)*2,0,Math.PI*2);X.stroke();sparkle(orbX,orbY,shine)}
     if(phase2){for(let i=0;i<7;i++){const x=-36+i*12;p(x,Math.sin(t*3+i)*25-5,3,3,shine)}stroke([[-28,19],[-12,30],[0,24],[13,34],[29,20]],glow,2)}
   }
+  // Entrada individual: o chefe desce da névoa com o seu próprio brilho de invocação.
+  if(entry<1){X.globalAlpha=(1-entry)*.72;X.strokeStyle=glow;X.lineWidth=2;X.setLineDash([3,4]);X.beginPath();X.ellipse(0,32,24+entry*28,8+entry*5,0,0,Math.PI*2);X.stroke();X.setLineDash([]);for(let i=0;i<8;i++){const a=i*Math.PI/4+t*2,rr=24+(1-entry)*20;p(Math.cos(a)*rr,Math.sin(a)*rr+23,3,3,shine)}}
+  X.globalAlpha=1;
   // Luzes de fase e pequenos pixels de vida; cada chefe conserva sua própria paleta.
   if(phase2){p(-2,-59,4,2,shine);p(-2,51,4,2,glow)}
   if(e.fl>0){X.globalAlpha=.8;p(-18,-25,7,4,shine);p(12,9,8,3,shine);X.globalAlpha=1}
@@ -1046,7 +1050,8 @@ function draw(){
   if(P2&&P2.hp>0&&!(P2.inv>0&&Math.floor(tm*20)%2))drawHero(P2);
   if(scene=='play'){const cx=p.x+(M.x-p.x)*SETTINGS.sensitivity,cy=(p.y-16)+(M.y-(p.y-16))*SETTINGS.sensitivity;X.strokeStyle='#f5f7ff';X.lineWidth=1.5;X.beginPath();X.moveTo(cx-10,cy);X.lineTo(cx-3,cy);X.moveTo(cx+3,cy);X.lineTo(cx+10,cy);X.moveTo(cx,cy-10);X.lineTo(cx,cy-3);X.moveTo(cx,cy+3);X.lineTo(cx,cy+10);X.stroke();X.fillStyle='#f5f7ff';X.fillRect(cx-1,cy-1,2,2)}
   for(const f of FX){
-    if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;if(impactSprite.complete&&impactSprite.naturalWidth){const size=48*(1+(1-progress)*.35);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,10+(1-progress)*12,0,7);X.stroke()}X.restore()}
+    if(f.bossBurst){const p=1-clamp(f.l/(f.life||1.25),0,1),colors=['#bd4388','#68c5e8','#aa9eae','#5bb47e','#e77c37','#c653a4','#b99bd5'],col=colors[((f.kind||1)-1)%7];X.save();X.globalAlpha=1-p;X.strokeStyle=col;X.lineWidth=3;X.setLineDash([5,4]);X.beginPath();X.arc(f.x,f.y,12+p*74,0,Math.PI*2);X.stroke();X.setLineDash([]);for(let i=0;i<14;i++){const a=i*Math.PI*2/14+p*(i%2?1.1:-.8),r=10+p*(42+(i%4)*9),xx=f.x+Math.cos(a)*r,yy=f.y+Math.sin(a)*r;X.fillStyle=i%3===0?'#fff0c7':col;X.fillRect(Math.round(xx),Math.round(yy),i%3===0?4:3,i%3===0?4:3)}X.fillStyle='#fff';X.fillRect(Math.round(f.x-3),Math.round(f.y-3),6,6);X.restore()}
+    else if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;if(impactSprite.complete&&impactSprite.naturalWidth){const size=48*(1+(1-progress)*.35);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,10+(1-progress)*12,0,7);X.stroke()}X.restore()}
     else if(f.ring){X.strokeStyle=f.c;X.globalAlpha=clamp(f.l*3,0,1);X.lineWidth=4;X.beginPath();X.arc(f.x,f.y,f.r,0,7);X.stroke();X.globalAlpha=1}
     else if(f.ln){X.strokeStyle='#e8f4ff';X.lineWidth=2;X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.x2,f.y2);X.stroke()}
     else{X.globalAlpha=clamp(f.l*2,0,1);X.fillStyle=f.c;X.fillRect(f.x,f.y,3,3);X.globalAlpha=1}
