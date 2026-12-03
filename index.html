@@ -905,7 +905,7 @@ function drawBossArt(e){
     // Marcas de corrupção que atravessam a couraça.
     stroke([[-8,-8],[-2,2],[-7,12],[0,22]],phase2?shine:glow,2);
     if(charge){for(let i=0;i<4;i++)p(-28+i*18,-28-flap,5,3,shine)}
-    if(phase2){for(let i=0;i<6;i++){p(-39+i*15,-21+(i%2)*7,7,3,shine)}X.strokeStyle=shine;X.lineWidth=2;X.beginPath();X.arc(0,-50,23,.6,5.7);X.stroke()}
+    if(phase2){for(let i=0;i<7;i++){p(-39+i*15,-21+(i%2)*7,7,3,shine)}X.strokeStyle=shine;X.lineWidth=2;X.beginPath();X.arc(0,-50,23,.6,5.7);X.stroke()}
   }else{
     // ARAUTO DA SECA — espectro encapuzado, manto rasgado, raízes e orbe maldito.
     const sway=Math.sin(t*2.5)*4;
@@ -1378,7 +1378,7 @@ function draw(){
      T('ROGUELIKE DE AÇÃO',titleX,168,11,'#aaa69d','left','bold');
      T('Enfrente criaturas e sobreviva às ondas.',titleX,191,Math.min(15,Math.max(11,W*.018)),'#d8d4ca','left');
      X.fillStyle='#101010';panel(ml.panelX,205,ml.panelW,269,10);X.fill();X.strokeStyle='#393630';X.lineWidth=1;panel(ml.panelX,205,ml.panelW,285,10);X.stroke();
-     const labels=['COMEÇAR  ·  ENTER','MODO LIVRE · SEM RANKING','RANKING MUNDIAL','OPÇÕES','COOP ONLINE','WIKI DO JOGO'],colors=['#eeeae1','#bca5ff','#e8e5dc','#e8e5dc','#9fe3ff','#d8c18a'];
+     const labels=['COMEÇAR  ·  ENTER','MODO LIVRE · SEM RANKING','RANKING MUNDIAL','OPÇÕES','COOP ONLINE','WIKI DO JOGO','LOJA ABISSAL'],colors=['#eeeae1','#bca5ff','#e8e5dc','#e8e5dc','#9fe3ff','#d8c18a','#d9b5ff'];
      for(let i=0;i<6;i++){
        const by=ml.ys[i],hover=M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h;
        menuHover[i]+=((hover?1:0)-menuHover[i])*.24;
