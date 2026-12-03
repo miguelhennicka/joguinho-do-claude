@@ -12,7 +12,7 @@ body{color:var(--fg);font:14px system-ui,sans-serif}
 p{display:none!important}
 
 /* ABYSFALL mobile accessibility */
-#abys-mobile-wiki{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #776b8d;border-radius:10px;background:rgba(10,10,18,.9);color:#f4eddf;text-decoration:none;font:700 12px Arial,sans-serif;letter-spacing:.6px;box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent}
+#abys-mobile-wiki{display:none!important;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #776b8d;border-radius:10px;background:rgba(10,10,18,.9);color:#f4eddf;text-decoration:none;font:700 12px Arial,sans-serif;letter-spacing:.6px;box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent}
 #abys-mobile-wiki svg{width:19px;height:19px;fill:currentColor;flex:none}
 #abys-mobile-controls{display:none;visibility:hidden;position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 14px;box-sizing:border-box;font-family:Arial,sans-serif}
 #abys-mobile-controls .mc-cluster{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
@@ -1135,7 +1135,7 @@ function drawPixelWorld(){
   for(let x=58;x<W;x+=181){X.fillRect(x,GY+4,2,5);X.fillRect(x+2,GY+7,5,2)}
 }
 
-const GAME_VERSION='ABYSFALL v1.0.18';
+const GAME_VERSION='ABYSFALL v1.0.19';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1269,7 +1269,7 @@ function draw(){
   if(P2){const hp2max=Math.max(1,Number(P2.max)||1),hp2=clamp(Number(P2.hp)||0,0,hp2max);bar(hx,54,170,9,hp2/hp2max,'#4daeff');T('P2  '+Math.ceil(hp2)+'/'+Math.ceil(hp2max),hx,78,10,'#d7efff');}
   T('E Explosão',hx+184,42,11,p.ncd>0?'#888':'#ffd98a');
   if(p.ncd>0)T(p.ncd.toFixed(1),hx+184,54,9,'#888');
-  T('ONDA '+wave,rx,24,17,'#fff','right','bold');T('Pontos '+score+'  •  Abates '+kills,rx,49,11,'#ddd','right');if(scene=='play'){}if(SETTINGS.showHints)T('ESC: pausar  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
+  T('ONDA '+wave,rx,24,17,'#fff','right','bold');T('Pontos '+score+'  •  Abates '+kills,rx,49,11,'#ddd','right');if(scene=='play'&&SETTINGS.showHints){X.save();X.globalAlpha=.78;X.fillStyle='#090b18';panel(W/2-112,78,224,22,6);X.fill();T('ESC: pausar  •  E: explosão',W/2,93,9,'#c5c2da','center');X.restore();}
   const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','TITÃ DO IMPACTO','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','ARAUTO DA SECA'];const bossName=names[((boss.bossKind||1)-1)%names.length];const bossColor=['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#9b68c8'][((boss.bossKind||1)-1)%7];X.save();X.globalAlpha=1;X.shadowBlur=0;X.font='bold 13px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.textAlign='center';X.textBaseline='middle';const bossNameW=Math.min(520,X.measureText(bossName).width+26),bossY=H-64;X.shadowColor=bossColor;X.shadowBlur=12;bar(W/2-210,bossY+8,420,12,boss.hp/boss.mhp,bossColor);X.shadowBlur=0;X.fillStyle='#090914dd';panel(W/2-bossNameW/2,bossY+25,bossNameW,22,7);X.fill();X.strokeStyle='#ffffff55';X.lineWidth=1;panel(W/2-bossNameW/2,bossY+25,bossNameW,22,7);X.stroke();X.fillStyle='#fff';X.fillText(bossName,W/2,bossY+36);X.restore()}
   if(scene=='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
   // telas
