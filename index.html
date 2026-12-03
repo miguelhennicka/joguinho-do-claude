@@ -513,7 +513,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;M.down=false});
 
 // COOP online: sala PeerJS com simulação autoritativa no computador anfitrião.
 function coopSend(data){try{if(coopConn&&coopConn.open)coopConn.send(data)}catch(e){}}
-function coopReset(){if(coopConn)try{coopConn.close()}catch(e){}if(coopPeer)try{coopPeer.destroy()}catch(e){}coopConn=null;coopPeer=null;coopMode=false;coopRole='';P2=null;coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,nova:0};coopSnapshotSeq=0;coopLastAppliedSeq=0;coopHide()}
+function coopReset(){if(coopConn)try{coopConn.close()}catch(e){}if(coopPeer)try{coopPeer.destroy()}catch(e){}coopConn=null;coopPeer=null;coopMode=false;coopRole='';P2=null;coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,nova:0};coopSnapshotSeq=0;coopLastAppliedSeq=0}
 function coopShow(html){let el=document.getElementById('coop-panel');if(!el){el=document.createElement('div');el.id='coop-panel';document.body.appendChild(el)}el.innerHTML=html;el.style.display='flex'}
 function coopHide(){const el=document.getElementById('coop-panel');if(el)el.style.display='none'}
 function coopUI(){coopShow('<section><button id="coop-close">×</button><h2>COOPERAÇÃO ONLINE</h2><div>Crie uma sala ou entre com o código do outro jogador.</div><button id="coop-create">CRIAR SALA</button><div class="coop-line"><input id="coop-code" maxlength="6" placeholder="CÓDIGO DA SALA"><button id="coop-join">ENTRAR</button></div><div id="coop-status">Aguardando...</div></section>');document.getElementById('coop-close').onclick=coopHide;document.getElementById('coop-create').onclick=coopCreate;document.getElementById('coop-join').onclick=()=>coopJoin(document.getElementById('coop-code').value.trim().toUpperCase())}
