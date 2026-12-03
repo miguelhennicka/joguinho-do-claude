@@ -9,11 +9,8 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:v
 body{color:var(--fg);font:14px system-ui,sans-serif}
 #c{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important;touch-action:none;cursor:default;background:#1a1535}
 p{display:none!important}
-#fullscreen{position:fixed;z-index:9999;top:12px;right:12px;width:44px;height:44px;border:1px solid #ffffff55;border-radius:10px;background:#171326cc;color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(5px)}
-#fullscreen:hover{background:#393052}
 </style></head><body>
 <canvas id="c" width="960" height="540"></canvas>
-<button id="fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · Q dash · E (ou botão direito) explosão sagrada · P pausa · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d');
@@ -438,7 +435,6 @@ function draw(){
 
 // ===== Entrada e loop =====
 function pos(e){const r=cv.getBoundingClientRect();M.x=clamp((e.clientX-r.left-viewX)/viewScale,0,W);M.y=clamp((e.clientY-r.top-viewY)/viewScale,0,H)}
-document.getElementById('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(err){console.warn('Fullscreen não disponível',err)}});
 cv.addEventListener('pointermove',e=>{pos(e);if(M.down&&scene==='options'){if(M.y>195&&M.y<235){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}if(M.y>307&&M.y<347){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
