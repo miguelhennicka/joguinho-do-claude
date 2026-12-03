@@ -209,3 +209,8 @@ As configurações são salvas no dispositivo.
 ---
 
 *Wiki da comunidade — Abysfall.*
+
+
+## Reformulação visual Pixel Art (v1.0.11)
+
+A camada de personagens usa agora uma linguagem visual pixelada consistente: inimigos comuns, caçadores, artilharia, atiradores e chefes têm silhuetas e paletas próprias, com desenho em grade de pixels, brilho em blocos e pequenas variações de idle/voo e antecipação de ataque. O protagonista continua usando suas spritesheets individuais `Idle.png`, `Run.png`, `Jump.png`, `Fall.png`, `Hit.png` e `Death.png`, renderizadas sem suavização para preservar os pixels. Lobos e golens mantêm seus desenhos pixelados e a formação bilateral; os golens continuam acompanhando os saltos do jogador. A alteração é exclusivamente visual: atributos, colisões, IA, ondas, ataques e balanceamento permanecem intactos.
