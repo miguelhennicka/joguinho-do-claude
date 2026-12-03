@@ -1471,7 +1471,7 @@ addEventListener('keydown',e=>{
   if(k==='t'&&(scene==='play'||scene==='dead')&&freeMode){e.preventDefault();openSkillConsole();return}
   if(k==='escape'&&document.getElementById('abys-skill-console')?.style.display==='flex'){closeSkillConsole();return}
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
-  if(k==='e'&&!e.repeat&&!keys.e)queueNovaInput();if(coopMode&&coopRole==='guest')coopInput.keys[k]=true;
+  if(k==='e'&&!e.repeat)queueNovaInput();if(coopMode&&coopRole==='guest')coopInput.keys[k]=true;
   if(k=='escape'){if(scene=='play')scene='pause';else if(scene=='pause')scene='play';else if(scene=='options')scene='menu';else if(scene=='adminCards')closeAdminCards()}
   if(k=='enter'&&scene=='menu')newRun();
   if(k=='enter'&&scene=='dead'&&deadT<=0){if(freeMode){const savedOwn={...(P?.own||{})};newRun();freeMode=true;P.own=savedOwn;recalc()}else newRun();}
