@@ -402,21 +402,22 @@ function draw(){
     X.save();X.globalAlpha=.18;for(let i=0;i<7;i++){X.strokeStyle=i%2?'#7f76d9':'#e9c777';X.lineWidth=1;X.beginPath();X.ellipse(W/2,H/2,100+i*65,45+i*35,tm*.03,0,7);X.stroke()}X.restore();
     X.fillStyle='#ffffff';for(const st of stars){X.globalAlpha=.35+Math.sin(tm*2+st.x)*.25;X.fillRect(st.x,st.y,st.r,st.r)}X.globalAlpha=1;
     drawWing(185,235,1.35,0,'#d8b66f');drawWing(775,235,1.35,1,'#9bcfff');
-    X.save();X.shadowBlur=0;T('ÚLTIMO',W/2,170,25,'#c9c1ae','center','bold');T('SERAFIM',W/2,230,58,'#eee8d9','center','bold');X.restore();
-    X.fillStyle='#101010';panel(145,250,670,245,10);X.fill();X.strokeStyle='#393630';X.lineWidth=1;panel(145,250,670,245,10);X.stroke();
-    T('ROGUELIKE DE AÇÃO',W/2,280,11,'#aaa69d','center','bold');
-    T('Enfrente criaturas e sobreviva às ondas.',W/2,310,17,'#d8d4ca','center');
-    T('Combine poderes. Encontre seu caminho.',W/2,334,17,'#d8d4ca','center');
-    // Três botões com a mesma largura, altura, alinhamento e espaçamento.
-    const menuBtnX=W/2-150,menuBtnW=300,menuBtnH=38;
-    for(const by of [350,400,450]){
+    X.save();X.shadowBlur=18;X.shadowColor='#8c6cff';T('ABYSFALL',W/2,210,58,'#eee8d9','center','bold');X.restore();
+    X.fillStyle='#101010';panel(145,235,670,295,10);X.fill();X.strokeStyle='#393630';X.lineWidth=1;panel(145,235,670,295,10);X.stroke();
+    T('ROGUELIKE DE AÇÃO',W/2,266,11,'#aaa69d','center','bold');
+    T('Enfrente criaturas e sobreviva às ondas.',W/2,293,16,'#d8d4ca','center');
+    T('Combine poderes. Encontre seu caminho.',W/2,315,16,'#d8d4ca','center');
+    // Quatro botões iguais, todos dentro do painel.
+    const menuBtnX=W/2-150,menuBtnW=300,menuBtnH=36;
+    for(const by of [330,373,416,459]){
       X.fillStyle='#080808';panel(menuBtnX,by,menuBtnW,menuBtnH,7);X.fill();
       X.strokeStyle='#514b40';X.lineWidth=1;panel(menuBtnX,by,menuBtnW,menuBtnH,7);X.stroke();
     }
-    T('COMEÇAR  ·  ENTER',W/2,374,15,'#eeeae1','center','bold');
-    T('RANKING MUNDIAL',W/2,424,15,'#e8e5dc','center','bold');
-    T('OPÇÕES',W/2,474,15,'#e8e5dc','center','bold');T('COOP ONLINE',W/2,520,13,'#9fe3ff','center','bold');
-    if(rank.length){T('MELHOR RUN  '+rank[0].s+' PTS  •  ONDA '+rank[0].w,W/2,510,12,'#c7c7dd','center','bold')}
+    T('COMEÇAR  ·  ENTER',W/2,353,14,'#eeeae1','center','bold');
+    T('RANKING MUNDIAL',W/2,396,14,'#e8e5dc','center','bold');
+    T('OPÇÕES',W/2,439,14,'#e8e5dc','center','bold');
+    T('COOP ONLINE',W/2,482,14,'#9fe3ff','center','bold');
+    if(rank.length){T('MELHOR RUN  '+rank[0].s+' PTS  •  ONDA '+rank[0].w,W/2,515,11,'#c7c7dd','center','bold')}
     
     X.restore();return}
   if(scene=='options'){X.fillStyle='#080914';X.fillRect(0,0,W,H);const og=X.createLinearGradient(0,0,0,H);og.addColorStop(0,'#17142c');og.addColorStop(1,'#080914');X.fillStyle=og;X.fillRect(0,0,W,H);T('OPÇÕES',W/2,65,34,'#ffe4a3','center','bold');T('VOLUME GERAL',W/2,112,14,'#e9e7f4','center','bold');bar(W/2-160,126,320,12,SETTINGS.volume,'#d5b66b');T(Math.round(SETTINGS.volume*100)+'%',W/2,155,12,'#fff','center');T('SENSIBILIDADE DA MIRA',W/2,190,14,'#e9e7f4','center','bold');bar(W/2-160,204,320,12,(SETTINGS.sensitivity-.5)/1.5,'#9bcfff');T(SETTINGS.sensitivity.toFixed(1)+'×',W/2,233,12,'#fff','center');T('LIMITE DE FPS',W/2,260,14,'#e9e7f4','center','bold');for(const [i,fps] of [30,60,120].entries()){const bx=W/2-132+i*92,active=SETTINGS.fps===fps;X.fillStyle=active?'#d5b66b':'#ffffff12';panel(bx,270,78,32,8);X.fill();X.strokeStyle=active?'#ffe4a3':'#777b91';X.lineWidth=1.2;panel(bx,270,78,32,8);X.stroke();T(fps+' FPS',bx+39,291,12,active?'#171526':'#e8e7f4','center','bold')}const opts=[['screenShake','Tremor de tela',W/2-205,315],['particles','Partículas e efeitos',W/2+15,315],['damageNumbers','Números de dano',W/2-205,355],['showHints','Mostrar dicas de controles',W/2+15,355]];for(const [key,label,x,y] of opts){X.fillStyle='#ffffff12';panel(x,y,190,34,8);X.fill();X.strokeStyle=SETTINGS[key]?'#7bd9ae':'#777b91';X.lineWidth=1.5;panel(x,y,190,34,8);X.stroke();T((SETTINGS[key]?'●  ':'○  ')+label,x+10,y+22,12,SETTINGS[key]?'#b8f5d5':'#aeb5d0');}X.fillStyle='#ffffff12';panel(W/2-205,405,190,34,8);X.fill();T(document.fullscreenElement?'SAIR DA TELA CHEIA':'TELA CHEIA',W/2-110,427,11,'#e8e7f4','center','bold');X.fillStyle='#ffffff12';panel(W/2+15,405,190,34,8);X.fill();T('RESTAURAR PADRÕES',W/2+110,427,11,'#e8e7f4','center','bold');if(window.ultIsAdmin){X.fillStyle='#080808';panel(W/2-205,449,190,34,9);X.fill();X.strokeStyle='#766b54';X.lineWidth=1;panel(W/2-205,449,190,34,9);X.stroke();T('ADMIN · ESCOLHER ONDA',W/2-110,471,11,'#d8c9a5','center','bold')}X.fillStyle='#ffffff12';panel(W/2+15,449,190,34,9);X.fill();T('VOLTAR',W/2+110,471,12,'#e8e7f4','center','bold');T('As configurações ficam salvas neste dispositivo.',W/2,530,10,'#aeb5d0','center');T('A/D mover  •  W/ESPAÇO pular  •  Mouse atirar  •  Q dash  •  E explosão  •  ESC pausa',W/2,548,9,'#8f91ad','center');X.restore();return}
@@ -491,7 +492,7 @@ cv.addEventListener('pointerdown',e=>{
   pos(e);AC&&AC.resume&&AC.resume();
   if(e.button==2){act.nova=1;return}
   M.down=true;if(coopMode&&coopRole==='guest')coopInput.fire=true;
-  if(scene=='menu'){if(M.y>=400&&M.y<=438){window.openUltRank?.();M.down=false;return}if(M.y>=450&&M.y<=488){scene='options';M.down=false;return}if(M.y>=500&&M.y<=535){window.openUltCoop?.();M.down=false;return}if(M.y>=350&&M.y<=388){newRun();return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>270&&M.y<302){const idx=Math.floor((M.x-(W/2-132))/92);if(idx>=0&&idx<3&&M.x<(W/2-132)+idx*92+78){SETTINGS.fps=[30,60,120][idx];saveSettings()}}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){const chosen=Number(prompt('ADMINISTRADOR — iniciar em qual onda? (1 a 5000)'));if(Number.isInteger(chosen)&&chosen>=1&&chosen<=5000){newRun();wave=chosen-1;Q=[];next()}}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){scene='play';M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
+  if(scene=='menu'){if(M.y>=373&&M.y<=409){window.openUltRank?.();M.down=false;return}if(M.y>=416&&M.y<=452){scene='options';M.down=false;return}if(M.y>=459&&M.y<=495){window.openUltCoop?.();M.down=false;return}if(M.y>=330&&M.y<=366){newRun();return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>270&&M.y<302){const idx=Math.floor((M.x-(W/2-132))/92);if(idx>=0&&idx<3&&M.x<(W/2-132)+idx*92+78){SETTINGS.fps=[30,60,120][idx];saveSettings()}}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){const chosen=Number(prompt('ADMINISTRADOR — iniciar em qual onda? (1 a 5000)'));if(Number.isInteger(chosen)&&chosen>=1&&chosen<=5000){newRun();wave=chosen-1;Q=[];next()}}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){scene='play';M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
   else if(scene=='cards'){
     offer.forEach((cd,i)=>{const x=cardX(i);if(M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH)pick(i)});
     if(M.x>W/2-90&&M.x<W/2+90&&M.y>H-150&&M.y<H-116)reroll();
