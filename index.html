@@ -490,7 +490,7 @@ function drawHero(p){
   X.restore();
 }
 function drawCardArt(cd,x,y,w){
-  const color=RAR[cd.r][1],cx=x+w/2,cy=y+111;
+  const color=RAR[cd.r][1],cx=x+w/2,cy=y+95;
   X.save();X.shadowColor=color;X.shadowBlur=14;X.fillStyle=color+'22';panel(cx-36,cy-30,72,58,14);X.fill();X.shadowBlur=0;
   X.strokeStyle=color;X.lineWidth=1.5;panel(cx-36,cy-30,72,58,14);X.stroke();
   X.translate(cx,cy);X.strokeStyle=color;X.fillStyle=color;X.lineWidth=3;X.lineCap='round';X.lineJoin='round';
@@ -655,7 +655,7 @@ function draw(){
   if(P2){const hp2max=Math.max(1,Number(P2.max)||1),hp2=clamp(Number(P2.hp)||0,0,hp2max);bar(hx,54,170,9,hp2/hp2max,'#4daeff');T('P2  '+Math.ceil(hp2)+'/'+Math.ceil(hp2max),hx,78,10,'#d7efff');}
   bar(hx+184,18,82,7,(Number(p.fuel)||0)/100,'#6ab7ff');
   T('Q Dash',hx+184,42,11,p.dcd>0?'#888':'#9fe3ff');T('E Explosão',hx+184,61,11,p.ncd>0?'#888':'#ffd98a');
-  if(p.dcd>0)T(p.dcd.toFixed(1),hx+228,42,10,'#888');if(p.ncd>0)T(p.ncd.toFixed(1),hx+252,61,10,'#888');
+  if(p.dcd>0)T(p.dcd.toFixed(1),hx+184,54,9,'#888');if(p.ncd>0)T(p.ncd.toFixed(1),hx+184,74,9,'#888');
   T('ONDA '+wave,rx,24,17,'#fff','right','bold');T('Pontos '+score+'  •  Abates '+kills,rx,49,11,'#ddd','right');if(scene=='play'){}if(SETTINGS.showHints)T('ESC: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
   const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','DEVORADOR DE ALMAS','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','TITÃ DO IMPACTO'];const bossName=names[((boss.bossKind||1)-1)%names.length];const bossColor=['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#ff9d42'][((boss.bossKind||1)-1)%7];X.save();X.globalAlpha=1;X.shadowBlur=0;X.font='bold 13px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.textAlign='center';X.textBaseline='middle';const bossNameW=Math.min(520,X.measureText(bossName).width+26),bossY=H-64;X.fillStyle='#090914dd';panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.fill();X.strokeStyle='#ffffff55';X.lineWidth=1;panel(W/2-bossNameW/2,bossY-27,bossNameW,22,7);X.stroke();X.fillStyle='#fff';X.fillText(bossName,W/2,bossY-16);X.shadowColor=bossColor;X.shadowBlur=12;bar(W/2-210,bossY+8,420,12,boss.hp/boss.mhp,bossColor);X.restore()}
   if(scene=='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
