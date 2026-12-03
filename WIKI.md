@@ -125,7 +125,7 @@ Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila norma
 
 ### Chefe avançado: Arauto da Seca
 
-![Arauto da Seca](images/encounters/serafim.svg)
+![Arauto da Seca](images/encounters/arauto.svg)
 
 O **Arauto da Seca** é um chefe especial de ondas avançadas. Sua primeira aparição acontece na **onda 50** e ele retorna a cada 30 ondas: 50, 80, 110 e assim por diante. Ele ocupa o lugar do chefe da rotação normal nessas ondas.
 
@@ -230,3 +230,8 @@ A arena recebeu uma nova composição ambiental em pixel art, com identidade cel
 A plataforma ganhou uma superfície em pedra antiga com placas, rachaduras luminosas e variações de borda. A linha de colisão continua na mesma coordenada lógica; portanto, o redesenho do chão não altera pulo, gravidade, hitboxes ou movimentação. Os projéteis mágicos do jogador também passaram a usar rastros e núcleos em blocos de cor, com realces pixelados.
 
 A atualização preserva os sistemas de partida, ondas, chefes, cartas, habilidades, ranking, autenticação, modo livre, cooperação e ferramentas administrativas. O cenário é desenhado diretamente no canvas e não adiciona downloads de imagens ou spritesheets externos. Os sprites de personagens e inimigos existentes permanecem em uso; esta versão não representa ainda a substituição integral deles por spritesheets animadas novas.
+
+
+## Atualização das artes da Wiki (v1.0.14)
+
+As ilustrações da seção de inimigos e chefes foram substituídas por artes em pixel art próprias do ABYSFALL. Cada criatura possui uma silhueta, paleta e composição distintas: Criatura Voadora, Atirador, Caçador Celeste, Bombardeiro Astral, Aracnídeo do Vazio, Oráculo de Gelo, Sentinela Verde, Astral, Serafim da Ruína e Arauto da Seca. As imagens usam formas em grade com bordas nítidas e sem desfoque, preservando a leitura em tamanho reduzido. O Arauto da Seca agora possui uma ilustração própria, sem reutilizar a arte do Serafim da Ruína. Esta atualização altera somente as imagens da Wiki; não modifica os sprites usados durante a partida nem qualquer sistema de jogo.
