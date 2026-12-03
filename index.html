@@ -678,10 +678,10 @@ function draw(){
       cardFitText('Possui ×'+(P.own[cd.id]||0),x+CW/2,y+CH-36,CW-36,9,'#c6c9df',true);
       cardFitText('['+(i+1)+']',x+CW/2,y+CH-12,CW-36,9,rc,true);
     });
-    const bx=W/2-140,by=H-170;X.fillStyle=rolls>0?'#33406b':'#333';RR(bx,by,280,38);X.fill();cardFitText('Rolar de novo (R) · '+rolls,W/2,by+25,260,12,'#fff',true);
-    T('Dano '+S.dmg.toFixed(0)+' · Cadência '+S.rate.toFixed(1)+'/s · Tiros '+S.shots+' · Crítico '+Math.round(S.crit*100)+'% ×'+S.cm.toFixed(1)+' · Vida '+P.max,W/2,H-92,14,'#ddd','center');
+    const bx=W/2-140,by=H-150;X.fillStyle=rolls>0?'#33406b':'#333';RR(bx,by,280,38);X.fill();cardFitText('Rolar de novo (R) · '+rolls,W/2,by+25,260,12,'#fff',true);
+    T('Dano '+S.dmg.toFixed(0)+' · Cadência '+S.rate.toFixed(1)+'/s · Tiros '+S.shots+' · Crítico '+Math.round(S.crit*100)+'% ×'+S.cm.toFixed(1)+' · Vida '+P.max,W/2,H-58,14,'#ddd','center');
     const names=Object.keys(P.own).map(id=>CARDS.find(x=>x.id==id).n+' ×'+P.own[id]).join(' · ');
-    if(names)wrap(names,40,H-68,W-80,16,12,'#9aa0b4');
+    if(names)wrap(names,40,H-34,W-80,16,12,'#9aa0b4');
     if(P.syn.length)T('Sinergias: '+P.syn.join('  |  '),W/2,H-12,12,'#ffd34d','center');
   }
   if(scene=='pause'){
@@ -715,7 +715,7 @@ cv.addEventListener('pointerdown',e=>{
   if(scene=='menu'){const ml=menuLayout(),idx=ml.ys.findIndex(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h);if(idx===0){newRun();return}if(idx===1){window.openUltRank?.();M.down=false;return}if(idx===2){scene='options';M.down=false;return}if(idx===3){window.openUltCoop?.();M.down=false;return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){const chosen=Number(prompt('ADMINISTRADOR — iniciar em qual onda? (1 a 5000)'));if(Number.isInteger(chosen)&&chosen>=1&&chosen<=5000){newRun();adminWaveMode=true;wave=chosen-1;Q=[];next()}}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2-35&&M.y<=H/2+15){scene='play'}else if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2+27&&M.y<=H/2+85){if(coopMode)coopReset();scene='menu'}M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
   else if(scene=='cards'){
     offer.forEach((cd,i)=>{const x=cardX(i);if(M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH)pick(i)});
-    if(M.x>W/2-140&&M.x<W/2+140&&M.y>H-170&&M.y<H-132)reroll();
+    if(M.x>W/2-140&&M.x<W/2+140&&M.y>H-150&&M.y<H-112)reroll();
   }
 });
 addEventListener('pointerup',()=>{M.down=false;if(coopMode&&coopRole==='guest')coopInput.fire=false});
