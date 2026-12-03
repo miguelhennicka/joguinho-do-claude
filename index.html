@@ -240,20 +240,20 @@ const ABYS_ITEMS=[
  {id:'arcane_pendant',tab:'Acessórios',name:'Pingente Arcano',desc:'Reduz em 8% a recarga da habilidade equipada.',price:700,kind:'accessory',bonus:'cdr',sigil:'✧'},
  {id:'shadow_boots',tab:'Acessórios',name:'Botas Sombrias',desc:'Aumenta a velocidade em 6%.',price:650,kind:'accessory',bonus:'speed',sigil:'⋰'},
  {id:'regen_relic',tab:'Acessórios',name:'Relíquia da Regeneração',desc:'Adiciona 0,5 de regeneração por segundo.',price:800,kind:'accessory',bonus:'regen',sigil:'✚'},
- {id:'skin_ghost',tab:'Skins',name:'Cavaleiro Espectral',desc:'Visual alternativo cosmético para o Cavaleiro.',price:1000,kind:'skin',sigil:'♜'},
- {id:'skin_corrupt',tab:'Skins',name:'Guardião Corrompido',desc:'Visual alternativo cosmético para um inimigo.',price:900,kind:'skin',sigil:'♟'},
+ {id:'skin_ghost',tab:'Skins',name:'Cavaleiro Espectral',desc:'Aparência alternativa equipável para o personagem principal.',price:1000,kind:'skin',sigil:'♜'},
+ {id:'skin_corrupt',tab:'Skins',name:'Guardião Corrompido',desc:'Aparência alternativa equipável para o personagem principal.',price:900,kind:'skin',sigil:'♟'},
  {id:'skin_crystal',tab:'Skins',name:'Criatura Cristalina',desc:'Visual alternativo cosmético para um inimigo.',price:1100,kind:'skin',sigil:'◇'},
  {id:'trail_void',tab:'Efeitos',name:'Rastro do Vazio',desc:'Efeito visual cosmético para movimentação.',price:550,kind:'effect',sigil:'〰'},
  {id:'shot_arcane',tab:'Efeitos',name:'Projétil Arcano',desc:'Efeito visual cosmético para os projéteis.',price:650,kind:'effect',sigil:'✦'}
 ];
 function loadAbysProfile(){
  let p;try{p=JSON.parse(localStorage.getItem(ABYS_PROFILE_KEY)||'null')}catch(e){}
- if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','blast'],selectedClass:'knight',equippedSkill:'blast',owned:[],accessories:[],equippedAccessories:[],skins:[],effects:[],purchases:[]};
+ if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','blast'],selectedClass:'knight',equippedSkill:'blast',owned:[],accessories:[],equippedAccessories:[],skins:[],equippedSkin:'',effects:[],purchases:[]};
  p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));
  p.unlocked=Array.isArray(p.unlocked)?p.unlocked:['knight','blast'];
  p.owned=Array.isArray(p.owned)?p.owned:[];p.accessories=Array.isArray(p.accessories)?p.accessories:[];
  p.equippedAccessories=Array.isArray(p.equippedAccessories)?p.equippedAccessories:[];
- p.skins=Array.isArray(p.skins)?p.skins:[];p.effects=Array.isArray(p.effects)?p.effects:[];
+ p.skins=Array.isArray(p.skins)?p.skins:[];p.equippedSkin=p.skins.includes(p.equippedSkin)?p.equippedSkin:'';p.effects=Array.isArray(p.effects)?p.effects:[];
  p.purchases=Array.isArray(p.purchases)?p.purchases:[];
  if(!ABYS_CLASSES.some(x=>x.id===p.selectedClass&&p.unlocked.includes(x.id)))p.selectedClass='knight';
  if(!['blast','dash'].includes(p.equippedSkill)||!p.unlocked.includes(p.equippedSkill))p.equippedSkill='blast';
@@ -284,6 +284,7 @@ function purchaseAbysItem(id){
  ABYS_PROFILE.purchases.push({id,price:item.price,at:Date.now()});saveAbysProfile();return {ok:true};
 }
 function equipAbysSkill(id){if(!['blast','dash'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
+function equipAbysSkin(id){if(!['skin_ghost','skin_corrupt','skin_crystal'].includes(id)||!ABYS_PROFILE.skins.includes(id))return false;ABYS_PROFILE.equippedSkin=ABYS_PROFILE.equippedSkin===id?'':id;saveAbysProfile();return true}
 function selectAbysClass(id){if(!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.selectedClass=id;saveAbysProfile();return true}
 function toggleAbysAccessory(id){
  if(!ABYS_PROFILE.accessories.includes(id))return false;
@@ -628,18 +629,16 @@ function update(dt){
               e.slamHit=1;
               e.slamCd=ph2?3.1:3.8;
               shake=Math.max(shake,ph2?13:9);
-              // O impacto percorre visualmente toda a arena e atinge qualquer posição no chão.
-              ring(e.x,GY-4,W*.92,'#ffb347');
-              fx(e.x,GY-8,'#ffcf72',36,Math.max(260,W*.42));
-              snd(65,.32,'sawtooth',.07);
-              // Ataque principal: soco de mapa inteiro. O aviso antes do impacto permite reagir,
-              // mas não existe mais um canto seguro fora do alcance.
-              if(p.y>GY-90)hurt(ph2?38:28);
-              if(P2&&P2.hp>0&&P2.y>GY-90)hurt(ph2?38:28,P2);
-              // Segunda fase: duas ondas para cada lado, apenas com 50% de vida ou menos.
-              if(ph2){
-                for(let i=0;i<2;i++)for(const dir of [-1,1]){
-                  EB.push({x:e.x,y:GY-18-i*9,vx:dir*(235+i*45),vy:0,d:25,r:15,c:'#d9b58a',groundWave:1,life:2.8});
+              // Impacto local com ondas rasteiras: não existe mais dano global.
+              // O jogador pode saltar por cima das ondas enquanto elas atravessam a arena.
+              ring(e.x,GY-4,Math.min(150,W*.22),'#ffb347');
+              fx(e.x,GY-8,'#ffcf72',22,Math.min(180,W*.2));
+              snd(82,.24,'sawtooth',.055);
+              const waveCount=ph2?2:1;
+              for(let lane=0;lane<waveCount;lane++){
+                const speed=ph2?300+lane*55:285,delay=lane*.16;
+                for(const dir of [-1,1]){
+                  EB.push({x:e.x+dir*delay*speed,y:GY-13-lane*5,vx:dir*speed,vy:0,d:ph2?23:19,r:13+lane*2,c:lane?'#f4d5a0':'#d9b58a',groundWave:1,life:3.2,delay});
                 }
               }
             }
@@ -699,7 +698,26 @@ function update(dt){
     const contactD=Math.hypot(e.x-target.x,e.y-(target.y-16));if(e.t!='bomber'&&contactD<e.r+20)hurt(e.dmg,target);
   }
   E=E.filter(e=>!e.dead);
-  for(const b of EB){if(b.homing){const enemyTarget=P2&&P2.hp>0&&Math.hypot(P2.x-b.x,P2.y-b.y)<Math.hypot(p.x-b.x,p.y-b.y)?P2:p;const target=Math.atan2(enemyTarget.y-16-b.y,enemyTarget.x-b.x),current=Math.atan2(b.vy,b.vx);let diff=Math.atan2(Math.sin(target-current),Math.cos(target-current));const a=current+clamp(diff,-b.turn*dt,b.turn*dt),speed=205;b.vx=Math.cos(a)*speed;b.vy=Math.sin(a)*speed}b.x+=b.vx*dt;b.y+=b.vy*dt;const hitTarget=P2&&P2.hp>0&&Math.hypot(b.x-P2.x,b.y-(P2.y-16))<Math.hypot(b.x-p.x,b.y-(p.y-16))?P2:p;if(Math.hypot(b.x-hitTarget.x,b.y-(hitTarget.y-16))<b.r+12){b.dead=1;FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.c||'#ff5b70'});const oldHp=hitTarget.hp;hurt(b.d||18,hitTarget);if(b.sealRegen&&hitTarget.hp<oldHp){hitTarget.regenSealed=1;ring(hitTarget.x,hitTarget.y-20,62,'#8d55b8');FX.push({x:hitTarget.x,y:hitTarget.y-28,l:.7,c:'#24152f',r:25,ring:1});TX.push({x:hitTarget.x,y:hitTarget.y-62,t:1.4,s:'REGENERAÇÃO BLOQUEADA',c:'#c49bff'})} }if(b.x<-30||b.x>W+30||b.y>GY+20||b.y<-50)b.dead=1}
+  for(const b of EB){
+    if(b.delay>0){b.delay=Math.max(0,b.delay-dt);continue}
+    const prevX=b.x;
+    if(b.homing){const enemyTarget=P2&&P2.hp>0&&Math.hypot(P2.x-b.x,P2.y-b.y)<Math.hypot(p.x-b.x,p.y-b.y)?P2:p;const target=Math.atan2(enemyTarget.y-16-b.y,enemyTarget.x-b.x),current=Math.atan2(b.vy,b.vx);let diff=Math.atan2(Math.sin(target-current),Math.cos(target-current));const a=current+clamp(diff,-b.turn*dt,b.turn*dt),speed=205;b.vx=Math.cos(a)*speed;b.vy=Math.sin(a)*speed}
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.groundWave){
+      const targets=[p,...(P2&&P2.hp>0?[P2]:[])];
+      for(const target of targets){
+        const crossed=(prevX-target.x)*(b.x-target.x)<=0;
+        if(target.hp>0&&target.y>=GY-34&&Math.abs(b.y-(target.y-8))<b.r+13&&(crossed||Math.abs(b.x-target.x)<b.r+12)){
+          b.dead=1;FX.push({impact:1,x:target.x,y:GY-8,l:.22,c:b.c||'#d9b58a'});hurt(b.d||20,target);break;
+        }
+      }
+      if(b.x<-30||b.x>W+30)b.dead=1;
+      continue;
+    }
+    const hitTarget=P2&&P2.hp>0&&Math.hypot(b.x-P2.x,b.y-(P2.y-16))<Math.hypot(b.x-p.x,b.y-(p.y-16))?P2:p;
+    if(Math.hypot(b.x-hitTarget.x,b.y-(hitTarget.y-16))<b.r+12){b.dead=1;FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.c||'#ff5b70'});const oldHp=hitTarget.hp;hurt(b.d||18,hitTarget);if(b.sealRegen&&hitTarget.hp<oldHp){hitTarget.regenSealed=1;ring(hitTarget.x,hitTarget.y-20,62,'#8d55b8');FX.push({x:hitTarget.x,y:hitTarget.y-28,l:.7,c:'#24152f',r:25,ring:1});TX.push({x:hitTarget.x,y:hitTarget.y-62,t:1.4,s:'REGENERAÇÃO BLOQUEADA',c:'#c49bff'})}}
+    if(b.x<-30||b.x>W+30||b.y>GY+20||b.y<-50)b.dead=1;
+  }
   EB=EB.filter(b=>!b.dead);
   // ondas
   spT-=dt;if(spT<=0&&Q.length&&E.length<(coopMode?68:28)){const q=Q.shift();mk(q.t,q.e,q.kind||1);spT=Math.max(.35,.95-wave*.018)}
@@ -1066,9 +1084,11 @@ function drawHeroFallback(p){
   X.save();X.translate(p.x,p.y+bob+(air?Math.sin(tm*6)*2:0));X.scale(p.face||1,1);
   X.globalAlpha=.18;X.fillStyle='#9d82ff';X.beginPath();X.ellipse(0,-27,24,33,0,0,7);X.fill();X.globalAlpha=1;
   X.shadowColor='#b89aff';X.shadowBlur=cast?20:8;
-  // flowing dark-purple cloak
-  X.fillStyle='#21183e';X.beginPath();X.moveTo(-9,-32);X.quadraticCurveTo(-19,-17,-16,0);X.lineTo(-8,-5);X.lineTo(0,1);X.lineTo(8,-5);X.lineTo(16,0);X.quadraticCurveTo(19,-19,9,-32);X.closePath();X.fill();
-  X.fillStyle='#513780';X.beginPath();X.moveTo(-8,-29);X.quadraticCurveTo(-12,-13,-9,-5);X.lineTo(0,-9);X.lineTo(9,-5);X.quadraticCurveTo(12,-16,8,-29);X.closePath();X.fill();
+  // Paleta alternativa também funciona durante o carregamento dos sprites.
+  const skin=ABYS_PROFILE.equippedSkin,cloak=skin==='skin_ghost'?'#263d59':skin==='skin_corrupt'?'#4a1838':skin==='skin_crystal'?'#164c59':'#21183e',trim=skin==='skin_ghost'?'#9bcde8':skin==='skin_corrupt'?'#e05b88':skin==='skin_crystal'?'#83f2f4':'#513780';
+  // flowing cloak
+  X.fillStyle=cloak;X.beginPath();X.moveTo(-9,-32);X.quadraticCurveTo(-19,-17,-16,0);X.lineTo(-8,-5);X.lineTo(0,1);X.lineTo(8,-5);X.lineTo(16,0);X.quadraticCurveTo(19,-19,9,-32);X.closePath();X.fill();
+  X.fillStyle=trim;X.beginPath();X.moveTo(-8,-29);X.quadraticCurveTo(-12,-13,-9,-5);X.lineTo(0,-9);X.lineTo(9,-5);X.quadraticCurveTo(12,-16,8,-29);X.closePath();X.fill();
   X.fillStyle='#171326';X.beginPath();X.ellipse(-5+stride*.4,-1,6,3,0,0,7);X.ellipse(5-stride*.4,-1,6,3,0,0,7);X.fill();
   // robe, trim and face
   X.fillStyle='#ddd7f2';X.beginPath();X.moveTo(-9,-23);X.lineTo(-13,-2);X.lineTo(-5,-6);X.lineTo(0,-2);X.lineTo(5,-6);X.lineTo(13,-2);X.lineTo(9,-23);X.closePath();X.fill();
@@ -1141,9 +1161,11 @@ function drawHero(p){
   // Recorta somente o quadro atual da folha, sem desenhar os outros quadros juntos.
   const frameW=img.naturalWidth/anim.frames;
   const frameH=img.naturalHeight;
-  X.drawImage(img,frame*frameW,0,frameW,frameH,
-    -frameW*scale/2,-141*scale,
-    frameW*scale,frameH*scale);
+  const skin=ABYS_PROFILE.equippedSkin;
+  X.filter=skin==='skin_ghost'?'grayscale(.72) sepia(.18) hue-rotate(165deg) saturate(1.35)':skin==='skin_corrupt'?'sepia(.55) hue-rotate(285deg) saturate(1.8) contrast(1.08)':skin==='skin_crystal'?'hue-rotate(145deg) saturate(2.1) brightness(1.12)':'none';
+  X.drawImage(img,frame*frameW,0,frameW,frameH,-frameW*scale/2,-141*scale,frameW*scale,frameH*scale);
+  X.filter='none';
+  if(skin){X.globalAlpha=.72;X.fillStyle=skin==='skin_ghost'?'#8bdcff':skin==='skin_corrupt'?'#e34d83':'#72efff';X.fillRect(-3,-105,6,3);X.fillRect(-2,-96,4,2);X.globalAlpha=1}
   X.shadowBlur=0;
   if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-45,48,0,7);X.stroke()}
   X.restore();
@@ -1347,7 +1369,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.45';
+const GAME_VERSION='ABYSFALL v1.0.46';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1808,6 +1830,11 @@ function renderAbysStore(tab){
   }else if(item.kind==='accessory'){
    btn.textContent=accessoryOn?'DESEQUIPAR':owned?'EQUIPAR':'COMPRAR';btn.disabled=!owned&&!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price;
    btn.addEventListener('click',()=>{if(owned){const ok=toggleAbysAccessory(item.id);root.querySelector('.as-status').textContent=ok?(accessoryOn?'Acessório removido.':'Acessório equipado.'):'Você já está usando três acessórios.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Acessório adquirido!':r.reason}renderAbysStore(tab)});
+  }else if(item.kind==='skin'){
+   const skinOn=ABYS_PROFILE.equippedSkin===item.id;
+   btn.textContent=skinOn?'EQUIPADA':owned?'EQUIPAR':'COMPRAR';
+   btn.disabled=skinOn||(!owned&&!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price);
+   btn.addEventListener('click',()=>{if(owned){equipAbysSkin(item.id);root.querySelector('.as-status').textContent=ABYS_PROFILE.equippedSkin===item.id?'Skin equipada no personagem!':'Skin removida.'}else{const r=purchaseAbysItem(item.id);if(r.ok){equipAbysSkin(item.id);root.querySelector('.as-status').textContent='Skin adquirida e equipada!'}else root.querySelector('.as-status').textContent=r.reason}renderAbysStore(tab)});
   }else{
    btn.textContent=owned?'ADQUIRIDO':'COMPRAR';btn.disabled=owned||item.locked||(!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price)||(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId));
    btn.addEventListener('click',()=>{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada e salva!':r.reason;renderAbysStore(tab)});
