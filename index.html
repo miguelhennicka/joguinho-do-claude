@@ -580,7 +580,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.09';
+const GAME_VERSION='ABYSFALL v1.0.10';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -670,12 +670,13 @@ function draw(){
     const phase=tm*5+i*1.7,active=p.golemSlam>0,progress=active?1-p.golemSlam/.72:0;
     const wind=Math.max(0,Math.min(1,progress/.58)),impact=Math.max(0,Math.min(1,(progress-.58)/.42));
     const bob=active?Math.sin(progress*Math.PI)*-5:Math.sin(phase)*2.8;
-    const lean=active?(wind*.22-impact*.42)*side:Math.sin(phase)*.035;
-    const gy=GY-22-(slot.rank%2)*13+bob;
+    const airborne=p.y<GY-2,jumpTuck=airborne?Math.min(1,(GY-p.y)/65):0;
+    const lean=active?(wind*.22-impact*.42)*side:Math.sin(phase)*.035+(airborne?-p.vy*.00022:0);
+    const gy=p.y-22-(slot.rank%2)*13+bob;
     X.save();X.translate(gx,gy);X.rotate(lean);X.shadowColor='#d9b58a';X.shadowBlur=12;
     // Pernas animadas: passos suaves enquanto acompanha o jogador.
-    const stride=active?0:Math.sin(phase)*3.5;
-    X.fillStyle='#604b3b';X.fillRect(-10,-3,8,10+stride);X.fillRect(3,-3,8,10-stride);
+    const stride=airborne||active?0:Math.sin(phase)*3.5;
+    X.fillStyle='#604b3b';X.fillRect(-10,-3-jumpTuck*5,8,10-jumpTuck*3+stride);X.fillRect(3,-3-jumpTuck*5,8,10-jumpTuck*3-stride);
     X.fillStyle='#604b3b';X.fillRect(-13,-22,26,23);
     X.fillStyle='#9a795b';X.fillRect(-11,-32,22,13);
     X.fillStyle='#e5c18f';X.fillRect(-8,-38,16,10);
