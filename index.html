@@ -57,13 +57,45 @@ function tintedSprite(img,color){
   const cx=c.getContext('2d');cx.drawImage(img,0,0);cx.globalCompositeOperation='source-atop';cx.fillStyle=color;cx.fillRect(0,0,c.width,c.height);cx.globalCompositeOperation='source-over';tintedSprites.set(key,c);return c;
 }
 // bullet.png é uma spritesheet 4x8: 4 quadros de animação para cada uma das 8 direções.
+function projectileShade(hex,factor){
+  const raw=String(hex||'#79dfff').replace('#','');
+  const full=raw.length===3?raw.split('').map(v=>v+v).join(''):raw;
+  const n=parseInt(full.slice(0,6),16)||0x79dfff;
+  const r=Math.max(0,Math.min(255,Math.round((n>>16)*factor)));
+  const g=Math.max(0,Math.min(255,Math.round(((n>>8)&255)*factor)));
+  const b=Math.max(0,Math.min(255,Math.round((n&255)*factor)));
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+// Projéteis em clusters de pixels: silhueta, sombra, núcleo e brilho interno.
 function drawMagicProjectile(color,size,angle,critical=false){
+  const u=Math.max(1,Math.round(size/13)),dark=projectileShade(color,.34),mid=projectileShade(color,.68),light=projectileShade(color,1.28),shine=critical?'#fff4bd':'#f1ffff';
   X.save();X.rotate(angle);
-  const len=size*(critical?1.05:.82),thick=size*(critical?.22:.17);
-  X.globalAlpha=.55;X.fillStyle=color;X.fillRect(-len, -Math.max(1,thick*.35),len*.72,Math.max(2,thick*.7));X.fillRect(-len*.55,-thick,len*.42,Math.max(2,thick*.45));
-  X.globalAlpha=1;X.fillStyle=color;X.fillRect(-size*.08,-size*.22,size*.42,size*.44);X.fillStyle='#ffffff';X.fillRect(size*.02,-size*.12,size*.16,size*.12);
-  X.fillStyle=critical?'#fff1a8':'#d8f8ff';X.fillRect(size*.24,-size*.3,Math.max(2,size*.12),Math.max(2,size*.12));
-  if(critical){X.fillStyle='#fff1a8';X.fillRect(-size*.18,-size*.36,2,2);X.fillRect(size*.48,size*.2,2,2)}
+  const pulse=1+Math.sin(tm*13+(size||20))*.055;
+  const w=size*pulse;
+  // Rastro em fragmentos, sem blur ou interpolação.
+  X.globalAlpha=.22;X.fillStyle=dark;
+  X.fillRect(-w*1.35,-u,w*.45,u);X.fillRect(-w*1.05,u,w*.28,u);
+  X.globalAlpha=.48;X.fillStyle=mid;
+  X.fillRect(-w*.9,-u*2,w*.48,u);X.fillRect(-w*.68,u,w*.3,u);
+  X.globalAlpha=1;
+  // Sombra projetada e corpo facetado.
+  X.fillStyle='#080812';X.fillRect(-w*.48,-u*2,w*.96,u*5);
+  X.fillStyle=dark;X.fillRect(-w*.4,-u*2,w*.82,u*4);
+  X.fillStyle=mid;X.fillRect(-w*.28,-u*2,w*.62,u*3);
+  X.fillStyle=color;X.fillRect(-w*.12,-u*2,w*.48,u*3);
+  X.fillRect(-w*.38,-u,w*.22,u*2);
+  // Núcleo luminoso e reflexos de superfície.
+  X.fillStyle=light;X.fillRect(w*.02,-u,w*.28,u*2);
+  X.fillStyle=shine;X.fillRect(w*.12,-u,w*.14,u);
+  X.fillStyle=shine;X.fillRect(-w*.23,-u*2,u*1.2,u);
+  X.fillStyle=dark;X.fillRect(-w*.42,u*2,u*2,u);
+  X.fillStyle=light;X.fillRect(w*.28,u*2,u*1.4,u);
+  if(critical){
+    X.fillStyle='#fff1a8';X.fillRect(-w*.55,-u*3,u*2,u);
+    X.fillRect(w*.42,u*2,u*2,u);X.fillRect(w*.48,-u*2,u,u*2);
+  }else{
+    X.fillStyle=shine;X.fillRect(w*.4,-u*2,u,u);
+  }
   X.restore();return true;
 }
 function drawImpactFrame(img,x,y,size,color,progress){
@@ -836,20 +868,86 @@ function drawHero(p){
   X.restore();
 }
 function drawCardArt(cd,x,y,w){
-  const color=RAR[cd.r][1],cx=x+w/2,cy=y+95;
-  X.save();X.shadowColor=color;X.shadowBlur=14;X.fillStyle=color+'22';panel(cx-36,cy-30,72,58,14);X.fill();X.shadowBlur=0;
-  X.strokeStyle=color;X.lineWidth=1.5;panel(cx-36,cy-30,72,58,14);X.stroke();
-  X.translate(cx,cy);X.strokeStyle=color;X.fillStyle=color;X.lineWidth=3;X.lineCap='round';X.lineJoin='round';
-  const id=cd.id;
-  if(['dmg','rate','multi','pierce','bnc','cm','fire','ice','poi','chain','split','expl','rain','storm'].includes(id)){
-    X.beginPath();X.moveTo(-16,8);X.lineTo(-4,-8);X.lineTo(4,1);X.lineTo(17,-17);X.stroke();
-    X.beginPath();X.moveTo(8,-17);X.lineTo(17,-17);X.lineTo(17,-8);X.stroke();
-  }else if(['hp','reg','ls','sh','thorn'].includes(id)){
-    X.beginPath();X.moveTo(0,17);X.bezierCurveTo(-30,-2,-16,-20,0,-8);X.bezierCurveTo(16,-20,30,-2,0,17);X.fill();
-  }else if(id==='drone'||id==='orb'){
-    X.beginPath();X.arc(0,0,17,0,7);X.stroke();X.beginPath();X.arc(0,0,6,0,7);X.fill();for(let a=0;a<4;a++){const q=a*Math.PI/2;X.beginPath();X.arc(Math.cos(q)*23,Math.sin(q)*23,3,0,7);X.fill()}
-  }else{
-    X.beginPath();X.moveTo(0,-19);X.lineTo(17,0);X.lineTo(0,19);X.lineTo(-17,0);X.closePath();X.stroke();X.beginPath();X.arc(0,0,5,0,7);X.fill();
+  const color=RAR[cd.r][1],cx=x+w/2,cy=y+95,id=cd.id;
+  X.save();
+  // Medalhão de fundo e moldura em pixel art.
+  X.fillStyle='#090d1b';X.fillRect(cx-47,cy-36,94,72);
+  X.fillStyle='#26304b';X.fillRect(cx-43,cy-32,86,64);
+  X.fillStyle='#11182a';X.fillRect(cx-39,cy-28,78,56);
+  X.fillStyle=color;X.fillRect(cx-47,cy-36,94,3);X.fillRect(cx-47,cy+33,94,3);
+  X.fillRect(cx-47,cy-36,3,72);X.fillRect(cx+44,cy-36,3,72);
+  X.fillStyle='#fff0c4';X.fillRect(cx-43,cy-32,3,3);X.fillRect(cx+40,cy-32,3,3);
+  X.fillRect(cx-43,cy+29,3,3);X.fillRect(cx+40,cy+29,3,3);
+  X.translate(cx,cy);
+  const P=(a,b,c,d,col)=>{X.fillStyle=col;X.fillRect(a,b,c,d)};
+  const D=(a,b,col)=>{P(a,b-9,6,6,col);P(a-6,b-3,18,6,col);P(a,b+3,6,6,col);P(a+6,b-3,6,6,col)};
+  const S=(a,b,col)=>{P(a-1,b-5,3,11,col);P(a-5,b-1,11,3,col)};
+  const dark='#111326',mid='#526080',hi='#b7c8e7',gold='#f2c878',white='#fff5dc',cyan='#83eaff';
+  const gem=(a,b)=>{D(a,b,dark);P(a-3,b-3,12,6,color);P(a-1,b-4,5,3,white);P(a+3,b+3,4,3,mid)};
+  switch(id){
+    case 'dmg': // canhão pesado
+      P(-28,5,46,13,dark);P(-23,0,34,12,mid);P(-16,-5,27,8,hi);P(8,-8,20,14,dark);P(14,-5,18,8,color);P(28,-3,5,4,white);P(-22,18,12,4,gold);P(3,14,15,4,gold);S(-28,-9,white);break;
+    case 'rate': // rajada veloz
+      for(let i=0;i<3;i++){P(-29+i*8,7-i*8,24,6,dark);P(-25+i*8,5-i*8,20,3,color);P(-3+i*8,4-i*8,7,5,white)}
+      P(18,-19,8,4,gold);P(24,-23,4,12,gold);break;
+    case 'spd': // botas e vento
+      P(-25,-12,28,12,mid);P(-20,-5,26,14,color);P(-5,8,18,8,dark);P(-12,16,29,5,gold);P(12,-18,18,3,hi);P(20,-23,13,3,white);P(27,-14,8,3,cyan);break;
+    case 'hp': // coração lapidado
+      P(-18,-17,12,8,color);P(6,-17,12,8,color);P(-24,-9,54,20,color);P(-18,11,42,8,mid);P(-10,19,26,6,dark);P(-13,-12,12,5,white);P(5,-10,8,4,hi);P(-3,0,6,13,dark);break;
+    case 'reg': // frasco vital
+      P(-10,-25,20,7,gold);P(-7,-18,14,8,hi);P(-17,-10,34,30,dark);P(-13,-7,26,24,color);P(-9,1,18,13,cyan);P(-7,4,10,6,white);P(-20,19,40,5,mid);S(23,-15,gold);break;
+    case 'crit': // olho arcano
+      P(-29,-4,12,8,mid);P(17,-4,12,8,mid);P(-17,-12,34,8,hi);P(-23,-4,46,12,color);P(-15,8,30,7,mid);D(0,0,dark);P(-4,-4,8,8,cyan);P(-2,-4,4,4,white);break;
+    case 'kcd': // ampulheta
+      P(-17,-25,34,5,gold);P(-13,-20,26,7,hi);P(-8,-13,16,11,color);P(-4,-2,8,8,gold);P(-8,6,16,11,color);P(-13,17,26,7,hi);P(-17,24,34,5,gold);P(-3,4,6,7,white);break;
+    case 'cdr': // engrenagem gelada
+      D(0,0,dark);D(0,0,color);P(-4,-23,8,11,hi);P(-4,12,8,11,hi);P(-23,-4,11,8,hi);P(12,-4,11,8,hi);D(0,0,cyan);P(-2,-5,4,6,white);break;
+    case 'multi': // dois disparos
+      for(let i=0;i<2;i++){const yy=i?8:-10;P(-25,yy,37,8,dark);P(-20,yy+2,30,4,color);P(14,yy,9,8,hi);P(19,yy+2,4,3,white)}break;
+    case 'pierce': // lança perfurante
+      P(-29,-4,49,8,dark);P(-20,-2,40,4,hi);P(17,-12,15,8,color);P(25,-4,12,8,white);P(17,4,15,8,color);P(-20,-11,7,22,gold);break;
+    case 'bnc': // esfera ricochete
+      D(0,0,dark);D(0,0,color);P(-5,-12,10,17,hi);P(-3,-9,5,7,white);P(-25,-22,12,4,gold);P(14,18,13,4,gold);P(20,-20,4,10,cyan);break;
+    case 'cm': // lâmina crítica
+      P(-4,-26,8,40,dark);P(-2,-22,4,31,hi);P(-16,-8,16,6,gold);P(0,-10,18,6,gold);P(-3,13,7,12,mid);P(-10,22,22,5,dark);S(15,-22,white);break;
+    case 'fire': // chama
+      P(-8,18,18,6,dark);P(-17,10,34,10,color);P(-19,-2,28,17,'#e66b32');P(-8,-20,19,24,'#ffad45');P(-3,-25,10,17,'#ffe28a');P(-1,-13,7,18,white);P(10,-9,8,13,'#c84b39');break;
+    case 'ice': // cristal
+      D(0,0,dark);D(0,0,'#438bb8');P(-3,-23,6,20,white);P(-15,-8,15,6,hi);P(1,3,7,20,cyan);P(10,-8,12,5,'#8bdfff');P(-2,-5,4,20,'#245b8b');break;
+    case 'poi': // ampola tóxica
+      P(-8,-24,16,7,gold);P(-12,-17,24,7,hi);P(-20,-10,40,30,dark);P(-16,-6,32,23,'#3d7b54');P(-11,1,22,12,'#9ce36c');P(-5,4,10,5,'#e5ff9b');P(-20,17,40,5,mid);S(22,-17,'#baff77');break;
+    case 'thorn': // escudo espinhoso
+      P(-20,-22,40,7,hi);P(-26,-15,52,25,color);P(-18,10,36,13,dark);P(-12,18,24,7,mid);for(let i=0;i<5;i++)P(-23+i*11,-27-(i%2)*4,5,14,gold);P(-4,-8,8,19,white);break;
+    case 'drone': // drone mecânico
+      P(-20,-13,40,27,dark);P(-15,-9,30,18,mid);P(-9,-5,18,10,color);P(-4,-3,8,6,cyan);P(-28,-18,8,5,hi);P(20,-18,8,5,hi);P(-28,15,8,5,hi);P(20,15,8,5,hi);P(-4,-24,8,8,gold);break;
+    case 'orb': // orbe orbital
+      D(0,0,dark);D(0,0,color);P(-5,-10,10,18,hi);P(-2,-8,5,8,white);P(-31,-2,10,5,gold);P(21,-2,10,5,gold);P(-4,-25,8,7,cyan);P(-4,18,8,7,cyan);break;
+    case 'familiar': // espírito
+      P(-13,-23,26,9,mid);P(-20,-14,40,24,color);P(-14,10,28,11,dark);P(-8,-7,6,7,white);P(5,-7,6,7,white);P(-4,3,8,5,cyan);P(-25,-2,8,17,hi);P(17,-2,8,17,hi);S(0,-28,gold);break;
+    case 'wolf': // cabeça de lobo espectral
+      P(-18,-13,36,27,dark);P(-24,-24,14,19,mid);P(10,-24,14,19,mid);P(-15,-9,30,18,color);P(-9,-2,6,5,cyan);P(5,-2,6,5,cyan);P(-5,8,10,7,white);P(-28,7,9,5,hi);P(19,7,9,5,hi);break;
+    case 'golem': // golem de pedra
+      P(-21,-20,42,37,dark);P(-16,-25,32,13,mid);P(-25,-10,13,25,mid);P(12,-10,13,25,mid);P(-15,-6,30,18,color);P(-9,-15,7,6,gold);P(4,-15,7,6,gold);P(-4,-3,8,11,cyan);P(-24,18,48,8,dark);break;
+    case 'ls': // coração drenando energia
+      P(-18,-18,13,9,'#b73e61');P(5,-18,13,9,'#b73e61');P(-24,-9,48,21,'#d94d6e');P(-17,12,34,8,dark);P(-9,20,18,5,dark);P(-5,-7,10,18,'#ffb0bd');P(20,-24,9,16,gold);break;
+    case 'sh': // escudo sagrado
+      P(-20,-24,40,7,gold);P(-26,-17,52,24,mid);P(-18,7,36,15,color);P(-8,19,16,7,dark);P(-4,-12,8,28,white);P(-16,-2,32,7,white);S(0,-29,gold);break;
+    case 'chain': // raio
+      P(4,-25,10,17,white);P(-7,-10,17,8,gold);P(-18,-2,17,8,color);P(-8,7,12,8,hi);P(-16,15,9,10,dark);S(22,-18,cyan);break;
+    case 'split': // estilhaços
+      for(let i=0;i<5;i++){const xx=-24+i*12,yy=(i%2)*12-10;P(xx,yy,7,22,dark);P(xx+2,yy+2,3,14,i%2?hi:color);P(xx+2,yy+2,2,5,white)}break;
+    case 'expl': // bomba arcana
+      D(0,0,dark);D(0,0,color);P(-4,-20,8,9,gold);P(3,-27,12,5,'#ff9c55');P(13,-29,5,5,white);P(-8,-7,9,8,white);P(8,7,9,8,hi);break;
+    case 'rage': // olho em chamas
+      P(-25,-5,14,10,'#8e2f3f');P(11,-5,14,10,'#8e2f3f');P(-15,-13,30,8,'#e65b43');P(-19,-3,38,15,'#ff9a4d');P(-10,12,20,7,dark);P(-5,-5,10,10,white);P(-2,-3,5,7,'#641d38');P(-7,-24,14,8,gold);break;
+    case 'rain': // nuvem de chuva divina
+      P(-25,-5,50,16,dark);P(-20,-13,18,16,hi);P(-5,-20,22,23,white);P(10,-11,17,14,hi);for(let i=0;i<4;i++){P(-19+i*12,15+(i%2)*4,4,11,cyan);P(-18+i*12,24+(i%2)*4,4,4,white)}break;
+    case 'storm': // tempestade
+      P(-24,-18,48,24,dark);P(-18,-22,36,18,mid);P(-26,-7,52,13,color);P(-4,-6,12,30,gold);P(-10,13,13,8,white);P(16,10,12,5,cyan);break;
+    case 'velocity': // cometa veloz
+      P(-30,-5,34,5,dark);P(-24,3,30,4,mid);P(-20,-11,27,5,hi);D(9,-2,dark);D(9,-2,color);P(7,-8,7,7,white);P(18,-12,8,4,gold);break;
+    default:
+      D(0,0,dark);D(0,0,color);P(-4,-5,8,10,white);
   }
   X.restore();
 }
@@ -978,7 +1076,7 @@ function drawPixelWorld(){
   for(let x=58;x<W;x+=181){X.fillRect(x,GY+4,2,5);X.fillRect(x+2,GY+7,5,2)}
 }
 
-const GAME_VERSION='ABYSFALL v1.0.17';
+const GAME_VERSION='ABYSFALL v1.0.18';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
