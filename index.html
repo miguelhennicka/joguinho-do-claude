@@ -251,12 +251,15 @@ function update(dt){
   p.wolfT=(p.wolfT||0)-dt;
   if(S.wolves&&p.wolfT<=0){
     p.wolfT=2.8;
-    const targets=E.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-(p.y-20))<560)
+    const targets=E.filter(e=>!e.dead&&!e.stun&&Math.hypot(e.x-p.x,e.y-(p.y-20))<560)
       .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,3);
+    const wolfSide=p.face||1;
     targets.forEach((target,i)=>{
-      const sx=p.x+(i-1)*18,sy=p.y-52;
+      const wolfIndex=i%S.wolves;
+      const sx=clamp(p.x+wolfSide*(58+wolfIndex*25),28,W-28),sy=p.y-43+Math.sin(tm*5+wolfIndex)*3;
       B.push({x:sx,y:sy,vx:0,vy:0,d:S.dmg*.95*S.drX,pi:0,bn:0,l:2.4,h:new Set(),cr:false,soul:1,target,speed:410});
-      FX.push({x:sx,y:sy,l:.22,c:'#8df5ff',r:12,ring:1});
+      FX.push({x:sx,y:sy,l:.3,c:'#17151f',r:15,ring:1});
+      for(let puff=0;puff<4;puff++)FX.push({x:sx-rnd(4,12),y:sy+rnd(-7,7),l:rnd(.18,.34),c:'#282633',r:rnd(5,10),ring:1});
     });
   }
   p.golemT=(p.golemT||0)-dt;
@@ -595,13 +598,46 @@ function draw(){
   for(const e of E)drawEnemy(e);
   // projéteis
   X.lineWidth=3;X.lineCap='round';
-  for(const b of B){const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr);X.restore()}X.shadowBlur=0
+  for(const b of B){
+    X.save();X.translate(b.x,b.y);
+    if(b.soul){
+      X.globalAlpha=.24;X.fillStyle='#111018';X.beginPath();X.arc(-9,2,11,0,7);X.fill();
+      X.globalAlpha=.38;X.fillStyle='#282633';X.beginPath();X.arc(7,-5,8,0,7);X.fill();
+      X.globalAlpha=.72;X.fillStyle='#17151f';X.beginPath();X.arc(0,0,6,0,7);X.fill();
+      X.globalAlpha=.9;X.fillStyle='#08080d';X.fillRect(-2,-2,4,4);
+      X.globalAlpha=.45;X.fillStyle='#8c879e';X.fillRect(2,-3,2,2);
+    }else{
+      const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr);
+    }
+    X.restore();
+  }X.shadowBlur=0
   for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.type?15:9;const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false);X.restore()}X.shadowBlur=0
   // aliados invocados
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
   for(let i=0;i<S.familiars;i++){const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12;X.save();X.shadowColor='#c9a6ff';X.shadowBlur=14;X.fillStyle='#b995ff';X.beginPath();X.arc(fx,fy,8,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(fx-2,fy-2,2,0,7);X.fill();X.restore()}
-  for(let i=0;i<S.wolves;i++){const wx=p.x+Math.cos(tm*1.8+i*Math.PI)*48,wy=p.y-18+Math.sin(tm*2+i*Math.PI)*8;X.save();X.translate(wx,wy);X.shadowColor='#7deaff';X.shadowBlur=12;X.fillStyle='#397e9b';X.beginPath();X.moveTo(-13,2);X.lineTo(-8,-8);X.lineTo(-1,-5);X.lineTo(5,-12);X.lineTo(13,-5);X.lineTo(11,5);X.lineTo(0,9);X.closePath();X.fill();X.fillStyle='#e8ffff';X.fillRect(4,-4,3,2);X.restore()}
+  for(let i=0;i<S.wolves;i++){
+    const side=p.face||1,wx=clamp(p.x+side*(58+i*25),28,W-28),phase=tm*5+i*1.8;
+    const wy=p.y-18+Math.sin(phase)*2.2,step=Math.sin(phase)*2.5;
+    X.save();X.translate(wx,wy);X.scale(side,1);X.shadowColor='#15131f';X.shadowBlur=9;
+    // Cauda em blocos, corpo e patas em pixel art.
+    X.fillStyle='#242333';X.fillRect(-20,-13,7,5);X.fillRect(-25,-18,7,6);X.fillRect(-29,-22,6,6);
+    X.fillStyle='#343447';X.fillRect(-15,-17,27,13);X.fillRect(-11,-22,20,7);
+    X.fillStyle='#4c4d64';X.fillRect(-10,-19,17,5);X.fillRect(-3,-24,10,5);
+    X.fillStyle='#242333';X.fillRect(-12,-7,5,9+step);X.fillRect(6,-7,5,9-step);
+    X.fillStyle='#414258';X.fillRect(-14,0,8,3);X.fillRect(5,0,8,3);
+    // Pescoço e cabeça angular com orelhas pontudas.
+    X.fillStyle='#343447';X.fillRect(7,-23,12,10);X.fillRect(12,-28,5,8);
+    X.fillStyle='#55566e';X.fillRect(14,-25,10,8);X.fillRect(20,-22,7,5);
+    X.fillStyle='#242333';X.fillRect(12,-32,5,8);X.fillRect(20,-30,5,7);
+    X.fillStyle='#9da3bb';X.fillRect(14,-30,2,4);X.fillRect(22,-28,2,3);
+    X.fillStyle='#8df5ff';X.fillRect(21,-24,3,2);
+    X.fillStyle='#b7faff';X.fillRect(23,-24,1,1);
+    X.fillStyle='#17151f';X.fillRect(26,-20,3,2);
+    X.fillStyle='#7deaff';X.fillRect(-2,-15,7,3);X.fillRect(0,-18,3,3);
+    X.fillStyle='#d4e8f4';X.fillRect(-7,-11,5,3);X.fillRect(9,-14,4,3);
+    X.restore();
+  }
 
   // jogador: serafim com manto, asas e halo
   if(scene!='dead'&&!(p.inv>0&&Math.floor(tm*20)%2))drawHero(p);
