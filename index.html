@@ -385,6 +385,220 @@ function drawWing(x,y,scale=1,phase=0,color='#b8dfff'){
 }
 // Pixel-art renderer: cada personagem é desenhado numa grade de pixels duros.
 function pxRect(x,y,w,h,color,u){X.fillStyle=color;X.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,Math.max(u,Math.round(w/u)*u),Math.max(u,Math.round(h/u)*u))}
+
+function drawBossArt(e){
+  const kind=e.bossKind||1,phase2=e.hp<=e.mhp*.5,charge=e.tele>0;
+  const t=tm,sc=clamp((e.r||46)/46,.82,1.38);
+  X.save();X.scale(sc,sc);
+  const p=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+  const poly=(pts,c)=>{X.fillStyle=c;X.beginPath();X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.closePath();X.fill()};
+  const stroke=(pts,c,w=4)=>{X.strokeStyle=c;X.lineWidth=w;X.lineCap='square';X.lineJoin='miter';X.beginPath();X.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)X.lineTo(pts[i][0],pts[i][1]);X.stroke()};
+  const gem=(x,y,r,c,h)=>{poly([[x,y-r],[x+r,y],[x,y+r],[x-r,y]],c);p(x-1,y-r+2,2,Math.max(2,r-1),h)};
+  const sparkle=(x,y,c)=>{p(x-1,y-4,2,8,c);p(x-4,y-1,8,2,c)};
+  const eye=(x,y,c)=>{p(x-3,y-2,6,4,'#100d19');p(x-2,y-1,4,2,c);p(x-1,y-1,1,1,'#fff')};
+  const palette=[
+    ['#170f24','#38203f','#71305f','#bd4388','#ff9bd2','#ffe0f2'],
+    ['#101d35','#203f61','#3e7195','#68c5e8','#b6efff','#efffff'],
+    ['#211a2b','#44394d','#71637b','#aa9eae','#ddd3df','#fff5e9'],
+    ['#10271f','#1e4a38','#34765a','#5bb47e','#a5edb0','#e8ffdf'],
+    ['#321b18','#673324','#a94d2d','#e77c37','#ffc05b','#fff0b8'],
+    ['#211426','#4c2345','#84356f','#c653a4','#ff92d9','#ffe7f8'],
+    ['#100f1d','#28213a','#4a3b61','#79618f','#b99bd5','#f0e3ff']
+  ][(kind-1)%7];
+  const [ink,deep,mid,light,glow,shine]=palette;
+  const accent=phase2?shine:glow;
+  const bob=Math.sin(t*(kind===3?2.2:3.2)+kind)*1.5;
+  p(-31,35+bob,62,3,'#08081255');
+  if(kind===1){
+    // ARACNÍDEO DO VAZIO — carapaça baixa, abdômen segmentado e oito patas articuladas.
+    for(let i=0;i<4;i++){
+      const side=i<2?-1:1,slot=i%2,hipY=-8+slot*17;
+      const sweep=Math.sin(t*5+i*1.7)*4+(charge?side*5:0);
+      const kneeX=side*(27+slot*5),kneeY=-25+slot*31+sweep;
+      const toeX=side*(48+slot*4),toeY=-31+slot*34-sweep*.7;
+      stroke([[side*13,hipY],[kneeX,kneeY],[toeX,toeY]],ink,8);
+      stroke([[side*13,hipY],[kneeX,kneeY],[toeX,toeY]],mid,4);
+      p(kneeX-3,kneeY-3,6,6,deep);p(kneeX-1,kneeY-2,3,3,glow);
+      stroke([[toeX,toeY],[toeX+side*5,toeY-3]],light,3);
+      p(toeX+side*3-1,toeY-4,3,3,shine);
+    }
+    // Abdômen com placas sobrepostas.
+    poly([[-35,-14],[-31,-26],[-17,-32],[-3,-27],[4,-16],[2,8],[-12,20],[-30,13],[-39,2]],ink);
+    poly([[-31,-14],[-26,-24],[-15,-28],[-4,-21],[0,-11],[-3,5],[-15,14],[-29,8],[-34,0]],deep);
+    p(-28,-15,19,3,mid);p(-25,-9,20,3,light);p(-22,-3,18,3,mid);p(-18,4,13,3,light);
+    p(-26,-20,5,3,glow);p(-12,-24,5,3,glow);p(-27,8,5,3,mid);p(-14,13,6,3,mid);
+    // Cabeça e mandíbula em cunha.
+    poly([[-7,-19],[9,-25],[23,-17],[27,-5],[20,9],[5,13],[-6,4]],ink);
+    poly([[-5,-18],[9,-21],[20,-14],[23,-5],[15,5],[4,7],[-3,0]],mid);
+    p(-1,-16,17,3,light);p(4,-11,12,3,deep);
+    eye(7,-9,glow);eye(17,-9,glow);eye(11,-16,shine);
+    poly([[7,6],[15,5],[13,16],[8,12]],deep);poly([[17,5],[23,3],[20,14],[15,10]],deep);
+    p(8,13,3,4,shine);p(18,11,3,4,shine);
+    // Teias presas às patas e espinhos dorsais.
+    stroke([[-22,-23],[-31,-36],[-40,-39]],light,1);stroke([[0,-22],[7,-37],[15,-40]],light,1);
+    for(let i=0;i<3;i++)poly([[-19+i*8,-27-i%2*3],[-15+i*8,-38-i%2*3],[-11+i*8,-27-i%2*3]],phase2?accent:mid);
+    if(charge){stroke([[24,-8],[39,-18],[53,-21]],glow,2);stroke([[24,-5],[42,2],[54,7]],light,1);sparkle(47,-19,shine)}
+    if(phase2){for(let i=0;i<4;i++)p(-25+i*13,-33-(i%2)*4,4,3,shine);sparkle(-39,-24,glow);sparkle(37,20,glow)}
+  }else if(kind===2){
+    // ORÁCULO DE GELO — figura alta e flutuante, manto cristalino e coroa de gelo.
+    const drift=Math.sin(t*2.1)*3,robe=charge?4:0;
+    poly([[-8,-30],[-23,-17],[-26,8],[-39,35],[-20,39],[0,31],[21,39],[39,35],[25,8],[22,-17],[8,-30]],ink);
+    poly([[-7,-27],[-18,-15],[-20,8],[-31,31],[-13,32],[0,24],[14,32],[31,31],[18,8],[17,-15],[7,-27]],deep);
+    poly([[-13,-13],[-3,-19],[6,-15],[15,4],[8,30],[0,35],[-8,29],[-16,5]],mid);
+    p(-10,-6,20,4,light);p(-7,0,14,17,deep);p(-4,4,8,12,glow);p(-2,7,4,6,shine);
+    // Véu e capuz pontudo, rosto sem traços humanos comuns.
+    poly([[-20,-23],[-24,-43],[-12,-38],[0,-52],[12,-38],[24,-43],[20,-23],[13,-12],[0,-8],[-13,-12]],ink);
+    poly([[-16,-24],[-16,-39],[-7,-35],[0,-46],[7,-35],[17,-39],[16,-23],[9,-15],[0,-13],[-9,-15]],mid);
+    poly([[-11,-23],[0,-30],[11,-23],[9,-13],[0,-10],[-9,-13]],deep);
+    eye(-5,-19,glow);eye(5,-19,glow);p(-2,-12,4,2,shine);
+    // Coroa facetada.
+    gem(0,-43,7,light,shine);gem(-13,-35,5,glow,shine);gem(13,-35,5,glow,shine);
+    poly([[-24,-17],[-34,-26],[-30,-8],[-20,-4]],mid);poly([[24,-17],[34,-26],[30,-8],[20,-4]],mid);
+    // Braços longos e mãos cristalinas.
+    stroke([[-17,-8],[-30,3],[-34,15]],ink,7);stroke([[-17,-8],[-30,3],[-34,15]],light,3);
+    stroke([[17,-8],[30,3],[34,15]],ink,7);stroke([[17,-8],[30,3],[34,15]],light,3);
+    gem(-35,19,6,glow,shine);gem(35,19,6,glow,shine);
+    // Fragmentos orbitais independentes.
+    for(let i=0;i<4;i++){const a=t*.75+i*Math.PI/2,rx=39+Math.sin(t*1.4+i)*3,ry=31;X.save();X.translate(Math.cos(a)*rx,Math.sin(a)*ry-5);X.rotate(a*.25);poly([[0,-9],[5,-2],[2,9],[-4,3]],i%2?glow:light);poly([[0,-6],[2,-1],[0,3]],shine);X.restore()}
+    stroke([[-26,29],[-15,36],[0,39],[15,36],[26,29]],glow,2);
+    if(charge){gem(0,-3,11,shine,glow);for(let i=0;i<5;i++)p(-18+i*9,42+(i%2)*3,3,3,shine)}
+    if(phase2){gem(0,-55,8,shine,glow);for(let i=0;i<6;i++)sparkle(-38+i*15,Math.sin(t*2+i)*23-3,glow)}
+  }else if(kind===3){
+    // TITÃ DO IMPACTO — colosso baixo, ombros largos, braços de rocha e punhos maciços.
+    const lift=charge?Math.max(0,Math.sin(t*10))*13:Math.sin(t*2)*1.5;
+    // Pernas em blocos com placas de joelho.
+    poly([[-25,10],[-7,10],[-9,34],[-18,40],[-31,36]],ink);poly([[7,10],[25,10],[31,36],[18,40],[9,34]],ink);
+    p(-27,28,18,8,deep);p(10,28,18,8,deep);p(-30,36,20,5,mid);p(10,36,20,5,mid);
+    p(-22,19,10,5,light);p(12,19,10,5,light);
+    // Braços diferentes para evitar simetria mecânica.
+    poly([[-30,-21],[-43,-17],[-48,2],[-39,18],[-24,13],[-20,-7]],ink);
+    poly([[28,-22],[43,-24],[49,-5],[42,16],[25,11],[20,-8]],ink);
+    poly([[-39,-12],[-45,1],[-37,12],[-28,6],[-27,-8]],deep);
+    poly([[35,-15],[45,-8],[39,10],[29,5],[29,-7]],deep);
+    p(-42,-4,10,8,mid);p(35,-1,9,8,light);
+    // Tronco rochoso segmentado.
+    poly([[-31,-23],[-22,-34],[-9,-31],[0,-37],[13,-31],[28,-29],[35,-14],[29,15],[16,25],[-17,25],[-31,10]],ink);
+    poly([[-25,-22],[-17,-29],[-8,-26],[0,-32],[12,-26],[23,-24],[28,-12],[22,11],[12,19],[-13,19],[-25,6]],deep);
+    p(-19,-20,15,6,mid);p(2,-24,18,7,light);p(-12,-9,24,7,mid);p(-9,0,18,8,light);p(-5,11,12,5,deep);
+    // Cabeça encaixada no peito, com máscara de pedra.
+    poly([[-15,-34],[-11,-45],[0,-49],[12,-43],[17,-31],[10,-24],[-10,-24]],ink);
+    poly([[-10,-37],[-7,-43],[1,-45],[10,-39],[9,-30],[-8,-29]],mid);
+    p(-8,-36,6,3,glow);p(4,-36,6,3,glow);p(-3,-28,7,3,ink);
+    // Fissuras minerais e placas quebradas.
+    stroke([[-18,-18],[-10,-11],[-14,-2],[-8,6]],phase2?glow:light,2);
+    stroke([[17,-17],[10,-9],[15,-1],[10,7]],phase2?glow:light,2);
+    stroke([[-2,-24],[3,-15],[-2,-8],[3,0]],light,2);
+    for(let i=0;i<4;i++){p(-33+i*20,-31-(i%2)*4,5,3,light);p(-32+i*20,22+(i%2)*3,4,3,mid)}
+    // Punho de impacto sobe durante a preparação.
+    p(-48,-8-lift,14,15,mid);p(-45,-12-lift,11,7,light);p(-41,-4-lift,6,5,glow);
+    p(34,0,16,14,deep);p(39,-4,10,8,mid);p(41,-2,5,3,light);
+    if(charge){p(-56,-24-lift,15,5,glow);p(-52,-30-lift,7,5,shine);for(let i=0;i<5;i++)p(-42+i*20,44+(i%2)*2,5,2,accent)}
+    if(phase2){for(let i=0;i<5;i++)stroke([[-28+i*14,-28],[-22+i*14,-17],[-26+i*14,-7]],glow,2);p(-3,-51,7,4,shine)}
+  }else if(kind===4){
+    // SENTINELA VERDE — cavaleiro guardião vertical com escudo maciço e lança.
+    const shieldTilt=charge?-.18:Math.sin(t*2)*.035;
+    // Pernas longas, grevas e capa em folhas.
+    poly([[-15,13],[-2,13],[-7,36],[-19,40],[-25,34]],ink);poly([[3,13],[17,12],[24,35],[12,40],[5,34]],ink);
+    p(-22,31,14,7,mid);p(8,31,17,7,mid);p(-24,38,17,4,light);p(8,38,18,4,light);
+    poly([[-18,-22],[0,-30],[18,-22],[22,8],[13,24],[-14,24],[-23,7]],ink);
+    poly([[-14,-19],[0,-25],[14,-19],[17,6],[10,18],[-10,18],[-17,6]],deep);
+    p(-11,-17,22,5,mid);p(-8,-8,16,17,light);p(-5,-4,10,10,deep);gem(0,2,6,glow,shine);
+    // Elmo alto e coroa de galhos.
+    poly([[-14,-25],[-12,-43],[-4,-38],[0,-52],[5,-39],[14,-45],[15,-24],[8,-17],[-8,-17]],ink);
+    poly([[-9,-27],[-7,-39],[0,-34],[7,-40],[10,-26],[5,-20],[-6,-20]],mid);
+    p(-7,-30,5,3,glow);p(3,-30,5,3,glow);p(-3,-23,6,2,shine);
+    stroke([[-10,-35],[-22,-45],[-24,-55]],mid,4);stroke([[10,-35],[22,-45],[25,-56]],mid,4);
+    for(let i=0;i<3;i++){p(-26+i*4,-53-i%2*3,4,5,light);p(17+i*4,-54+i%2*3,4,5,light)}
+    // Escudo de torre, próprio e assimétrico.
+    X.save();X.rotate(shieldTilt);poly([[-51,-19],[-32,-27],[-22,-18],[-24,17],[-37,31],[-51,17]],ink);poly([[-47,-16],[-33,-22],[-27,-15],[-29,14],[-38,24],[-47,14]],mid);poly([[-44,-12],[-34,-17],[-31,-11],[-33,11],[-39,18],[-44,11]],light);gem(-38,0,9,glow,shine);p(-40,-3,4,6,shine);X.restore();
+    // Lança longa com ponta de cristal.
+    stroke([[31,-31],[38,12],[43,43]],ink,6);stroke([[31,-31],[38,12],[43,43]],light,2);
+    poly([[24,-37],[31,-54],[38,-36],[31,-28]],glow);p(29,-43,5,5,shine);
+    // Placas e ramos do manto.
+    for(let i=0;i<4;i++){poly([[-17+i*10,18],[-10+i*10,29+Math.sin(t*3+i)*2],[-5+i*10,20]],i%2?mid:light)}
+    if(charge){poly([[-56,-25],[-31,-33],[-24,-20],[-43,-16]],shine);sparkle(44,-43,glow)}
+    if(phase2){for(let i=0;i<5;i++)p(-21+i*10,-13-(i%2)*3,4,3,shine);sparkle(-52,30,glow)}
+  }else if(kind===5){
+    // ASTRAL, O COMETA — criatura-astro diagonal, cauda longa e núcleo estelar.
+    X.save();X.rotate(Math.sin(t*1.3)*.08+(charge?-.16:0));
+    // Cauda de cometa em camadas e fragmentos que ficam para trás.
+    poly([[-8,7],[-29,19],[-51,35],[-43,19],[-57,9],[-34,6],[-19,-6]],ink);
+    poly([[-11,4],[-30,14],[-43,25],[-36,12],[-46,8],[-28,8],[-16,-5]],mid);
+    for(let i=0;i<5;i++){const xx=-48+i*8,yy=15+i%2*5;p(xx,yy,5,3,i%2?glow:light);p(xx-5,yy+8,3,2,shine)}
+    // Corpo angular semelhante a um núcleo de meteorito, sem anatomia humanoide.
+    poly([[-30,-7],[-20,-24],[-3,-29],[13,-22],[29,-8],[26,10],[8,25],[-12,22],[-29,8]],ink);
+    poly([[-24,-7],[-16,-19],[-2,-23],[12,-17],[23,-6],[20,8],[6,18],[-11,16],[-24,5]],deep);
+    poly([[-14,-10],[-5,-21],[8,-16],[17,-5],[8,8],[-6,13],[-17,2]],mid);
+    gem(0,-1,14,glow,shine);gem(0,-1,7,shine,'#fff');
+    // Raios facetados saindo do coração estelar.
+    poly([[-8,-17],[-3,-37],[5,-20]],light);poly([[9,-14],[28,-27],[19,-7]],light);
+    poly([[14,6],[34,18],[10,17]],mid);poly([[-8,12],[-23,28],[-17,6]],mid);
+    // Aro orbital inclinado e estilhaços móveis.
+    X.strokeStyle=light;X.lineWidth=2;X.beginPath();X.ellipse(0,0,43,18,-.45,0,Math.PI*2);X.stroke();
+    for(let i=0;i<4;i++){const a=t*1.4+i*Math.PI/2;X.save();X.translate(Math.cos(a)*42,Math.sin(a)*17);X.rotate(a);gem(0,0,5,i%2?glow:light,shine);X.restore()}
+    sparkle(28,-27,shine);sparkle(-35,-27,glow);
+    if(charge){for(let i=0;i<4;i++){const a=t*2+i*1.57;gem(Math.cos(a)*50,Math.sin(a)*23,4,shine,glow)}}
+    if(phase2){X.strokeStyle=shine;X.lineWidth=3;X.beginPath();X.ellipse(0,0,52,25,.35,0,Math.PI*2);X.stroke();for(let i=0;i<6;i++)sparkle(-38+i*15,Math.sin(t*2+i)*32,glow)}
+    X.restore();
+  }else if(kind===6){
+    // SERAFIM DA RUÍNA — guerreiro alado corrompido, quatro asas e auréola partida.
+    const flap=Math.sin(t*4.2)*(charge?11:5);
+    // Quatro asas em camadas com penas individuais.
+    const wing=(side,y,scale,offset)=>{X.save();X.translate(side*9,y);X.scale(side*scale,scale);poly([[0,0],[15,-17+offset],[39,-28+flap],[34,-9+flap],[49,2+flap],[25,5],[13,20],[2,12]],ink);poly([[3,0],[16,-12+offset],[34,-22+flap],[29,-8+flap],[42,2+flap],[23,1],[12,14]],mid);for(let i=0;i<5;i++){const yy=-14+i*5;p(15+i*4,yy+flap*.35,12-i,3,i%2?light:glow);p(24+i*3,yy+flap*.35+3,5,2,shine)}X.restore()};
+    wing(-1,-17,1,.0);wing(1,-17,1,.0);wing(-1,10,.78,5);wing(1,10,.78,5);
+    // Auréola inclinada, com ausência de um segmento.
+    X.strokeStyle=glow;X.lineWidth=3;X.beginPath();X.arc(0,-50,17,.25,Math.PI*1.78);X.stroke();p(-20,-49,4,3,shine);p(14,-38,4,3,shine);
+    // Manto alongado e armadura torácica.
+    poly([[-13,-24],[0,-31],[13,-24],[18,6],[11,29],[0,43],[-11,29],[-18,6]],ink);
+    poly([[-10,-21],[0,-26],[10,-21],[13,5],[8,24],[0,35],[-8,24],[-13,5]],deep);
+    p(-8,-17,16,7,mid);poly([[-9,-10],[0,-16],[9,-10],[7,10],[0,18],[-7,10]],light);
+    gem(0,-2,7,glow,shine);p(-2,-4,4,5,shine);
+    // Elmo fechado e rosto quase apagado.
+    poly([[-12,-26],[-10,-43],[0,-49],[11,-42],[13,-25],[6,-18],[-7,-18]],ink);
+    poly([[-8,-27],[-6,-40],[0,-44],[7,-39],[9,-27],[0,-22]],mid);
+    p(-7,-31,5,3,glow);p(2,-31,5,3,glow);p(-3,-24,6,2,ink);
+    // Braços e lâminas de pena.
+    stroke([[-14,-12],[-27,3],[-23,18]],ink,7);stroke([[-14,-12],[-27,3],[-23,18]],mid,3);
+    stroke([[14,-12],[27,3],[23,18]],ink,7);stroke([[14,-12],[27,3],[23,18]],mid,3);
+    poly([[-29,14],[-23,24],[-18,13]],glow);poly([[29,14],[23,24],[18,13]],glow);
+    // Marcas de corrupção que atravessam a couraça.
+    stroke([[-8,-8],[-2,2],[-7,12],[0,22]],phase2?shine:glow,2);
+    if(charge){for(let i=0;i<4;i++)p(-28+i*18,-28-flap,5,3,shine)}
+    if(phase2){for(let i=0;i<6;i++){p(-39+i*15,-21+(i%2)*7,7,3,shine)}X.strokeStyle=shine;X.lineWidth=2;X.beginPath();X.arc(0,-50,23,.6,5.7);X.stroke()}
+  }else{
+    // ARAUTO DA SECA — espectro encapuzado, manto rasgado, raízes e orbe maldito.
+    const sway=Math.sin(t*2.5)*4;
+    // Raízes e tiras de tecido que substituem pernas.
+    for(let i=0;i<5;i++){const x=-24+i*12,off=Math.sin(t*2.8+i)*4;stroke([[x,13],[x+off,26],[x-off*1.5,40+(i%2)*5]],ink,5);stroke([[x,15],[x+off,28],[x-off*1.5,40+(i%2)*5]],mid,2);p(x-2+off,37+(i%2)*5,5,4,light)}
+    // Manto invertido com pontas quebradas.
+    poly([[-18,-24],[-33,-9],[-29,12],[-39,34],[-24,29],[-12,39],[0,27],[14,40],[23,28],[39,34],[28,8],[31,-10],[17,-25],[0,-32]],ink);
+    poly([[-14,-21],[-26,-7],[-23,11],[-30,27],[-18,23],[-10,31],[0,20],[12,32],[20,22],[31,26],[23,7],[26,-7],[14,-21],[0,-27]],deep);
+    // Fendas claras em tecido seco e runas.
+    p(-22,-4,5,15,mid);p(-18,9,5,10,light);p(17,-8,4,17,mid);p(12,12,5,9,light);
+    stroke([[-17,3],[-9,9],[-13,17]],glow,2);stroke([[17,0],[10,8],[14,16]],light,2);
+    // Capuz alto, máscara vazia e coroa de espinhos secos.
+    poly([[-20,-22],[-18,-42],[-8,-38],[0,-53],[9,-39],[20,-43],[20,-20],[11,-10],[0,-7],[-11,-10]],ink);
+    poly([[-14,-23],[-12,-38],[-5,-34],[0,-45],[6,-35],[14,-38],[14,-22],[7,-14],[0,-12],[-8,-15]],mid);
+    poly([[-9,-23],[0,-30],[9,-23],[7,-14],[0,-11],[-7,-14]],'#0b0912');
+    eye(-4,-20,glow);eye(5,-20,glow);p(-2,-13,4,2,light);
+    stroke([[-12,-37],[-22,-48],[-25,-56]],mid,3);stroke([[10,-37],[22,-48],[24,-57]],mid,3);
+    // Mãos finas e correntes de areia.
+    stroke([[-18,-6],[-30,5],[-29,19]],ink,6);stroke([[-18,-6],[-30,5],[-29,19]],mid,2);
+    stroke([[18,-6],[31,1],[35,-13]],ink,6);stroke([[18,-6],[31,1],[35,-13]],mid,2);
+    // Orbe que carrega a maldição da seca.
+    const orbX=39+Math.sin(t*2.2)*3,orbY=-18+Math.cos(t*2.2)*4,orbR=8+Math.sin(t*4)*1.5;
+    X.strokeStyle=glow;X.lineWidth=2;X.beginPath();X.ellipse(orbX,orbY,16,8,t*.5,0,Math.PI*2);X.stroke();
+    gem(orbX,orbY,orbR,deep,shine);p(orbX-2,orbY-2,4,4,'#110d1a');p(orbX-1,orbY-1,2,2,shine);
+    for(let i=0;i<4;i++){const a=t*1.7+i*Math.PI/2;sparkle(orbX+Math.cos(a)*20,orbY+Math.sin(a)*12,light)}
+    if(charge){X.strokeStyle=shine;X.lineWidth=3;X.beginPath();X.arc(orbX,orbY,19+Math.sin(t*12)*2,0,Math.PI*2);X.stroke();sparkle(orbX,orbY,shine)}
+    if(phase2){for(let i=0;i<7;i++){const x=-36+i*12;p(x,Math.sin(t*3+i)*25-5,3,3,shine)}stroke([[-28,19],[-12,30],[0,24],[13,34],[29,20]],glow,2)}
+  }
+  // Luzes de fase e pequenos pixels de vida; cada chefe conserva sua própria paleta.
+  if(phase2){p(-2,-59,4,2,shine);p(-2,51,4,2,glow)}
+  if(e.fl>0){X.globalAlpha=.8;p(-18,-25,7,4,shine);p(12,9,8,3,shine);X.globalAlpha=1}
+  X.restore();
+}
+
 function drawEnemy(e){
   const boss=e.t==='boss',hunter=e.t==='hunter',artillery=e.t==='artillery',shooter=e.t==='shooter',u=1;
   const palette=boss?[
@@ -403,20 +617,7 @@ function drawEnemy(e){
   X.save();X.translate(Math.round(e.x/u)*u,Math.round(e.y/u)*u+bob);
   X.globalAlpha=e.dead?0:1;X.shadowBlur=0;
   if(boss){
-    const k=Math.max(1,e.r/32);
-    X.save();X.scale(k,k);
-    // Asas/capas em degraus pixelados.
-    pxRect(-29,-8,12,24,dark,u);pxRect(-37,-16,12,8,mid,u);pxRect(-33,8,12,8,mid,u);
-    pxRect(17,-8,12,24,dark,u);pxRect(25,-16,12,8,mid,u);pxRect(21,8,12,8,mid,u);
-    pxRect(-20,-18,40,38,dark,u);pxRect(-16,-24,32,38,mid,u);pxRect(-12,-20,24,30,light,u);
-    pxRect(-8,-14,16,22,glow,u);pxRect(-4,-10,8,12,shine,u);
-    pxRect(-20,-30,8,12,light,u);pxRect(12,-30,8,12,light,u);
-    pxRect(-16,-36,8,8,glow,u);pxRect(8,-36,8,8,glow,u);
-    pxRect(-12,-44,8,12,dark,u);pxRect(4,-44,8,12,dark,u);
-    pxRect(-12,-27,8,4,shine,u);pxRect(4,-27,8,4,shine,u);
-    pxRect(-8,18,8,8,mid,u);pxRect(0,22,8,8,light,u);
-    if(attacking){pxRect(-36,-2-wind,12,8,glow,u);pxRect(24,-2-wind,12,8,glow,u)}
-    X.restore();
+    drawBossArt(e);
   }else if(hunter){
     const flap=Math.round(Math.sin(phase*1.8)*4)*u;
     pxRect(-25,-10-flap,16,5,mid,u);pxRect(-30,-17-flap,12,7,light,u);pxRect(-23,-3,12,5,glow,u);
@@ -452,31 +653,15 @@ function drawEnemy(e){
     if(attacking){pxRect(12,-4-wind,8,8,glow,u)}
   }
   // Microdetalhes de armadura, face e textura em grade 2px, inspirados no sprite do mago.
-  if(boss){
-    pxRect(-18,-16,6,4,shine,u);pxRect(12,-16,6,4,shine,u);
-    pxRect(-14,-4,4,4,dark,u);pxRect(10,-4,4,4,dark,u);
-    pxRect(-18,10,8,4,mid,u);pxRect(10,10,8,4,mid,u);
-    pxRect(-26,-2,4,12,glow,u);pxRect(22,-2,4,12,glow,u);
-  }else{
+  if(!boss){
     pxRect(-6,-6,2,2,dark,u);pxRect(4,-6,2,2,dark,u);
     pxRect(-10,2,4,2,shine,u);pxRect(8,2,4,2,shine,u);
     pxRect(-6,12,4,2,light,u);pxRect(2,12,4,2,light,u);
     if(moving){pxRect(-14,-2,4,2,light,u);pxRect(10,-2,4,2,light,u)}
-  }
-  if(e.elite&&!boss){pxRect(-u*2,-(e.r||18)-u*3,u*4,u,shine,u);pxRect(-u*3,-(e.r||18)-u*2,u,u*2,glow,u)}
+  }  if(e.elite&&!boss){pxRect(-u*2,-(e.r||18)-u*3,u*4,u,shine,u);pxRect(-u*3,-(e.r||18)-u*2,u,u*2,glow,u)}
   // Camada extra de acabamento: placas, costuras, penas e runas em pixels de 1px.
   X.globalAlpha=.96;
-  if(boss){
-    // Peitoral segmentado, ombreiras e máscara.
-    pxRect(-15,-20,30,2,shine,u);pxRect(-18,-15,5,2,glow,u);pxRect(13,-15,5,2,glow,u);
-    pxRect(-11,-9,22,2,dark,u);pxRect(-9,-7,18,2,shine,u);
-    pxRect(-7,-3,14,2,dark,u);pxRect(-5,0,10,2,shine,u);
-    pxRect(-17,3,4,9,dark,u);pxRect(13,3,4,9,dark,u);
-    pxRect(-12,15,8,2,glow,u);pxRect(4,15,8,2,glow,u);
-    pxRect(-31,-7,5,3,shine,u);pxRect(26,-7,5,3,shine,u);
-    pxRect(-35,0,3,10,light,u);pxRect(32,0,3,10,light,u);
-    pxRect(-3,-32,6,5,shine,u);
-  }else if(hunter){
+  if(boss){ /* O acabamento de cada chefe é desenhado por drawBossArt. */ }else if(hunter){
     // Asas com penas separadas e núcleo energético.
     for(let i=0;i<4;i++){pxRect(-29+i*4,-15-i%2*3,3,2,glow,u);pxRect(14+i*4,-15+i%2*3,3,2,glow,u)}
     pxRect(-5,-17,3,7,shine,u);pxRect(2,-17,3,7,shine,u);
