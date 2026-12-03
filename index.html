@@ -466,16 +466,40 @@ function update(dt){
           e.x+=(W/2+Math.sin(tm*.35)*190-e.x)*dt;e.y+=(115+Math.sin(tm*.9)*22-e.y)*dt;
           if(e.cdA<=0){const n=ph2?22:16,offset=tm*(ph2?1.25:.8);for(let i=0;i<n;i++)eshot(e,offset+i*6.283/n,ph2?275:235);if(ph2)for(let i=0;i<8;i++)eshot(e,a0+i*6.283/8,155);e.cdA=ph2?2.15:2.8}
         }else if(e.bossKind===3){
-          // Titã do Impacto: prepara um salto curto e golpeia o chão, lançando ondas laterais.
-          e.x+=(W/2+Math.sin(tm*.42)*175-e.x)*dt;e.y+=(132+Math.sin(tm*.8)*18-e.y)*dt;
-          e.slamCd-=dt*sl;
-          e.tele=e.slamCd<1.05;
-          if(e.slamCd<=0){
-            ring(e.x,GY-12,54,'#d9b58a');shake=Math.max(shake,ph2?5:3.5);
-            const count=ph2?3:2;
-            for(let i=0;i<count;i++)for(const dir of [-1,1])EB.push({x:e.x,y:GY-18-i*9,vx:dir*(235+i*45),vy:0,d:ph2?25:20,r:15,c:'#d9b58a',groundWave:1,life:2.8});
-            e.slamCd=ph2?3.1:4.1;
+          // Titã do Impacto: salta até a posição do jogador e finaliza com um soco no chão.
+          // O lançamento guarda o alvo no início para o salto ser legível e previsível.
+          if(e.slamT>0){
+            e.slamT=Math.max(0,e.slamT-dt);
+            const progress=clamp(1-e.slamT/.88,0,1);
+            const travel=clamp(progress/.82,0,1);
+            const eased=travel*travel*(3-2*travel);
+            e.x=e.slamStartX+(e.slamTargetX-e.slamStartX)*eased;
+            e.y=e.slamStartY-Math.sin(progress*Math.PI)*118;
+            if(e.slamT<=.18&&!e.slamHit){
+              e.slamHit=1;e.y=e.slamStartY;e.slamCd=ph2?3.1:3.8;
+              shake=Math.max(shake,ph2?13:9);
+              ring(e.x,GY-4,ph2?250:175,'#ffb347');
+              fx(e.x,GY-8,'#ffcf72',24,260);snd(65,.32,'sawtooth',.07);
+              // Ataque base: soco para baixo, com dano e alcance preservados.
+              if(Math.abs(p.x-e.x)<(ph2?145:115)&&p.y>GY-90)hurt(ph2?38:28);
+              // Segunda fase: duas ondas para cada lado, somente abaixo de 50% de vida.
+              if(ph2){
+                for(let i=0;i<2;i++)for(const dir of [-1,1]){
+                  EB.push({x:e.x,y:GY-18-i*9,vx:dir*(235+i*45),vy:0,d:25,r:15,c:'#d9b58a',groundWave:1,life:2.8});
+                }
+              }
+            }
+          }else{
+            e.slamCd-=dt*sl;
+            e.x+=(W/2+Math.sin(tm*.42)*175-e.x)*dt;
+            e.y+=(GY-112+Math.sin(tm*.8)*9-e.y)*dt*2.5;
+            if(e.slamCd<=0){
+              e.slamT=.88;e.slamHit=0;
+              e.slamStartX=e.x;e.slamStartY=e.y;
+              e.slamTargetX=target.x;
+            }
           }
+          e.tele=e.slamT>0;
         }else if(e.bossKind===4){
           // Sentinela: muralha lenta em leque, com corredores entre os projéteis.
           e.x+=(W/2+Math.sin(tm*.45)*150-e.x)*dt;e.y+=(125+Math.sin(tm*.8)*18-e.y)*dt;
@@ -1158,7 +1182,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.33';
+const GAME_VERSION='ABYSFALL v1.0.34';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
