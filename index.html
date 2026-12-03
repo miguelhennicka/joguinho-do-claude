@@ -35,7 +35,7 @@ resizeCanvas();
 window.addEventListener('resize',resizeCanvas);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const keys={},M={x:W/2,y:200,down:false},act={};
-let AC;let coopMode=false,coopRole='',coopPeer=null,coopConn=null,coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,nova:0},coopLastSend=0,coopLastSnap=0,coopSnapshotSeq=0,coopLastAppliedSeq=0,P2=null,coopPicks={host:null,guest:null},coopInterpFrom=null,coopInterpTo=null,coopInterpStart=0,coopInterpDuration=50,coopPickSentAt=0;const SETTINGS={volume:.65,sensitivity:1,screenShake:true,particles:true,damageNumbers:true,showHints:true};try{const saved=JSON.parse(localStorage.getItem('ult_settings')||'{}');SETTINGS.volume=clamp(saved.volume??.65,0,1);SETTINGS.sensitivity=clamp(saved.sensitivity??1,.5,2);for(const k of ['screenShake','particles','damageNumbers','showHints'])SETTINGS[k]=saved[k]??true}catch(e){}function saveSettings(){try{localStorage.setItem('ult_settings',JSON.stringify(SETTINGS))}catch(e){}}function resetSettings(){SETTINGS.volume=.65;SETTINGS.sensitivity=1;SETTINGS.screenShake=true;SETTINGS.particles=true;SETTINGS.damageNumbers=true;SETTINGS.showHints=true;saveSettings()}function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v*SETTINGS.volume;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let adminWaveMode=false;let AC;let coopMode=false,coopRole='',coopPeer=null,coopConn=null,coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,nova:0},coopLastSend=0,coopLastSnap=0,coopSnapshotSeq=0,coopLastAppliedSeq=0,P2=null,coopPicks={host:null,guest:null},coopInterpFrom=null,coopInterpTo=null,coopInterpStart=0,coopInterpDuration=50,coopPickSentAt=0;const SETTINGS={volume:.65,sensitivity:1,screenShake:true,particles:true,damageNumbers:true,showHints:true};try{const saved=JSON.parse(localStorage.getItem('ult_settings')||'{}');SETTINGS.volume=clamp(saved.volume??.65,0,1);SETTINGS.sensitivity=clamp(saved.sensitivity??1,.5,2);for(const k of ['screenShake','particles','damageNumbers','showHints'])SETTINGS[k]=saved[k]??true}catch(e){}function saveSettings(){try{localStorage.setItem('ult_settings',JSON.stringify(SETTINGS))}catch(e){}}function resetSettings(){SETTINGS.volume=.65;SETTINGS.sensitivity=1;SETTINGS.screenShake=true;SETTINGS.particles=true;SETTINGS.damageNumbers=true;SETTINGS.showHints=true;saveSettings()}function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v*SETTINGS.volume;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 // ===== Cartas (orientadas a dados) =====
 const RAR=[['Comum','#9aa0b4',60],['Rara','#4aa3ff',36.4],['Épica','#b36bff',13],['Lendária','#ffb23e',2]];
@@ -88,6 +88,7 @@ function recalc(){
   S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2);const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
 }
 function newRun(){
+  adminWaveMode=false;
   if(coopMode&&coopRole==='guest'){coopSend({type:'requestStart'});return}
   runTime=0;
   P2=coopMode?{x:W/2+90,y:GY,vx:0,vy:0,hp:100,max:100,fuel:100,inv:0,dash:0,dcd:0,ncd:0,cd:0,face:-1,own:{},syn:[],sh:0,dt:0,rt:5}:null;
@@ -157,7 +158,7 @@ function eshot(e,a,sp=260){const k=e.t==='boss'?e.bossKind:0;const colors=['#ff3
 function spawnBossGuards(boss,count){for(let i=0;i<count;i++){mk('flyer',0);const e=E[E.length-1],a=i*6.283/count+Math.PI/5;e.x=clamp(boss.x+Math.cos(a)*105,e.r+28,W-e.r-28);e.y=clamp(boss.y+Math.sin(a)*75,e.r+28,GY-e.r-28);e.cdA=rnd(.45,1.2);e.guardShot=1}}
 function hurt(d,target=P){
   // O administrador autenticado nunca recebe dano no personagem principal.
-  if(target===P&&window.ultIsAdmin){P.hp=P.max;P.inv=0;return}
+  if(target===P&&adminWaveMode){P.hp=P.max;P.inv=0;return}
   if(target.inv>0)return;
   if(target.sh>0){target.sh--;target.inv=.6;ring(target.x,target.y-16,40,'#9fe3ff');snd(500,.1,'sine',.04);return}
   target.hp=clamp((Number(target.hp)||0)-d,0,Math.max(1,Number(target.max)||1));target.inv=.9;shake=9;snd(110,.15,'sawtooth',.05);
@@ -165,7 +166,7 @@ function hurt(d,target=P){
   if(target.hp<=0){if(!P2||P.hp<=0&&P2.hp<=0)die();}
 }
 function die(){
-  if(window.ultIsAdmin){P.hp=P.max;return}
+  if(adminWaveMode){P.hp=P.max;return}
   scene='dead';deadT=.6;rank.push({s:score,w:wave});
   if(window.ultFirebaseSaveRun)window.ultFirebaseSaveRun(score,Math.floor(runTime));rank.sort((a,b)=>b.s-a.s);rank=rank.slice(0,5);
   try{localStorage.setItem('ult_rank',JSON.stringify(rank))}catch(e){}
@@ -178,7 +179,7 @@ function nova(){
 
 function update(dt){
   const p=P;tm+=dt;runTime+=dt;wt-=dt;
-  if(window.ultIsAdmin){P.hp=P.max;P.inv=0;}
+  if(adminWaveMode){P.hp=P.max;P.inv=0;}
   if(coopMode&&coopRole==='guest')return;
   if(P2&&coopMode){const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.ncd-=dt;P2.cd-=dt;if(coopInput.dash){if(P2.dcd<=0){P2.dcd=3*(1-S.cdr);P2.dash=.18;P2.inv=.4}coopInput.dash=0}if(coopInput.nova){if(P2.ncd<=0){P2.ncd=8*(1-S.cdr);ring(P2.x,P2.y-16,230,'#fff4b0');for(const e of E)if(!e.dead&&Math.hypot(e.x-P2.x,e.y-P2.y)<230)hurtE(e,30)}coopInput.nova=0}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;if(P2.dash>0){P2.vx=P2.face*650;P2.vy=0}else{P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt}P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const a=Math.atan2(coopInput.aimY-(P2.y-16),coopInput.aimX-P2.x);for(let i=0;i<S.shots;i++)pb(P2.x,P2.y-16,a+(i-(S.shots-1)/2)*S.spread,S.dmg,620)}}
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
@@ -494,12 +495,15 @@ function draw(){
   }
   for(const t of TX)T(t.s,t.x,t.y,t.c?20:14,t.c?'#ffd34d':'#fff','center','bold');
   // HUD
-  const hp1max=Math.max(1,Number(p.max)||1),hp1=clamp(Number(p.hp)||0,0,hp1max);bar(16,16,220,12,hp1/hp1max,'#e5484d');T('P1  '+Math.ceil(hp1)+' / '+Math.ceil(hp1max),22,42,11,'#fff');
-  if(P2){const hp2max=Math.max(1,Number(P2.max)||1),hp2=clamp(Number(P2.hp)||0,0,hp2max);bar(16,50,220,12,hp2/hp2max,'#4daeff');T('P2  '+Math.ceil(hp2)+' / '+Math.ceil(hp2max),22,76,11,'#d7efff');}
-  bar(16,86,220,7,(Number(p.fuel)||0)/100,'#6ab7ff');
-  T('Q Dash',16,111,12,p.dcd>0?'#888':'#9fe3ff');T('E Explosão',90,111,12,p.ncd>0?'#888':'#ffd98a');
-  if(p.dcd>0)T(p.dcd.toFixed(1),55,111,12,'#888');if(p.ncd>0)T(p.ncd.toFixed(1),165,111,12,'#888');
-  T('Onda '+wave,W-16,28,20,'#fff','right','bold');T('Pontos '+score,W-16,50,14,'#ddd','right');T('Abates '+kills,W-16,68,12,'#bbb','right');if(scene=='play'){}if(SETTINGS.showHints)T('ESC: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
+  // HUD compacto e agrupado no topo, mantendo todas as informações próximas.
+  const hx=Math.max(14,W/2-245),rx=Math.min(W-14,W/2+245);
+  const hp1max=Math.max(1,Number(p.max)||1),hp1=clamp(Number(p.hp)||0,0,hp1max);
+  bar(hx,18,170,11,hp1/hp1max,'#e5484d');T('P1  '+Math.ceil(hp1)+'/'+Math.ceil(hp1max),hx,45,11,'#fff');
+  if(P2){const hp2max=Math.max(1,Number(P2.max)||1),hp2=clamp(Number(P2.hp)||0,0,hp2max);bar(hx,54,170,9,hp2/hp2max,'#4daeff');T('P2  '+Math.ceil(hp2)+'/'+Math.ceil(hp2max),hx,78,10,'#d7efff');}
+  bar(hx+184,18,82,7,(Number(p.fuel)||0)/100,'#6ab7ff');
+  T('Q Dash',hx+184,42,11,p.dcd>0?'#888':'#9fe3ff');T('E Explosão',hx+184,61,11,p.ncd>0?'#888':'#ffd98a');
+  if(p.dcd>0)T(p.dcd.toFixed(1),hx+228,42,10,'#888');if(p.ncd>0)T(p.ncd.toFixed(1),hx+252,61,10,'#888');
+  T('ONDA '+wave,rx,24,17,'#fff','right','bold');T('Pontos '+score+'  •  Abates '+kills,rx,49,11,'#ddd','right');if(scene=='play'){}if(SETTINGS.showHints)T('ESC: pausar  •  Q: dash  •  E: explosão',W/2,H-12,11,'#c5c2da','center');
   const boss=E.find(e=>e.t=='boss');if(boss){const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','DEVORADOR DE ALMAS','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','TITÃ DO IMPACTO'];bar(W/2-200,16,400,10,boss.hp/boss.mhp,['#ff3b6b','#4be7ff','#d0a2ff','#7dffb3','#ffb347','#ff5de4','#ff9d42'][((boss.bossKind||1)-1)%7]);X.save();const bossName=names[((boss.bossKind||1)-1)%6];X.globalAlpha=1;X.shadowBlur=0;X.font='bold 14px system-ui,sans-serif';X.textAlign='center';X.textBaseline='middle';const bossNameW=Math.min(520,X.measureText(bossName).width+28);X.fillStyle='#090914dd';panel(W/2-bossNameW/2,31,bossNameW,25,7);X.fill();X.strokeStyle='#ffffff55';X.lineWidth=1;panel(W/2-bossNameW/2,31,bossNameW,25,7);X.stroke();X.fillStyle='#fff';X.fillText(bossName,W/2,43.5);X.restore()}
   if(scene=='play'&&wt>0)T('ONDA '+wave,W/2,200,48,'#ffffffcc','center','bold');
   // telas
@@ -545,7 +549,7 @@ cv.addEventListener('pointerdown',e=>{
   pos(e);AC&&AC.resume&&AC.resume();
   if(e.button==2){if(coopMode&&coopRole==='guest')coopInput.nova=1;else act.nova=1;return}
   M.down=true;if(coopMode&&coopRole==='guest'){coopInput.fire=true;coopInput.aimX=M.x;coopInput.aimY=M.y}
-  if(scene=='menu'){if(M.y>=373&&M.y<=409){window.openUltRank?.();M.down=false;return}if(M.y>=416&&M.y<=452){scene='options';M.down=false;return}if(M.y>=459&&M.y<=495){window.openUltCoop?.();M.down=false;return}if(M.y>=330&&M.y<=366){newRun();return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){const chosen=Number(prompt('ADMINISTRADOR — iniciar em qual onda? (1 a 5000)'));if(Number.isInteger(chosen)&&chosen>=1&&chosen<=5000){newRun();wave=chosen-1;Q=[];next()}}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){scene='play';M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
+  if(scene=='menu'){if(M.y>=373&&M.y<=409){window.openUltRank?.();M.down=false;return}if(M.y>=416&&M.y<=452){scene='options';M.down=false;return}if(M.y>=459&&M.y<=495){window.openUltCoop?.();M.down=false;return}if(M.y>=330&&M.y<=366){newRun();return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){const chosen=Number(prompt('ADMINISTRADOR — iniciar em qual onda? (1 a 5000)'));if(Number.isInteger(chosen)&&chosen>=1&&chosen<=5000){newRun();adminWaveMode=true;wave=chosen-1;Q=[];next()}}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){scene='play';M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
   else if(scene=='cards'){
     offer.forEach((cd,i)=>{const x=cardX(i);if(M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH)pick(i)});
     if(M.x>W/2-90&&M.x<W/2+90&&M.y>H-150&&M.y<H-116)reroll();
