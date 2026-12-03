@@ -240,9 +240,9 @@ const ABYS_ITEMS=[
  {id:'arcane_pendant',tab:'Acessórios',name:'Pingente Arcano',desc:'Reduz em 8% a recarga da habilidade equipada.',price:700,kind:'accessory',bonus:'cdr',sigil:'✧'},
  {id:'shadow_boots',tab:'Acessórios',name:'Botas Sombrias',desc:'Aumenta a velocidade em 6%.',price:650,kind:'accessory',bonus:'speed',sigil:'⋰'},
  {id:'regen_relic',tab:'Acessórios',name:'Relíquia da Regeneração',desc:'Adiciona 0,5 de regeneração por segundo.',price:800,kind:'accessory',bonus:'regen',sigil:'✚'},
- {id:'skin_ghost',tab:'Skins',name:'Cavaleiro Espectral',desc:'Aparência alternativa equipável para o personagem principal.',price:1000,kind:'skin',sigil:'♜'},
- {id:'skin_corrupt',tab:'Skins',name:'Guardião Corrompido',desc:'Aparência alternativa equipável para o personagem principal.',price:900,kind:'skin',sigil:'♟'},
- {id:'skin_crystal',tab:'Skins',name:'Criatura Cristalina',desc:'Aparência cristalina equipável para o personagem principal.',price:1100,kind:'skin',sigil:'◇'},
+ {id:'skin_ghost',tab:'Skins',name:'Olhos Rubros',desc:'O mago mantém a roupa original; ganha olhos vermelhos e pequenos detalhes carmesins no capuz.',price:1000,kind:'skin',sigil:'◉'},
+ {id:'skin_corrupt',tab:'Skins',name:'Bolsa de Explorador',desc:'O mago mantém a aparência original e recebe uma bolsa lateral marrom com alça e fivela.',price:900,kind:'skin',sigil:'▣'},
+ {id:'skin_crystal',tab:'Skins',name:'Relógio Arcano',desc:'O mago mantém a aparência original e recebe um relógio dourado no pulso, com mostrador azul.',price:1100,kind:'skin',sigil:'◷'},
  {id:'trail_void',tab:'Efeitos',name:'Rastro do Vazio',desc:'Efeito visual cosmético para movimentação.',price:550,kind:'effect',sigil:'〰'},
  {id:'shot_arcane',tab:'Efeitos',name:'Projétil Arcano',desc:'Efeito visual cosmético para os projéteis.',price:650,kind:'effect',sigil:'✦'}
 ];
@@ -1174,10 +1174,31 @@ function drawHero(p){
   const frameW=img.naturalWidth/anim.frames;
   const frameH=img.naturalHeight;
   const skin=ABYS_PROFILE.equippedSkin;
-  X.filter=skin==='skin_ghost'?'grayscale(.72) sepia(.18) hue-rotate(165deg) saturate(1.35)':skin==='skin_corrupt'?'sepia(.55) hue-rotate(285deg) saturate(1.8) contrast(1.08)':skin==='skin_crystal'?'hue-rotate(145deg) saturate(2.1) brightness(1.12)':'none';
-  X.drawImage(img,frame*frameW,0,frameW,frameH,-frameW*scale/2,-141*scale,frameW*scale,frameH*scale);
+  // A roupa e as cores-base do mago permanecem intactas. Cada visual adiciona
+  // detalhes pixelados próprios sobre a spritesheet, sem aplicar filtro global.
   X.filter='none';
-  if(skin){X.globalAlpha=.72;X.fillStyle=skin==='skin_ghost'?'#8bdcff':skin==='skin_corrupt'?'#e34d83':'#72efff';X.fillRect(-3,-105,6,3);X.fillRect(-2,-96,4,2);X.globalAlpha=1}
+  X.drawImage(img,frame*frameW,0,frameW,frameH,-frameW*scale/2,-141*scale,frameW*scale,frameH*scale);
+  if(skin==='skin_ghost'){
+    // Olhos rubros e dois pequenos pixels carmesins na faixa do capuz.
+    X.fillStyle='#4b101d';X.fillRect(-5.5,-82,4,3);X.fillRect(1.5,-82,4,3);
+    X.fillStyle='#ff334f';X.fillRect(-4.5,-82,2,2);X.fillRect(2.5,-82,2,2);
+    X.fillStyle='#7c2037';X.fillRect(-7,-96,3,2);X.fillRect(5,-96,3,2);
+    X.fillStyle='#ff6478';X.fillRect(-4,-98,2,2);
+  }else if(skin==='skin_corrupt'){
+    // Bolsa lateral: corpo, aba, fivela e alça em pixels de alto contraste.
+    X.fillStyle='#24170f';X.fillRect(-19,-59,13,17);
+    X.fillStyle='#80502b';X.fillRect(-18,-58,11,14);
+    X.fillStyle='#b77a3d';X.fillRect(-17,-57,8,3);X.fillRect(-17,-48,9,2);
+    X.fillStyle='#d7b66d';X.fillRect(-14,-53,4,4);X.fillStyle='#35251a';X.fillRect(-13,-52,2,2);
+    X.strokeStyle='#5c3927';X.lineWidth=2;X.beginPath();X.moveTo(-17,-58);X.lineTo(-8,-72);X.stroke();
+  }else if(skin==='skin_crystal'){
+    // Relógio de pulso dourado com mostrador azul e ponteiros claros.
+    X.fillStyle='#49321a';X.fillRect(10,-48,8,11);
+    X.fillStyle='#d7a94e';X.fillRect(9,-47,9,8);X.fillRect(11,-49,5,2);
+    X.fillStyle='#152b46';X.fillRect(11,-45,5,4);
+    X.fillStyle='#83eaff';X.fillRect(13,-44,1,2);X.fillRect(13,-44,2,1);
+    X.fillStyle='#fff0b0';X.fillRect(12,-45,1,2);
+  }
   X.shadowBlur=0;
   if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-45,48,0,7);X.stroke()}
   X.restore();
@@ -1381,7 +1402,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.47';
+const GAME_VERSION='ABYSFALL v1.0.48';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
