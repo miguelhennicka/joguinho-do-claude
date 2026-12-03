@@ -112,13 +112,13 @@ As ondas de chefe não recebem a fila normal de inimigos, mas o próprio chefe i
 
 ## Chefes
 
-Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila normal de inimigos: o chefe é o principal confronto. O jogo possui **seis chefes regulares**, em rotação contínua. A onda 15 não possui um chefe especial: nela aparece o terceiro chefe da rotação, o Devorador de Almas.
+Uma onda de chefe acontece a cada cinco ondas. Nessas ondas, não há fila normal de inimigos: o chefe é o principal confronto. O jogo possui **seis chefes regulares**, em rotação contínua. A onda 15 apresenta o Titã do Impacto como o terceiro chefe regular da rotação. Ele não é classificado como chefe especial.
 
 ### Rotação e padrões de ataque
 
 1. ![Aracnídeo do Vazio](images/encounters/arachnideo.svg) **Aracnídeo do Vazio** — ondas 5, 35, 65... Dispara leques largos de projéteis em direção ao jogador. Na segunda fase, aumenta a quantidade de disparos e acrescenta uma salva complementar mais aberta. Procure atravessar as brechas do leque em vez de fugir sempre na mesma direção.
 2. ![Oráculo de Gelo](images/encounters/oraculo.svg) **Oráculo de Gelo** — ondas 10, 40, 70... Cria anéis de projéteis que giram enquanto avançam, formando padrões circulares ao redor da arena. Na segunda fase, os anéis ficam mais densos e são combinados com disparos radiais. Observe a rotação e atravesse os espaços entre os projéteis.
-3. ![Devorador de Almas](images/encounters/devorador.svg) **Devorador de Almas** — ondas 15, 45, 75... Ataca com três lanças rápidas direcionadas à posição do jogador. Na segunda fase, as lanças ficam mais velozes e são acompanhadas por dois disparos centrais adicionais. Mudar de direção depois que o chefe começa a mirar ajuda a evitar a sequência.
+3. **Titã do Impacto** — ondas 15, 45, 75... É um chefe regular da rotação, não um chefe especial. Ele se desloca pela arena e prepara um salto curto antes de golpear o chão. O impacto lança duas ondas de choque laterais; abaixo de 50% de vida, lança três ondas por lado e repete o golpe mais rapidamente. Observe a preparação e pule sobre as ondas que avançam rente ao chão.
 4. ![Sentinela Verde](images/encounters/sentinela.svg) **Sentinela Verde** — ondas 20, 50, 80... Lança uma muralha de projéteis lentos em leque, criando corredores de passagem. Na segunda fase, a muralha tem mais projéteis e aparece com maior frequência. Identifique um corredor seguro antes de avançar.
 5. ![Astral, o Cometa](images/encounters/astral.svg) **Astral, o Cometa** — ondas 25, 55, 85... Dispara uma chuva orbital em espiral e uma segunda órbita cruzada. Na segunda fase, as duas órbitas ficam mais densas e rápidas. Evite ficar parado no centro do padrão.
 6. ![Serafim da Ruína](images/encounters/serafim.svg) **Serafim da Ruína** — ondas 30, 60, 90... Prepara uma investida veloz na direção do jogador. Ao terminar a investida, dispara uma formação transversal de projéteis. Na segunda fase, a investida dura mais e a formação final ganha mais disparos. Espere a direção da investida ser definida e saia da trajetória.
@@ -145,6 +145,10 @@ O **Arauto da Seca** é um chefe especial de ondas avançadas. Sua primeira apar
 - Todos os chefes entram em uma segunda fase ao chegar a 50% da vida, intensificando seu próprio padrão de ataque.
 - Cada chefe tem um padrão de ataque e uma estratégia de esquiva diferentes.
 - Ao derrotar um chefe, o jogador recebe uma rolagem extra de cartas e bônus de pontuação.
+
+## Ferramentas administrativas
+
+Na tela **Opções**, a conta administradora possui o botão **ADMIN · TESTAR CARTAS**. Ele abre uma área separada com todas as cartas do jogo, organizadas em páginas. Selecione uma carta para iniciar uma partida de teste com ela já aplicada ao personagem. O modo administrativo mantém o personagem protegido contra dano para facilitar a avaliação da habilidade. A ferramenta é restrita à conta administradora autenticada.
 
 ## Pontuação e recordes
 
