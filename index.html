@@ -18,7 +18,7 @@ p{display:none!important}
 #abys-mobile-controls .mc-cluster{display:flex;gap:11px;align-items:flex-end;pointer-events:auto}
 #abys-mobile-controls button{width:84px;height:84px;border:2px solid #c0addf;border-radius:22px;background:rgba(15,14,29,.92);color:#fff;font:700 27px Arial,sans-serif;box-shadow:0 6px 20px #000b;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #abys-mobile-controls button.mc-wide{width:96px;height:96px;border-radius:50%;background:rgba(92,59,145,.94);font-size:18px}
-#abys-mobile-controls button:active{background:rgba(130,94,190,.95);transform:scale(.96)}
+#abys-mobile-controls button:active{background:rgba(130,94,190,.95);transform:scale(.96)}#abys-mobile-controls [data-mobile-action="revive"]{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));width:88px;height:42px;border-radius:12px;font-size:12px;background:rgba(35,94,68,.94);transform:translateX(-50%)}#abys-mobile-controls [data-mobile-action="revive"]:active{transform:translateX(-50%) scale(.96)}
 @media (pointer:coarse){#abys-mobile-controls{display:flex}}
 @media (pointer:coarse), (max-width:760px){
 #abys-mobile-wiki{font-size:10px;padding:7px 9px;right:max(9px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -34,7 +34,7 @@ p{display:none!important}
 #abys-skill-console{padding:10px!important}
 }
 @media (max-width:420px){#abys-mobile-controls{padding:0 8px}#abys-mobile-controls .mc-cluster{gap:6px}#abys-mobile-controls button{width:72px;height:72px;font-size:25px}#abys-mobile-controls button.mc-wide{width:82px;height:82px;font-size:15px}}
-@media (orientation:landscape) and (max-height:500px){#abys-mobile-controls{padding:0 10px;inset:auto 0 max(8px,env(safe-area-inset-bottom))}#abys-mobile-controls .mc-cluster{gap:7px}#abys-mobile-controls button{width:66px;height:66px;font-size:23px}#abys-mobile-controls button.mc-wide{width:76px;height:76px;font-size:14px}}
+@media (orientation:landscape) and (max-height:500px){#abys-mobile-controls [data-mobile-action="revive"]{bottom:calc(76px + env(safe-area-inset-bottom));height:36px}#abys-mobile-controls{padding:0 10px;inset:auto 0 max(8px,env(safe-area-inset-bottom))}#abys-mobile-controls .mc-cluster{gap:7px}#abys-mobile-controls button{width:66px;height:66px;font-size:23px}#abys-mobile-controls button.mc-wide{width:76px;height:76px;font-size:14px}}
 </style></head><body>
 
 <a id="abys-mobile-wiki" href="https://miguelhennicka.github.io/joguinho-do-claude/wiki.html" target="_blank" rel="noopener noreferrer" aria-label="Abrir Wiki do jogo em nova aba">
@@ -179,7 +179,7 @@ if(mobileControls){
   el.addEventListener('lostpointercapture',()=>releaseMobile(el));
  });
 }
-let adminWaveMode=false,adminCardPage=0;let AC;let coopMode=false,coopRole='',coopPeer=null,coopConn=null,coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,blastSeq:0,blastPending:0},coopLastSend=0,coopLastSnap=0,coopSnapshotSeq=0,coopLastAppliedSeq=0,P2=null,coopPicks={host:null,guest:null},coopInterpFrom=null,coopInterpTo=null,coopInterpStart=0,coopInterpDuration=85,coopPickSentAt=0;const SETTINGS={volume:.65,sensitivity:1,screenShake:true,particles:true,damageNumbers:true,showHints:true};try{const saved=JSON.parse(localStorage.getItem('ult_settings')||'{}');SETTINGS.volume=clamp(saved.volume??.65,0,1);SETTINGS.sensitivity=clamp(saved.sensitivity??1,.5,2);for(const k of ['screenShake','particles','damageNumbers','showHints'])SETTINGS[k]=saved[k]??true}catch(e){}function saveSettings(){try{localStorage.setItem('ult_settings',JSON.stringify(SETTINGS))}catch(e){}}function resetSettings(){SETTINGS.volume=.65;SETTINGS.sensitivity=1;SETTINGS.screenShake=true;SETTINGS.particles=true;SETTINGS.damageNumbers=true;SETTINGS.showHints=true;saveSettings()}function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v*SETTINGS.volume;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let adminWaveMode=false,adminCardPage=0;let AC;let coopEntitySeq=0;let coopMode=false,coopRole='',coopPeer=null,coopConn=null,coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,blastSeq:0,blastPending:0},coopLastSend=0,coopLastSnap=0,coopSnapshotSeq=0,coopLastAppliedSeq=0,P2=null,coopPicks={host:null,guest:null},coopInterpFrom=null,coopInterpTo=null,coopInterpStart=0,coopInterpDuration=85,coopPickSentAt=0;const SETTINGS={volume:.65,sensitivity:1,screenShake:true,particles:true,damageNumbers:true,showHints:true};try{const saved=JSON.parse(localStorage.getItem('ult_settings')||'{}');SETTINGS.volume=clamp(saved.volume??.65,0,1);SETTINGS.sensitivity=clamp(saved.sensitivity??1,.5,2);for(const k of ['screenShake','particles','damageNumbers','showHints'])SETTINGS[k]=saved[k]??true}catch(e){}function saveSettings(){try{localStorage.setItem('ult_settings',JSON.stringify(SETTINGS))}catch(e){}}function resetSettings(){SETTINGS.volume=.65;SETTINGS.sensitivity=1;SETTINGS.screenShake=true;SETTINGS.particles=true;SETTINGS.damageNumbers=true;SETTINGS.showHints=true;saveSettings()}function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v*SETTINGS.volume;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 // ===== Cartas (orientadas a dados) =====
 const RAR=[['Comum','#9aa0b4',60],['Rara','#4aa3ff',36.4],['Épica','#b36bff',13],['Lendária','#ffb23e',2]];
@@ -238,7 +238,7 @@ function recalc(){
 function newRun(){
   freeMode=false;skillConsolePaused=false;closeSkillConsole();adminWaveMode=false;
   if(coopMode&&coopRole==='guest'){coopSend({type:'requestStart'});return}
-  runTime=0;
+  runTime=0;coopEntitySeq=0;
   P2=coopMode?{x:W/2+90,y:GY,vx:0,vy:0,hp:100,max:100,fuel:100,inv:0,dash:0,dcd:0,blastCooldown:0,cd:0,face:-1,own:{},syn:[],sh:0,dt:0,rt:5}:null;
   P={x:W/2,y:GY,vx:0,vy:0,hp:0,max:0,fuel:100,inv:0,dash:0,dcd:0,blastCooldown:0,cd:0,face:1,own:{},syn:[],sh:0,dt:0,rt:5};
   recalc();if(P2){P2.max=P.max;P2.hp=P2.max}E=[];B=[];EB=[];FX=[];TX=[];wave=0;score=0;kills=0;tm=0;rolls=3;next();
@@ -311,7 +311,7 @@ function kill(e){
 }
 function mk(t,elite,kind=1){
   const D=TY[t],sc=Math.pow(1+.16*wave,1.18),left=Math.random()<.5,coopHp=coopMode?1.7:1,coopDmg=coopMode?1.35:1,coopSpeed=coopMode?1.08:1;
-  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9*coopSpeed,dmg:D.d*(t==='boss'&&wave>=20?1.18:.8)*(coopMode?2:1)*coopDmg,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6*(wave>=20?1.4:1):.64)*(coopMode?2:1)*coopHp,burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,artBirth:tm,chargeT:0,chargeA:0,sealCd:rnd(2.2,3.4),slamT:0,slamCd:2.2,slamHit:0,ph:rnd(0,6),minionsSpawned:0};
+  const margin=D.r+28;const e={netId:++coopEntitySeq,t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9*coopSpeed,dmg:D.d*(t==='boss'&&wave>=20?1.18:.8)*(coopMode?2:1)*coopDmg,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6*(wave>=20?1.4:1):.64)*(coopMode?2:1)*coopHp,burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,artBirth:tm,chargeT:0,chargeA:0,sealCd:rnd(2.2,3.4),slamT:0,slamCd:2.2,slamHit:0,ph:rnd(0,6),minionsSpawned:0};
   e.hp=e.mhp;if(elite){e.r*=1.25;e.dmg*=1.3}
   e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28;e.bossExtraCd=rnd(3.8,5.4)}E.push(e);if(t==='boss')spawnBossGuards(e,coopMode?8:3);
 }
@@ -1636,9 +1636,9 @@ async function coopCreate(){const st=document.getElementById('coop-status');st.t
 async function coopJoin(code){const st=document.getElementById('coop-status');if(!/^[A-Z0-9]{6}$/.test(code)){st.textContent='Digite um código de 6 caracteres.';return}st.textContent='Conectando...';try{const Peer=await coopLoadPeer();coopReset();coopMode=true;coopRole='guest';coopPeer=new Peer();coopPeer.on('open',()=>{coopConn=coopPeer.connect('ultserafim-'+code.toLowerCase(),{reliable:false});coopConn.on('open',()=>{st.textContent='Conectado! Aguardando o líder iniciar...';const line=document.querySelector('#coop-panel .coop-line');if(line)line.style.display='none';const join=document.getElementById('coop-join');if(join)join.style.display='none';const create=document.getElementById('coop-create');if(create)create.style.display='none';});coopConn.on('data',coopGuestMessage);coopConn.on('close',()=>{st.textContent='Conexão encerrada. Volte ao menu para criar ou entrar em outra sala.';coopHide();coopMode=false;coopRole='';P2=null;scene='menu'})});coopPeer.on('error',e=>st.textContent='Não foi possível entrar: '+e.type)}catch(e){st.textContent=e.message}}
 function coopHostMessage(m){if(!m||typeof m!=='object')return;if(m.type==='input'){const k=m.keys&&typeof m.keys==='object'?m.keys:{},seq=Number.isSafeInteger(m.blastSeq)?m.blastSeq:0,pending=seq>coopLastBlastSeq;coopInput.keys={a:!!k.a,d:!!k.d,w:!!k.w,' ':!!k[' '],arrowleft:!!k.arrowleft,arrowright:!!k.arrowright,arrowup:!!k.arrowup,f:!!k.f};coopInput.fire=!!m.fire;coopInput.aimX=Number.isFinite(m.aimX)?clamp(m.aimX,0,W):W/2;coopInput.aimY=Number.isFinite(m.aimY)?clamp(m.aimY,0,H):200;coopInput.dash=!!m.dash;if(pending){coopLastBlastSeq=seq;coopInput.blastPending=1}return}if(m.type==='requestStart'&&scene==='menu'){coopHide();newRun();coopSend({type:'start'})}if(m.type==='pick'&&scene==='cards'&&Number.isInteger(m.index)&&m.index>=0&&m.index<offer.length&&coopPicks.guest===null){coopPicks={...coopPicks,guest:m.index};coopTryFinishPicks()}}
 function coopMergeEntities(current,incoming,projectiles=false){
-  const next=[];
+  const next=[],byId=new Map();if(!projectiles)for(const old of current)if(old.netId!==undefined)byId.set(old.netId,old);
   for(let i=0;i<incoming.length;i++){
-    const src=incoming[i],obj=current[i]||{},sx=Number.isFinite(obj.x)?obj.x:src.x,sy=Number.isFinite(obj.y)?obj.y:src.y;
+    const src=incoming[i],obj=(!projectiles&&src.netId!==undefined?byId.get(src.netId):current[i])||{},sx=Number.isFinite(obj.x)?obj.x:src.x,sy=Number.isFinite(obj.y)?obj.y;
     for(const key of Object.keys(obj))if(!(key in src)&&!['_sx','_sy','_tx','_ty','h'].includes(key))delete obj[key];
     Object.assign(obj,src);obj._sx=sx;obj._sy=sy;obj._tx=src.x;obj._ty=src.y;obj.x=sx;obj.y=sy;if(projectiles)obj.h=new Set();next.push(obj)
   }
