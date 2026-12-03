@@ -242,9 +242,20 @@ const ABYS_ITEMS=[
  {id:'regen_relic',tab:'Acessórios',name:'Relíquia da Regeneração',desc:'Adiciona 0,5 de regeneração por segundo.',price:800,kind:'accessory',bonus:'regen',sigil:'✚'},
  {id:'skin_ghost',tab:'Skins',name:'Olhos Rubros',desc:'O mago mantém a roupa original; ganha olhos vermelhos e pequenos detalhes carmesins no capuz.',price:1000,kind:'skin',sigil:'◉'},
  {id:'skin_corrupt',tab:'Skins',name:'Bolsa de Explorador',desc:'O mago mantém a aparência original e recebe uma bolsa lateral marrom com alça e fivela.',price:900,kind:'skin',sigil:'▣'},
- {id:'skin_crystal',tab:'Skins',name:'Relógio Arcano',desc:'O mago mantém a aparência original e recebe um relógio dourado no pulso, com mostrador azul.',price:1100,kind:'skin',sigil:'◷'},
- {id:'trail_void',tab:'Efeitos',name:'Rastro do Vazio',desc:'Efeito visual cosmético para movimentação.',price:550,kind:'effect',sigil:'〰'},
- {id:'shot_arcane',tab:'Efeitos',name:'Projétil Arcano',desc:'Efeito visual cosmético para os projéteis.',price:650,kind:'effect',sigil:'✦'}
+ {id:'skin_crystal',tab:'Skins',name:'Relógio Arcano',desc:'Relógio dourado no pulso, com mostrador azul.',price:1100,kind:'skin',sigil:'◷'},
+ {id:'skin_lunar',tab:'Skins',name:'Capuz Lunar',desc:'Lua crescente prateada e pequenas estrelas aplicadas ao capuz.',price:1250,kind:'skin',sigil:'☾'},
+ {id:'skin_ruby',tab:'Skins',name:'Amuleto Rubi',desc:'Colar com pedra rubi no peito e detalhes vermelhos no traje.',price:1300,kind:'skin',sigil:'◆'},
+ {id:'skin_runes',tab:'Skins',name:'Luvas Rúnicas',desc:'Runas azul-violeta aplicadas aos punhos e às luvas.',price:1350,kind:'skin',sigil:'✧'},
+ {id:'trail_void',tab:'Efeitos',name:'Passos Etéreos',desc:'Partículas violetas surgem junto aos pés durante a caminhada.',price:550,kind:'effect',sigil:'〰'},
+ {id:'walk_stars',tab:'Efeitos',name:'Passos Estelares',desc:'Estrelas pixeladas aparecem brevemente sob os passos.',price:650,kind:'effect',sigil:'✧'},
+ {id:'walk_arcane',tab:'Efeitos',name:'Rastro Arcano',desc:'Fragmentos mágicos discretos acompanham o deslocamento.',price:700,kind:'effect',sigil:'⋰'},
+ {id:'shot_arcane',tab:'Efeitos',name:'Disparo Astral',desc:'Projéteis com núcleo azul-claro e partículas luminosas.',price:650,kind:'effect',sigil:'✦'},
+ {id:'shot_shadow',tab:'Efeitos',name:'Chama Sombria',desc:'Projéteis com rastro violeta e fragmentos escuros.',price:750,kind:'effect',sigil:'◈'},
+ {id:'shot_electric',tab:'Efeitos',name:'Energia Elétrica',desc:'Projéteis com pequenas descargas elétricas.',price:850,kind:'effect',sigil:'ϟ'},
+ {id:'impact_burst',tab:'Efeitos',name:'Impacto Prismático',desc:'Pequeno estouro de partículas no ponto de impacto.',price:650,kind:'effect',sigil:'✹'},
+ {id:'impact_ring',tab:'Efeitos',name:'Anel de Impacto',desc:'Anel de energia que se expande e desaparece no impacto.',price:700,kind:'effect',sigil:'◎'},
+ {id:'impact_spark',tab:'Efeitos',name:'Faíscas Rúnicas',desc:'Faíscas azul-violeta no ponto de impacto.',price:750,kind:'effect',sigil:'⁕'},
+ {id:'damage_crimson',tab:'Efeitos',name:'Sinal Carmesim',desc:'Contorno vermelho discreto e partículas ao receber dano.',price:800,kind:'effect',sigil:'♥'}
 ];
 function loadAbysProfile(){
  let p;try{p=JSON.parse(localStorage.getItem(ABYS_PROFILE_KEY)||'null')}catch(e){}
@@ -284,8 +295,8 @@ function purchaseAbysItem(id){
  ABYS_PROFILE.purchases.push({id,price:item.price,at:Date.now()});saveAbysProfile();return {ok:true};
 }
 function equipAbysSkill(id){if(!['blast','dash','chain'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
-function equipAbysEffect(id){if(!['trail_void','shot_arcane'].includes(id)||!ABYS_PROFILE.effects.includes(id))return false;const a=ABYS_PROFILE.equippedEffects,i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);saveAbysProfile();return true}
-function equipAbysSkin(id){if(!['skin_ghost','skin_corrupt','skin_crystal'].includes(id)||!ABYS_PROFILE.skins.includes(id))return false;ABYS_PROFILE.equippedSkin=ABYS_PROFILE.equippedSkin===id?'':id;saveAbysProfile();return true}
+function equipAbysEffect(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='effect')||!ABYS_PROFILE.effects.includes(id))return false;const a=ABYS_PROFILE.equippedEffects,i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);saveAbysProfile();return true}
+function equipAbysSkin(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='skin')||!ABYS_PROFILE.skins.includes(id))return false;ABYS_PROFILE.equippedSkin=ABYS_PROFILE.equippedSkin===id?'':id;saveAbysProfile();return true}
 function selectAbysClass(id){if(!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.selectedClass=id;saveAbysProfile();return true}
 function toggleAbysAccessory(id){
  if(!ABYS_PROFILE.accessories.includes(id))return false;
@@ -387,7 +398,8 @@ function summonSidePosition(p,i,spacing=34,base=58){const side=i%2===0?-1:1,rank
 function pb(x,y,a,d,sp,o={}){  sp*=S.projSpeed||1;
   if(B.length>700)return;
   const cr=Math.random()<S.crit;d*=cr?S.cm:1;if(P.hp/P.max<.4)d*=1+S.low;
-  B.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,pi:S.pierce,bn:S.bounce,l:1.6,h:new Set(),cr,sp:o.sp,storeEffect:ABYS_PROFILE.equippedEffects.includes('shot_arcane')});
+  const equipped=ABYS_PROFILE.equippedEffects,visualEffect=['shot_electric','shot_shadow','shot_arcane'].find(id=>equipped.includes(id))||'';
+  B.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,pi:S.pierce,bn:S.bounce,l:1.6,h:new Set(),cr,sp:o.sp,visualEffect,storeEffect:!!visualEffect});
 }
 function fx(x,y,col,n=8,sp=160){if(!SETTINGS.particles)return;for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(30,sp);FX.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.7),c:col})}}
 function ring(x,y,mr,col){FX.push({ring:1,x,y,r:10,mr,l:.35,c:col})}
@@ -437,6 +449,7 @@ function hurt(d,target=P){
   if(target.inv>0)return;
   if(target.sh>0){target.sh--;target.inv=.6;ring(target.x,target.y-16,40,'#9fe3ff');snd(500,.1,'sine',.04);return}
   target.hp=clamp((Number(target.hp)||0)-d,0,Math.max(1,Number(target.max)||1));target.inv=.9;shake=9;snd(110,.15,'sawtooth',.05);
+  if(target===P&&ABYS_PROFILE.equippedEffects.includes('damage_crimson')){FX.push({ring:1,x:target.x,y:target.y-30,r:18,mr:48,l:.28,c:'#ff536b'});for(let i=0;i<7;i++)FX.push({x:target.x+rnd(-13,13),y:target.y-rnd(15,65),vx:rnd(-45,45),vy:rnd(-65,-18),l:.28,c:'#ff536b',pixel:1})}
   if(S.thorns)for(const e of E)if(!e.dead&&Math.hypot(e.x-target.x,e.y-target.y)<100)hurtE(e,S.thorns*S.dmg/10);
   if(target.hp<=0){if(!P2||P.hp<=0&&P2.hp<=0)die();}
 }
@@ -512,7 +525,7 @@ function update(dt){
   if(act.sacredBlast){act.sacredBlast=0;performSacredBlast(P)}
   const jump=P.hp>0&&(keys.w||keys[' ']||keys.arrowup),gr=p.y>=GY;
   p.vx=ax*S.spd;
-  if(ABYS_PROFILE.equippedEffects.includes('trail_void')&&Math.abs(p.vx)>25&&Math.random()<dt*24)FX.push({x:p.x-rnd(-5,5),y:p.y-rnd(8,32),vx:-p.vx*.08,vy:rnd(-16,10),l:.32,c:'#a987ed'});
+  if(ABYS_PROFILE.equippedEffects.some(id=>['trail_void','walk_stars','walk_arcane'].includes(id))&&Math.abs(p.vx)>25&&Math.random()<dt*20){const wid=ABYS_PROFILE.equippedEffects.includes('walk_stars')?'walk_stars':ABYS_PROFILE.equippedEffects.includes('walk_arcane')?'walk_arcane':'trail_void';FX.push({x:p.x-rnd(5,13),y:p.y-rnd(1,5),vx:-p.vx*.07,vy:rnd(-22,-8),l:.38,c:wid==='walk_stars'?'#ffe6a1':wid==='walk_arcane'?'#76dfff':'#a987ed',star:wid==='walk_stars',pixel:1})}
   if(jump&&gr)p.vy=-430;
   p.vy+=900*dt;
   p.x=clamp(p.x+p.vx*dt,52,W-52);p.y+=p.vy*dt;if(p.y>=GY){p.y=GY;p.vy=0}if(p.y<30){p.y=30;p.vy=0}
@@ -573,7 +586,7 @@ function update(dt){
     if(b.bn>0&&(b.x<0||b.x>W||b.y>GY)){if(b.x<0||b.x>W){b.vx*=-1;b.x=clamp(b.x,0,W)}else{b.vy*=-1;b.y=GY}b.bn--;b.h.clear()}
     else if(b.x<-20||b.x>W+20||b.y>GY+5||b.y<-60)b.dead=1;
     if(b.l<=0)b.dead=1;
-    if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){hurtE(e,b.d,false,false);e.stun=Math.max(e.stun||0,1);ring(e.x,e.y,34,'#8df5ff');fx(e.x,e.y,'#8df5ff',10,90)}else hitE(e,b);FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8df5ff':'#8deaff'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
+    if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){hurtE(e,b.d,false,false);e.stun=Math.max(e.stun||0,1);ring(e.x,e.y,34,'#8df5ff');fx(e.x,e.y,'#8df5ff',10,90)}else hitE(e,b);FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8df5ff':'#8deaff',style:ABYS_PROFILE.equippedEffects.includes('impact_ring')?'ring':ABYS_PROFILE.equippedEffects.includes('impact_spark')?'spark':'burst'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
   }
   B=B.filter(b=>!b.dead);
   // inimigos
@@ -1097,7 +1110,7 @@ function drawHeroFallback(p){
   X.globalAlpha=.18;X.fillStyle='#9d82ff';X.beginPath();X.ellipse(0,-27,24,33,0,0,7);X.fill();X.globalAlpha=1;
   X.shadowColor='#b89aff';X.shadowBlur=cast?20:8;
   // Paleta alternativa também funciona durante o carregamento dos sprites.
-  const skin=ABYS_PROFILE.equippedSkin,cloak=skin==='skin_ghost'?'#263d59':skin==='skin_corrupt'?'#4a1838':skin==='skin_crystal'?'#164c59':'#21183e',trim=skin==='skin_ghost'?'#9bcde8':skin==='skin_corrupt'?'#e05b88':skin==='skin_crystal'?'#83f2f4':'#513780';
+  const skin=ABYS_PROFILE.equippedSkin,cloak='#21183e',trim='#513780';
   // flowing cloak
   X.fillStyle=cloak;X.beginPath();X.moveTo(-9,-32);X.quadraticCurveTo(-19,-17,-16,0);X.lineTo(-8,-5);X.lineTo(0,1);X.lineTo(8,-5);X.lineTo(16,0);X.quadraticCurveTo(19,-19,9,-32);X.closePath();X.fill();
   X.fillStyle=trim;X.beginPath();X.moveTo(-8,-29);X.quadraticCurveTo(-12,-13,-9,-5);X.lineTo(0,-9);X.lineTo(9,-5);X.quadraticCurveTo(12,-16,8,-29);X.closePath();X.fill();
@@ -1147,6 +1160,21 @@ const HERO_IMAGES={};
 for(const [name,anim] of Object.entries(HERO_ANIMS)){
   const img=new Image();img.src=anim.file;HERO_IMAGES[name]=img;
 }
+function drawHeroSkinDetails(skin,frameW,frameH,scale,layer){
+ const w=frameW*scale,h=frameH*scale,x0=-w/2,y0=-141*scale;
+ const px=(x,y,ww,hh,c)=>{X.fillStyle=c;X.fillRect(x0+x*w,y0+y*h,ww*w,hh*h)};
+ const line=(x1,y1,x2,y2,c,width)=>{X.strokeStyle=c;X.lineWidth=Math.max(1,width*w);X.beginPath();X.moveTo(x0+x1*w,y0+y1*h);X.lineTo(x0+x2*w,y0+y2*h);X.stroke()};
+ if(layer==='back'){
+  if(skin==='skin_corrupt'){line(.29,.49,.43,.68,'#392519',.035);px(.29,.60,.15,.17,'#24170f');px(.31,.615,.12,.14,'#80502b');px(.32,.625,.09,.035,'#b77a3d');px(.32,.735,.10,.025,'#b77a3d')}
+  return;
+ }
+ if(skin==='skin_ghost'){px(.455,.285,.035,.018,'#ff334f');px(.515,.285,.035,.018,'#ff334f');px(.43,.235,.025,.012,'#7c2037');px(.55,.235,.025,.012,'#7c2037')}
+ else if(skin==='skin_corrupt'){px(.365,.67,.045,.045,'#d7b66d');px(.38,.68,.018,.018,'#35251a')}
+ else if(skin==='skin_crystal'){px(.615,.69,.075,.055,'#49321a');px(.625,.70,.055,.035,'#d7a94e');px(.638,.708,.028,.025,'#152b46');px(.645,.71,.012,.012,'#83eaff')}
+ else if(skin==='skin_lunar'){px(.485,.115,.035,.10,'#c8d8ed');px(.505,.105,.035,.085,'#c8d8ed');px(.515,.115,.035,.07,'#26304b');px(.455,.17,.018,.018,'#fff0c4');px(.55,.16,.018,.018,'#fff0c4');px(.535,.22,.012,.012,'#9bdfff')}
+ else if(skin==='skin_ruby'){line(.455,.42,.50,.53,'#b58b72',.012);line(.545,.42,.50,.53,'#b58b72',.012);px(.475,.52,.05,.055,'#4a1527');px(.485,.515,.035,.045,'#e23e62');px(.495,.52,.015,.018,'#ffd3dc');px(.40,.59,.025,.018,'#a72b4b');px(.575,.59,.025,.018,'#a72b4b')}
+ else if(skin==='skin_runes'){px(.30,.70,.065,.025,'#493b91');px(.315,.685,.025,.055,'#7e9cff');px(.635,.70,.065,.025,'#493b91');px(.65,.685,.025,.055,'#7e9cff');px(.325,.695,.012,.018,'#d7d5ff');px(.66,.695,.012,.018,'#d7d5ff')}
+}
 function drawHero(p){
   const grounded=p.y>=GY-2;
   let name='idle';
@@ -1174,31 +1202,10 @@ function drawHero(p){
   const frameW=img.naturalWidth/anim.frames;
   const frameH=img.naturalHeight;
   const skin=ABYS_PROFILE.equippedSkin;
-  // A roupa e as cores-base do mago permanecem intactas. Cada visual adiciona
-  // detalhes pixelados próprios sobre a spritesheet, sem aplicar filtro global.
   X.filter='none';
+  drawHeroSkinDetails(skin,frameW,frameH,scale,'back');
   X.drawImage(img,frame*frameW,0,frameW,frameH,-frameW*scale/2,-141*scale,frameW*scale,frameH*scale);
-  if(skin==='skin_ghost'){
-    // Olhos rubros e dois pequenos pixels carmesins na faixa do capuz.
-    X.fillStyle='#4b101d';X.fillRect(-5.5,-82,4,3);X.fillRect(1.5,-82,4,3);
-    X.fillStyle='#ff334f';X.fillRect(-4.5,-82,2,2);X.fillRect(2.5,-82,2,2);
-    X.fillStyle='#7c2037';X.fillRect(-7,-96,3,2);X.fillRect(5,-96,3,2);
-    X.fillStyle='#ff6478';X.fillRect(-4,-98,2,2);
-  }else if(skin==='skin_corrupt'){
-    // Bolsa lateral: corpo, aba, fivela e alça em pixels de alto contraste.
-    X.fillStyle='#24170f';X.fillRect(-19,-59,13,17);
-    X.fillStyle='#80502b';X.fillRect(-18,-58,11,14);
-    X.fillStyle='#b77a3d';X.fillRect(-17,-57,8,3);X.fillRect(-17,-48,9,2);
-    X.fillStyle='#d7b66d';X.fillRect(-14,-53,4,4);X.fillStyle='#35251a';X.fillRect(-13,-52,2,2);
-    X.strokeStyle='#5c3927';X.lineWidth=2;X.beginPath();X.moveTo(-17,-58);X.lineTo(-8,-72);X.stroke();
-  }else if(skin==='skin_crystal'){
-    // Relógio de pulso dourado com mostrador azul e ponteiros claros.
-    X.fillStyle='#49321a';X.fillRect(10,-48,8,11);
-    X.fillStyle='#d7a94e';X.fillRect(9,-47,9,8);X.fillRect(11,-49,5,2);
-    X.fillStyle='#152b46';X.fillRect(11,-45,5,4);
-    X.fillStyle='#83eaff';X.fillRect(13,-44,1,2);X.fillRect(13,-44,2,1);
-    X.fillStyle='#fff0b0';X.fillRect(12,-45,1,2);
-  }
+  drawHeroSkinDetails(skin,frameW,frameH,scale,'front');
   X.shadowBlur=0;
   if(p.sh>0){X.strokeStyle='#9fe3ff';X.lineWidth=2;X.beginPath();X.arc(0,-45,48,0,7);X.stroke()}
   X.restore();
@@ -1402,7 +1409,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.48';
+const GAME_VERSION='ABYSFALL v1.0.49';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1463,7 +1470,7 @@ function draw(){
       X.globalAlpha=.9;X.fillStyle='#08080d';X.fillRect(-2,-2,4,4);
       X.globalAlpha=.45;X.fillStyle='#8c879e';X.fillRect(2,-3,2,2);
     }else{
-      const col=b.storeEffect?'#c18aff':b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr||b.storeEffect?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr,b.storeEffect?7:b.sp?10:0);
+      const ve=b.visualEffect||'',col=ve==='shot_electric'?'#82eaff':ve==='shot_shadow'?'#9b55d7':ve==='shot_arcane'?'#8fdcff':b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr||b.storeEffect?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr,ve==='shot_electric'?10:ve==='shot_shadow'?7:b.sp?10:0);if(ve==='shot_electric'){X.strokeStyle='#d8fbff';X.lineWidth=1.5;X.beginPath();X.moveTo(-13,-5);X.lineTo(-6,1);X.lineTo(-2,-6);X.lineTo(5,4);X.stroke()}
     }
     X.restore();
   }X.shadowBlur=0
@@ -1584,10 +1591,10 @@ function draw(){
       X.globalAlpha=impact*.9;X.fillStyle='#fff8dc';X.fillRect(Math.round(f.x-3),Math.round(cy-3),6,6);
       X.globalCompositeOperation='source-over';
       X.restore();
-    }else if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;if(impactSprite.complete&&impactSprite.naturalWidth){const size=48*(1+(1-progress)*.35);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,10+(1-progress)*12,0,7);X.stroke()}X.restore()}
+    }else if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;const style=f.style||'burst';if(style==='ring'){X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,7+(1-progress)*19,0,Math.PI*2);X.stroke()}else if(style==='spark'){X.strokeStyle='#b9f7ff';X.lineWidth=2;for(let i=0;i<6;i++){const a=i*Math.PI/3;X.beginPath();X.moveTo(f.x+Math.cos(a)*3,f.y+Math.sin(a)*3);X.lineTo(f.x+Math.cos(a)*(9+(1-progress)*13),f.y+Math.sin(a)*(9+(1-progress)*13));X.stroke()}}else if(impactSprite.complete&&impactSprite.naturalWidth){const size=42*(1+(1-progress)*.3);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,8+(1-progress)*12,0,7);X.stroke()}X.restore()}
     else if(f.ring){X.strokeStyle=f.c;X.globalAlpha=clamp(f.l*3,0,1);X.lineWidth=4;X.beginPath();X.arc(f.x,f.y,f.r,0,7);X.stroke();X.globalAlpha=1}
     else if(f.ln){X.strokeStyle=f.c||'#e8f4ff';X.lineWidth=2;X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.x2,f.y2);X.stroke()}
-    else{X.globalAlpha=clamp(f.l*2,0,1);X.fillStyle=f.c;X.fillRect(f.x,f.y,3,3);X.globalAlpha=1}
+    else{X.globalAlpha=clamp(f.l*2,0,1);X.fillStyle=f.c;if(f.star){X.fillRect(Math.round(f.x),Math.round(f.y)-3,3,9);X.fillRect(Math.round(f.x)-3,Math.round(f.y),9,3)}else X.fillRect(f.x,f.y,f.pixel?2:3,f.pixel?2:3);X.globalAlpha=1}
   }
   if(scene==='play'){for(const t of TX){X.save();X.globalAlpha=clamp(t.t/.18,0,1);T(t.s,t.x,Math.max(58,Math.min(GY-105,t.y)),t.c?18:13,t.c?'#ffd34d':'#fff','center','bold');X.restore()}}
   // HUD clássico: informações separadas nos cantos, como nas versões antigas.
@@ -1847,7 +1854,7 @@ function renderAbysStore(tab){
   });return;
  }
  const list=ABYS_ITEMS.filter(x=>x.tab===tab);
- intro.textContent=tab==='Habilidades'?'Compre habilidades e escolha qual será ativada pela tecla E. No modo cooperativo, a habilidade atual continua sincronizada como Explosão Sagrada.':tab==='Relíquias'?'Relíquias permanentes aprimoram atributos e cartas compatíveis da classe selecionada.':'Compre itens permanentes e equipe os acessórios para montar sua combinação.';
+ intro.textContent=tab==='Habilidades'?'Compre habilidades e escolha qual será ativada pela tecla E. No modo cooperativo, a habilidade atual continua sincronizada como Explosão Sagrada.':tab==='Relíquias'?'Relíquias permanentes aprimoram atributos e cartas compatíveis da classe selecionada.':tab==='Skins'?'Skins adicionam detalhes ao sprite do mago. Equipe uma por vez; os acessórios acompanham a animação.':tab==='Efeitos'?'Efeitos cosméticos independentes para caminhada, projéteis, impacto e dano recebido. Combine efeitos de categorias diferentes.':'Compre itens permanentes e equipe os acessórios para montar sua combinação.';
  list.forEach(item=>{
   const card=document.createElement('article');card.className='as-card';
   const owned=ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id);
