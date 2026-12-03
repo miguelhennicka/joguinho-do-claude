@@ -67,7 +67,7 @@ function projectileShade(hex,factor){
   return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
 }
 // Projéteis em clusters de pixels: silhueta, sombra, núcleo e brilho interno.
-function drawMagicProjectile(color,size,angle,critical=false){
+function drawMagicProjectile(color,size,angle,critical=false,style=0){
   const u=Math.max(1,Math.round(size/13)),dark=projectileShade(color,.34),mid=projectileShade(color,.68),light=projectileShade(color,1.28),shine=critical?'#fff4bd':'#f1ffff';
   X.save();X.rotate(angle);
   const pulse=1+Math.sin(tm*13+(size||20))*.055;
@@ -84,6 +84,47 @@ function drawMagicProjectile(color,size,angle,critical=false){
   X.fillStyle=mid;X.fillRect(-w*.28,-u*2,w*.62,u*3);
   X.fillStyle=color;X.fillRect(-w*.12,-u*2,w*.48,u*3);
   X.fillRect(-w*.38,-u,w*.22,u*2);
+  // Silhuetas próprias para os ataques dos sete chefes e famílias especiais.
+  if(style===1){ // espinhos do aracnídeo
+    X.fillStyle=dark;X.fillRect(-w*.1,-u*4,u*2,u*2);X.fillRect(w*.2,u*2,u*2,u*2);
+    X.fillStyle=light;X.fillRect(-w*.02,-u*4,u,u*2);X.fillRect(w*.28,u*2,u,u*2);
+  }else if(style===2){ // cristal de gelo
+    X.fillStyle=dark;X.fillRect(-w*.08,-u*4,u*3,u*8);
+    X.fillStyle=light;X.fillRect(w*.04,-u*4,u*2,u*3);X.fillRect(w*.04,u,u*2,u*3);
+    X.fillStyle=shine;X.fillRect(w*.08,-u*3,u,u*2);
+  }else if(style===3){ // fragmento de rocha
+    X.fillStyle=dark;X.fillRect(-w*.3,-u*3,u*4,u*6);X.fillRect(w*.16,-u*4,u*3,u*2);
+    X.fillStyle=mid;X.fillRect(-w*.2,-u*2,u*4,u*3);X.fillRect(w*.18,u*2,u*3,u*2);
+  }else if(style===4){ // espinho vegetal
+    X.fillStyle=dark;X.fillRect(-w*.08,-u*4,u*3,u*8);
+    X.fillStyle=light;X.fillRect(w*.02,-u*4,u*2,u*3);X.fillRect(w*.02,u,u*2,u*3);
+    X.fillStyle=shine;X.fillRect(w*.12,-u*3,u,u*2);
+  }else if(style===5){ // meteoro astral
+    X.fillStyle=dark;X.fillRect(-w*1.35,-u*3,w*.72,u*2);X.fillRect(-w*1.05,u,w*.56,u*2);
+    X.fillStyle=light;X.fillRect(-w*.25,-u*4,u*3,u*2);X.fillRect(w*.3,u*2,u*2,u);
+    X.fillStyle=shine;X.fillRect(w*.12,-u*3,u*2,u*2);
+  }else if(style===6){ // pena corrompida
+    X.fillStyle=dark;X.fillRect(-w*.12,-u*4,u*4,u*8);
+    X.fillStyle=light;X.fillRect(-w*.02,-u*3,u*2,u*6);
+    X.fillStyle=shine;X.fillRect(w*.12,-u*2,u,u*3);
+  }else if(style===7){ // areia e runa seca
+    X.fillStyle=dark;X.fillRect(-w*.3,-u*3,u*4,u*6);X.fillRect(w*.12,-u*4,u*3,u*2);
+    X.fillStyle=light;X.fillRect(-w*.2,-u*2,u*3,u);X.fillRect(w*.12,u*2,u*3,u);
+    X.fillStyle=shine;X.fillRect(w*.2,-u,u,u*2);
+  }else if(style===8){ // onda rasteira do Titã
+    X.fillStyle=dark;X.fillRect(-w*.6,-u*2,w*1.3,u*5);
+    X.fillStyle=mid;X.fillRect(-w*.45,-u,w,u*2);
+    X.fillStyle=light;X.fillRect(-w*.25,-u*2,w*.6,u);
+  }else if(style===9){ // projétil que sela a regeneração
+    X.fillStyle='#08060f';X.fillRect(-w*.2,-u*4,w*.55,u*8);
+    X.fillStyle=dark;X.fillRect(-w*.12,-u*3,w*.4,u*6);
+    X.fillStyle=light;X.fillRect(w*.08,-u*2,u*2,u*4);
+    X.fillStyle='#b99bd5';X.fillRect(w*.16,-u,u,u*2);
+  }else if(style===10){ // magia sagrada dos aliados
+    X.fillStyle=dark;X.fillRect(-w*.18,-u*3,u*4,u*6);
+    X.fillStyle=light;X.fillRect(-w*.02,-u*3,u*2,u*6);
+    X.fillStyle=shine;X.fillRect(w*.12,-u,u*2,u*2);
+  }
   // Núcleo luminoso e reflexos de superfície.
   X.fillStyle=light;X.fillRect(w*.02,-u,w*.28,u*2);
   X.fillStyle=shine;X.fillRect(w*.12,-u,w*.14,u);
@@ -1142,11 +1183,11 @@ function draw(){
       X.globalAlpha=.9;X.fillStyle='#08080d';X.fillRect(-2,-2,4,4);
       X.globalAlpha=.45;X.fillStyle='#8c879e';X.fillRect(2,-3,2,2);
     }else{
-      const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr);
+      const col=b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr,b.sp?10:0);
     }
     X.restore();
   }X.shadowBlur=0
-  for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.type?15:9;const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false);X.restore()}X.shadowBlur=0
+  for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.type?15:9;const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false,b.groundWave?8:b.sealRegen?9:(b.type||0));X.restore()}X.shadowBlur=0
   // aliados invocados
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
