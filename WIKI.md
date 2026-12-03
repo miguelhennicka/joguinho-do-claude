@@ -148,7 +148,7 @@ O **Arauto da Seca** é um chefe especial de ondas avançadas. Sua primeira apar
 
 ## Ferramentas administrativas
 
-Na tela **Opções**, a conta administradora possui o botão **ADMIN · TESTAR CARTAS**. Ele abre uma área separada com todas as cartas do jogo, organizadas em páginas. Selecione uma carta para iniciar uma partida de teste com ela já aplicada ao personagem. O modo administrativo mantém o personagem protegido contra dano para facilitar a avaliação da habilidade. A ferramenta é restrita à conta administradora autenticada.
+Na tela **Opções**, a conta administradora possui o botão **ADMIN · TESTAR CARTAS**. Ele abre um catálogo com todas as cartas do jogo em uma lista rolável. É possível percorrer a lista verticalmente; ao passar o mouse sobre uma carta, ela se destaca e avança visualmente, como as cartas oferecidas durante a partida. Ao clicar em uma carta, uma nova partida começa diretamente na **onda 1**, com a habilidade escolhida já aplicada ao personagem. A ferramenta é restrita à conta administradora autenticada.
 
 ## Pontuação e recordes
 
