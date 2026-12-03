@@ -159,6 +159,7 @@ function pick(i){if(!Number.isInteger(i)||!offer[i])return;if(coopMode){if(scene
 
 // ===== Combate =====
 function nearest(x,y,mx=1e9){let b=null,bd=mx;for(const e of E)if(!e.dead){const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}
+function summonSidePosition(p,i,spacing=34,base=58){const side=i%2===0?-1:1,rank=Math.floor(i/2);return{x:clamp(p.x+side*(base+rank*spacing),28,W-28),y:p.y-18-(rank%2)*16,side,rank}}
 function pb(x,y,a,d,sp,o={}){  sp*=S.projSpeed||1;
   if(B.length>700)return;
   const cr=Math.random()<S.crit;d*=cr?S.cm:1;if(P.hp/P.max<.4)d*=1+S.low;
@@ -251,10 +252,9 @@ function update(dt){
     p.wolfT=2.8;
     const targets=E.filter(e=>!e.dead&&!e.stun&&Math.hypot(e.x-p.x,e.y-(p.y-20))<560)
       .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
-    const wolfSide=p.face||1;
     targets.forEach((target,i)=>{
-      const wolfIndex=i%S.wolves;
-      const sx=clamp(p.x+wolfSide*(58+wolfIndex*25),28,W-28),sy=p.y-43+Math.sin(tm*5+wolfIndex)*3;
+      const wolfIndex=i%S.wolves,slot=summonSidePosition(p,wolfIndex,38,62);
+      const sx=slot.x,sy=slot.y-25+Math.sin(tm*5+wolfIndex)*3;
       B.push({x:sx,y:sy,vx:0,vy:0,d:S.dmg*.95*S.drX,pi:0,bn:0,l:2.4,h:new Set(),cr:false,soul:1,target,speed:410});
       FX.push({x:sx,y:sy,l:.3,c:'#17151f',r:15,ring:1});
       for(let puff=0;puff<4;puff++)FX.push({x:sx-rnd(4,12),y:sy+rnd(-7,7),l:rnd(.18,.34),c:'#282633',r:rnd(5,10),ring:1});
@@ -580,7 +580,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
   lines.forEach((line,i)=>X.fillText(line,cx,y+i*lh,mw));
   X.restore();
 }
-const GAME_VERSION='ABYSFALL v1.0.08';
+const GAME_VERSION='ABYSFALL v1.0.09';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -640,8 +640,8 @@ function draw(){
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
   for(let i=0;i<S.familiars;i++){const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12;X.save();X.shadowColor='#c9a6ff';X.shadowBlur=14;X.fillStyle='#b995ff';X.beginPath();X.arc(fx,fy,8,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(fx-2,fy-2,2,0,7);X.fill();X.restore()}
   for(let i=0;i<S.wolves;i++){
-    const side=p.face||1,wx=clamp(p.x+side*(58+i*25),28,W-28),phase=tm*5+i*1.8;
-    const wy=p.y-18+Math.sin(phase)*2.2,step=Math.sin(phase)*2.5;
+    const slot=summonSidePosition(p,i,38,62),side=slot.side,wx=slot.x,phase=tm*5+i*1.8;
+    const wy=slot.y+Math.sin(phase)*2.2,step=Math.sin(phase)*2.5;
     X.save();X.translate(wx,wy);X.scale(side,1);X.shadowColor='#15131f';X.shadowBlur=9;
     // Cauda em blocos, corpo e patas em pixel art.
     X.fillStyle='#242333';X.fillRect(-20,-13,7,5);X.fillRect(-25,-18,7,6);X.fillRect(-29,-22,6,6);
@@ -666,12 +666,12 @@ function draw(){
   if(scene!='dead'&&!(p.inv>0&&Math.floor(tm*20)%2))drawHero(p);
   // Golem guardião acompanha o jogador mantendo posição lateral fixa.
   for(let i=0;i<S.golems;i++){
-    const side=p.x<W-100?1:-1,gx=clamp(p.x+side*(58+i*27),30,W-30);
+    const slot=summonSidePosition(p,i,42,72),side=slot.side,gx=slot.x;
     const phase=tm*5+i*1.7,active=p.golemSlam>0,progress=active?1-p.golemSlam/.72:0;
     const wind=Math.max(0,Math.min(1,progress/.58)),impact=Math.max(0,Math.min(1,(progress-.58)/.42));
     const bob=active?Math.sin(progress*Math.PI)*-5:Math.sin(phase)*2.8;
     const lean=active?(wind*.22-impact*.42)*side:Math.sin(phase)*.035;
-    const gy=GY-22+bob;
+    const gy=GY-22-(slot.rank%2)*13+bob;
     X.save();X.translate(gx,gy);X.rotate(lean);X.shadowColor='#d9b58a';X.shadowBlur=12;
     // Pernas animadas: passos suaves enquanto acompanha o jogador.
     const stride=active?0:Math.sin(phase)*3.5;
