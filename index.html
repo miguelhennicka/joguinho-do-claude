@@ -1636,13 +1636,21 @@ async function coopCreate(){const st=document.getElementById('coop-status');st.t
 async function coopJoin(code){const st=document.getElementById('coop-status');if(!/^[A-Z0-9]{6}$/.test(code)){st.textContent='Digite um código de 6 caracteres.';return}st.textContent='Conectando...';try{const Peer=await coopLoadPeer();coopReset();coopMode=true;coopRole='guest';coopPeer=new Peer();coopPeer.on('open',()=>{coopConn=coopPeer.connect('ultserafim-'+code.toLowerCase(),{reliable:false});coopConn.on('open',()=>{st.textContent='Conectado! Aguardando o líder iniciar...';const line=document.querySelector('#coop-panel .coop-line');if(line)line.style.display='none';const join=document.getElementById('coop-join');if(join)join.style.display='none';const create=document.getElementById('coop-create');if(create)create.style.display='none';});coopConn.on('data',coopGuestMessage);coopConn.on('close',()=>{st.textContent='Conexão encerrada. Volte ao menu para criar ou entrar em outra sala.';coopHide();coopMode=false;coopRole='';P2=null;scene='menu'})});coopPeer.on('error',e=>st.textContent='Não foi possível entrar: '+e.type)}catch(e){st.textContent=e.message}}
 function coopHostMessage(m){if(!m||typeof m!=='object')return;if(m.type==='input'){const k=m.keys&&typeof m.keys==='object'?m.keys:{},seq=Number.isSafeInteger(m.blastSeq)?m.blastSeq:0,pending=seq>coopLastBlastSeq;coopInput.keys={a:!!k.a,d:!!k.d,w:!!k.w,' ':!!k[' '],arrowleft:!!k.arrowleft,arrowright:!!k.arrowright,arrowup:!!k.arrowup,f:!!k.f};coopInput.fire=!!m.fire;coopInput.aimX=Number.isFinite(m.aimX)?clamp(m.aimX,0,W):W/2;coopInput.aimY=Number.isFinite(m.aimY)?clamp(m.aimY,0,H):200;coopInput.dash=!!m.dash;if(pending){coopLastBlastSeq=seq;coopInput.blastPending=1}return}if(m.type==='requestStart'&&scene==='menu'){coopHide();newRun();coopSend({type:'start'})}if(m.type==='pick'&&scene==='cards'&&Number.isInteger(m.index)&&m.index>=0&&m.index<offer.length&&coopPicks.guest===null){coopPicks={...coopPicks,guest:m.index};coopTryFinishPicks()}}
 function coopMergeEntities(current,incoming,projectiles=false){
-  const next=[],byId=new Map();if(!projectiles)for(const old of current)if(old.netId!==undefined)byId.set(old.netId,old);
+  const next=[];
+  const byId=new Map();
+  if(!projectiles){for(const old of current){if(old.netId!==undefined)byId.set(old.netId,old)}}
   for(let i=0;i<incoming.length;i++){
-    const src=incoming[i],obj=(!projectiles&&src.netId!==undefined?byId.get(src.netId):current[i])||{},sx=Number.isFinite(obj.x)?obj.x:src.x,sy=Number.isFinite(obj.y)?obj.y;
-    for(const key of Object.keys(obj))if(!(key in src)&&!['_sx','_sy','_tx','_ty','h'].includes(key))delete obj[key];
-    Object.assign(obj,src);obj._sx=sx;obj._sy=sy;obj._tx=src.x;obj._ty=src.y;obj.x=sx;obj.y=sy;if(projectiles)obj.h=new Set();next.push(obj)
+    const src=incoming[i];
+    const obj=(!projectiles&&src.netId!==undefined?byId.get(src.netId):current[i])||{};
+    const sx=Number.isFinite(obj.x)?obj.x:src.x;
+    const sy=Number.isFinite(obj.y)?obj.y:src.y;
+    for(const key of Object.keys(obj)){if(!(key in src)&&!['_sx','_sy','_tx','_ty','h'].includes(key))delete obj[key]}
+    Object.assign(obj,src);
+    obj._sx=sx;obj._sy=sy;obj._tx=src.x;obj._ty=src.y;obj.x=sx;obj.y=sy;
+    if(projectiles)obj.h=new Set();
+    next.push(obj);
   }
-  return next
+  return next;
 }
 function coopGuestMessage(m){if(!m||typeof m!=='object')return;if(m.type==='start'){const st=document.getElementById('coop-status');if(st)st.textContent='Partida iniciando...';return}if(m.type==='snapshot'){if(!Number.isFinite(m.seq)||m.seq<=coopLastAppliedSeq)return;if(!m.P||typeof m.P!=='object'||!Array.isArray(m.E)||!Array.isArray(m.B)||!Array.isArray(m.EB))return;coopInterpFrom={P:P?{x:P.x,y:P.y}:null,P2:P2?{x:P2.x,y:P2.y}:null};coopLastAppliedSeq=m.seq;P=P?Object.assign(P,m.P):{...m.P};P2=m.P2&&typeof m.P2==='object'?(P2?Object.assign(P2,m.P2):{...m.P2}):null;E=coopMergeEntities(E,m.E);B=coopMergeEntities(B,m.B,true);EB=coopMergeEntities(EB,m.EB);coopInterpTo={P:{x:P.x,y:P.y},P2:P2?{x:P2.x,y:P2.y}:null};coopInterpStart=performance.now();wave=m.wave;score=m.score;kills=m.kills;tm=m.tm;runTime=m.runTime;wt=m.wt;offer=Array.isArray(m.offer)?m.offer.map(data=>CARDS.find(card=>card.id===data.id)).filter(Boolean):[];rolls=m.rolls||0;coopPicks=m.coopPicks&&typeof m.coopPicks==='object'?{host:m.coopPicks.host??null,guest:m.coopPicks.guest??null}:{host:null,guest:null};if(coopPicks.guest!==null)coopPickSentAt=Infinity;else if(scene==='cards')coopPickSentAt=0;scene=m.scene||'play';if(scene!=='menu')coopHide()}}
 window.openUltCoop=coopUI;
