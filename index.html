@@ -1618,6 +1618,55 @@ function drawCardArt(cd,x,y,w){
   }
   X.restore();
 }
+function drawMenuCity(){
+  // Cidade noturna em pixel art, exclusiva do menu inicial.
+  const sky=X.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#080b18');sky.addColorStop(.58,'#111326');sky.addColorStop(1,'#21182c');
+  X.fillStyle=sky;X.fillRect(0,0,W,H);
+  // Lua encoberta pela névoa urbana.
+  X.globalAlpha=.72;X.fillStyle='#5c6078';X.fillRect(W*.76,H*.13,34,34);
+  X.fillStyle='#a2a0a0';X.fillRect(W*.76+5,H*.13+4,24,24);
+  X.fillStyle='#d1c4ae';X.fillRect(W*.76+10,H*.13+8,14,15);X.globalAlpha=1;
+  // Silhueta distante de prédios.
+  const base=H*.76;
+  for(let i=0;i<Math.ceil(W/92)+2;i++){
+    const x=i*92-34,seed=(i*37+13)%5,bw=54+(i*17)%32,bh=95+seed*29;
+    X.fillStyle=i%2?'#111526':'#15172b';X.fillRect(x,base-bh,bw,bh);
+    X.fillStyle='#24243a';X.fillRect(x+5,base-bh-5,bw-10,5);
+    if(i%3===0){X.fillStyle='#1b2035';X.fillRect(x+bw*.58,base-bh-15,7,15);X.fillRect(x+bw*.58-4,base-bh-17,15,3)}
+    // Janelas pequenas e espaçadas, sem brilho excessivo.
+    for(let wy=base-bh+15;wy<base-12;wy+=17){
+      for(let wx=x+9;wx<x+bw-7;wx+=14){
+        const lit=((Math.floor(wx/14)+Math.floor(wy/17)+i)%5===0);
+        X.fillStyle=lit?(i%2?'#8d7961':'#7890a0'):'#25283b';
+        X.fillRect(wx,wy,5,7);
+      }
+    }
+  }
+  // Prédios próximos, mais escuros e com recortes de telhado.
+  for(let i=0;i<Math.ceil(W/150)+2;i++){
+    const x=i*150-55,bw=92+(i*19)%34,bh=135+(i*43)%75,y=base-bh;
+    X.fillStyle='#0b0e1b';X.fillRect(x,y,bw,bh);
+    X.fillStyle='#202237';X.fillRect(x+8,y-7,bw-16,7);
+    X.fillStyle='#080b16';X.fillRect(x+13,y+10,bw-26,bh-10);
+    for(let wy=y+23;wy<base-18;wy+=22){
+      for(let wx=x+20;wx<x+bw-14;wx+=19){
+        const lit=((Math.floor(wx/19)+Math.floor(wy/22)+i*3)%6===1);
+        X.fillStyle=lit?'#8e7254':'#303044';X.fillRect(wx,wy,7,10);
+      }
+    }
+    if(i%2===0){X.fillStyle='#654e5b';X.fillRect(x+bw-17,y+17,2,25);X.fillStyle='#a16d69';X.fillRect(x+bw-20,y+21,8,3)}
+  }
+  // Rua e silhuetas em primeiro plano.
+  X.fillStyle='#090b14';X.fillRect(0,base,W,H-base);
+  X.fillStyle='#242238';X.fillRect(0,base,W,3);
+  X.fillStyle='#171a29';X.fillRect(0,base+7,W,H-base-7);
+  for(let x=0;x<W;x+=Math.max(70,Math.floor(W/7))){
+    X.fillStyle='#51465a';X.fillRect(x+12,base+25,Math.max(18,W/18),2);
+  }
+  // Névoa escura para manter o menu e os textos legíveis.
+  X.fillStyle='#070914';X.globalAlpha=.34;X.fillRect(0,0,W,H);X.globalAlpha=1;
+}
 function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
 function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=margin,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
 let menuHover=[0,0,0,0,0,0,0];
@@ -1771,7 +1820,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.113';
+const GAME_VERSION='v1.0.114';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1793,12 +1842,7 @@ function draw(){
   // Piso em pixel art detalhado. A superfície física continua exatamente em GY.
   drawPixelFloor();
   if(scene=='menu'){
-     X.fillStyle='#080914';X.fillRect(0,0,W,H);
-     const bg=X.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101329');bg.addColorStop(.55,'#251b45');bg.addColorStop(1,'#090b17');X.fillStyle=bg;X.fillRect(0,0,W,H);
-     
-     X.save();X.globalAlpha=.18;for(let i=0;i<7;i++){X.strokeStyle=i%2?'#7f76d9':'#e9c777';X.lineWidth=1;X.beginPath();X.ellipse(W/2,H/2,100+i*65,45+i*35,tm*.03,0,7);X.stroke()}X.restore();
-     X.fillStyle='#ffffff';for(const st of stars){X.globalAlpha=.35+Math.sin(tm*2+st.x)*.25;X.fillRect(st.x,st.y,st.r,st.r)}X.globalAlpha=1;
-     drawWing(W/2-295,235,1.35,0,'#d8b66f');drawWing(W/2+295,235,1.35,1,'#9bcfff');
+     drawMenuCity();
      const ml=menuLayout(),titleX=ml.panelX+8,titleSize=Math.min(58,Math.max(34,W*.07));
      X.save();X.shadowBlur=18;X.shadowColor='#8c6cff';T('ABYSFALL',titleX,142,titleSize,'#eee8d9','left','bold');X.restore();
      T('ROGUELIKE DE AÇÃO',titleX,168,11,'#aaa69d','left','bold');
