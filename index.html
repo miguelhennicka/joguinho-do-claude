@@ -558,7 +558,7 @@ function update(dt){
       const aim=Math.atan2(target.y-sy,target.x-sx),spread=.105;
       for(const side of [-1,1]){
         const a=aim+side*spread;
-        B.push({x:sx+Math.cos(a)*7,y:sy+Math.sin(a)*7,vx:Math.cos(a)*410,vy:Math.sin(a)*410,d:S.dmg*.55*S.drX,pi:0,bn:0,l:2.4,h:new Set(),cr:false,soul:1,soulTwin:1,target,speed:410});
+        B.push({x:sx+Math.cos(a)*7,y:sy+Math.sin(a)*7,vx:Math.cos(a)*410,vy:Math.sin(a)*410,d:S.dmg*.55*S.drX,pi:0,bn:0,l:2.4,h:new Set(),cr:false,soul:1,soulTwin:side===-1?1:0,target,speed:410});
       }
       FX.push({x:sx,y:sy,l:.3,c:'#17151f',r:15,ring:1});
       for(let puff=0;puff<4;puff++)FX.push({x:sx-rnd(4,12),y:sy+rnd(-7,7),l:rnd(.18,.34),c:'#282633',r:rnd(5,10),ring:1});
@@ -608,14 +608,15 @@ function update(dt){
     if(b.l<=0)b.dead=1;
     if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){
       hurtE(e,b.d,false,false);
-      if(!e.dead){e.stun=Math.max(e.stun||0,1.15);e.stunFlash=.65;FX.push({ghostStun:1,x:e.x,y:e.y-20,l:.72,life:.72});ring(e.x,e.y,48,'#8df5ff');fx(e.x,e.y,'#8df5ff',16,135);for(let k=0;k<6;k++){const a=k*Math.PI/3;FX.push({phantomShard:1,x:e.x,y:e.y-12,vx:Math.cos(a)*rnd(45,105),vy:Math.sin(a)*rnd(45,90)-35,l:.38,life:.38,c:'#8df5ff'})}}
       if(b.soulTwin){
-        const burstRadius=54;
-        for(const near of E)if(near!==e&&!near.dead&&Math.hypot(near.x-e.x,near.y-e.y)<=burstRadius){
-          hurtE(near,S.dmg*.25*S.drX,false,false);
-          if(!near.dead){near.stun=Math.max(near.stun||0,.55);near.stunFlash=.35;FX.push({ghostStun:1,x:near.x,y:near.y-18,l:.45,life:.45})}
+        // Ressonância espectral: uma das duas esferas libera um eco que alcança todos os inimigos vivos.
+        for(const other of E)if(other!==e&&!other.dead){
+          hurtE(other,S.dmg*.22*S.drX,false,false);
+          if(!other.dead){ring(other.x,other.y-12,24,'#8df5ff');fx(other.x,other.y-12,'#8df5ff',5,75)}
         }
-        ring(e.x,e.y,burstRadius,'#8df5ff');fx(e.x,e.y,'#8df5ff',10,105);
+        ring(e.x,e.y,76,'#8df5ff');fx(e.x,e.y,'#8df5ff',18,145);
+      }else{
+        ring(e.x,e.y,42,'#8df5ff');fx(e.x,e.y,'#8df5ff',10,110);
       }
     }else hitE(e,b);FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8df5ff':'#8deaff',style:ABYS_PROFILE.equippedEffects.includes('impact_ring')?'ring':ABYS_PROFILE.equippedEffects.includes('impact_spark')?'spark':'burst'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
   }
@@ -1686,7 +1687,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.99';
+const GAME_VERSION='v1.0.100';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
