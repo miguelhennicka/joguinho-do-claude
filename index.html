@@ -1754,7 +1754,15 @@ MENU_BACKGROUND_IMAGE.src='7d17532a428354ee700ebc373efadec8.jpg';
 function drawMenuCity(){
   if(MENU_BACKGROUND_IMAGE.complete&&MENU_BACKGROUND_IMAGE.naturalWidth>0){
     const iw=MENU_BACKGROUND_IMAGE.naturalWidth,ih=MENU_BACKGROUND_IMAGE.naturalHeight,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;
+    // O jogo usa nearest-neighbor nos sprites pixel art; para o cenário do menu,
+    // ativa interpolação de alta qualidade para evitar o fundo serrilhado/pixelado.
+    const previousSmoothing=X.imageSmoothingEnabled;
+    const previousQuality=X.imageSmoothingQuality;
+    X.imageSmoothingEnabled=true;
+    X.imageSmoothingQuality='high';
     X.drawImage(MENU_BACKGROUND_IMAGE,(W-dw)/2,(H-dh)/2,dw,dh);
+    X.imageSmoothingEnabled=previousSmoothing;
+    X.imageSmoothingQuality=previousQuality||'low';
     return;
   }
   // Cenário de fantasia sombria com movimento lento em camadas enquanto a imagem carrega.
@@ -1961,7 +1969,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.09';;
+const GAME_VERSION='v1.1.10';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
