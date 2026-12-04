@@ -883,7 +883,7 @@ function drawBossPixelArt(e){
  // Sombra pixelada e membros específicos por chefe.
  P(-36,38,72,4,'#080812'); 
  if(kind===1){
-  for(let n=0;n<4;n++){const side=n<2?-1:1,row=n%2;P(side*(18+row*4),-12+row*16,side*16,8,dark);P(side*(32+row*4),-24+row*28,side*12,8,mid);P(side*(42+row*4),-28+row*28,8,4,glow)}
+  for(let n=0;n<4;n++){const side=n<2?-1:1,row=n%2;P(side<0?-34-row*4:18+row*4,-12+row*16,16,8,dark);P(side<0?-44-row*4:32+row*4,-24+row*28,12,8,mid);P(side<0?-50-row*4:42+row*4,-28+row*28,8,4,glow)}
   P(-28,-20,56,40,ink);P(-24,-24,48,40,dark);P(-16,-28,32,12,mid);P(-20,-8,40,16,light);
   P(-8,-20,16,8,glow);P(8,-20,12,8,glow);P(-4,0,24,8,ink);
  }else if(kind===2){
