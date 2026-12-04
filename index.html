@@ -211,35 +211,44 @@ let adminWaveMode=false,adminCardPage=0;let AC;let coopMode=false,coopRole='',co
 const RAR=[['Comum','#9aa0b4',60],['Rara','#4aa3ff',36.4],['Épica','#b36bff',13],['Lendária','#ffb23e',2]];
 const c=(id,n,r,t,d,f)=>({id,n,r,t,d,f});
 const CARDS=[
-c('dmg','Canhão Pesado',2,['proj'],'+20% de dano.',s=>s.dmg*=1.2),
-c('rate','Tiro Rápido',0,['proj'],'+15% de cadência.',s=>s.rate*=1.15),
+c('dmg','Canhão Pesado',2,['proj'],'+16% de dano.',s=>s.dmg*=1.16),
+c('rate','Tiro Rápido',0,['proj'],'+12% de cadência.',s=>s.rate*=1.12),
 c('spd','Passo Celeste',0,['util'],'+10% de velocidade.',s=>s.spd*=1.1),
-c('hp','Coração Forte',0,['defesa'],'+30 de vida máxima.',s=>s.hp+=30),
-c('reg','Regeneração',2,['defesa'],'+1,5 de vida por segundo.',s=>s.regen+=1.5),
-c('crit','Olho Sagrado',0,['crit'],'+10% de chance de crítico.',s=>s.crit+=.1),
+c('hp','Coração Forte',0,['defesa'],'+25 de vida máxima.',s=>s.hp+=25),
+c('reg','Regeneração',2,['defesa'],'+1,2 de vida por segundo.',s=>s.regen+=1.2),
+c('crit','Olho Sagrado',0,['crit'],'+8% de chance de crítico.',s=>s.crit+=.08),
 c('kcd','Pontual',0,['util'],'Cada abate reduz as recargas em 0,3s.',s=>s.kcd+=.3),
 c('cdr','Resfriamento',0,['util'],'-15% nas recargas das habilidades.',s=>s.cdr=freeMode?s.cdr+.15:Math.min(.6,s.cdr+.15)),
 c('multi','Tiro Duplo',1,['proj'],'+1 projétil por disparo.',s=>s.shots++),
 c('pierce','Perfurante',1,['proj'],'Tiros atravessam +1 inimigo.',s=>s.pierce++),
 c('bnc','Ricochete',1,['proj'],'Tiros ricocheteiam +1 vez.',s=>s.bounce++),
-c('cm','Golpe Divino',1,['crit'],'+50% de dano crítico.',s=>s.cm+=.5),
+c('cm','Golpe Divino',1,['crit'],'+35% de dano crítico.',s=>s.cm+=.35),
 c('fire','Brasa',1,['fogo'],'Tiros queimam os inimigos.',s=>s.fire++),
 c('ice','Geada',1,['gelo'],'Tiros desaceleram os inimigos.',s=>s.ice++),
 c('poi','Peçonha',1,['veneno'],'Aplica veneno por 3,5s, acumulando até 8 cargas.',s=>s.poison++),
-c('thorn','Espinhos',1,['defesa'],'Ao ser ferido, fere quem está perto.',s=>s.thorns+=12),
+c('thorn','Espinhos',1,['defesa'],'Ao ser ferido, fere quem está perto.',s=>s.thorns+=9),
 c('drone','Drone Guardião',1,['invoc'],'+1 drone que atira sozinho.',s=>s.drones++),
 c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe giratório que fere.',s=>s.orbs++),
 c('familiar','Familiar Arcano',1,['invoc'],'Invoca um espírito arcano que dispara 3 almas teleguiadas. Cada alma explode ao atingir o alvo, causando dano em uma pequena área.',s=>s.familiars++),
 c('wolf','Lúmen Gêmeo',2,['invoc'],'Invoca um espírito flutuante que dispara duas esferas espectrais. Quando uma acerta, todos os inimigos vivos são marcados pela Maldição Gêmea, recebendo dano espectral e ficando cobertos por um selo sombrio temporário.',s=>s.wolves++),
 c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia inimigos ao redor.',s=>s.golems++),
-c('ls','Sede de Sangue',1,['defesa'],'Ao eliminar um inimigo, recupera 3% da vida máxima.',s=>s.killHeal=freeMode?s.killHeal+.03:Math.min(.09,s.killHeal+.03)),
+c('ls','Sede de Sangue',2,['defesa'],'Ao eliminar um inimigo, recupera 2% da vida máxima. Acumula até 3 vezes.',s=>s.killHeal=freeMode?s.killHeal+.02:Math.min(.06,s.killHeal+.02)),
 c('sh','Escudo Sagrado',1,['defesa'],'Bloqueia 1 golpe por onda.',s=>s.shield++),
 /* Carta Relâmpago removida; Corrente Elétrica permanece como habilidade. */
 c('split','Fragmentação',3,['proj'],'Inimigos eliminados liberam 3 estilhaços mágicos.',s=>s.split++),
 c('expl','Explosiva',2,['fogo'],'Tiros explodem em área.',s=>s.expl+=45),
 c('rage','Fúria',2,['crit'],'+60% de dano com vida abaixo de 40%.',s=>s.low+=.6),
 c('rain','Chuva Divina',3,['proj'],'A cada 5s, chove luz sobre a arena.',s=>s.rain++),
-c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+30% de velocidade dos projéteis.',s=>s.projSpeed*=1.3)];
+c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+22% de velocidade dos projéteis.',s=>s.projSpeed*=1.22),
+c('echo','Eco Arcano',1,['proj','raio'],'16% de chance de repetir o impacto com 35% do dano.',s=>s.echo+=.16),
+c('executioner','Sentença Final',2,['crit'],'Causa 28% de dano adicional em inimigos abaixo de 25% da vida.',s=>s.execute+=.28),
+c('siphon','Runa Sanguínea',1,['defesa'],'Acertos recuperam 1,2% da vida máxima; ativa no máximo uma vez a cada 0,8s.',s=>s.leech+=.012),
+c('sigil','Marca do Abismo',1,['proj'],'Marca inimigos por 3s; seus próximos acertos causam 18% a mais de dano.',s=>s.mark+=.18),
+c('nova','Ruptura Estelar',2,['fogo','proj'],'Eliminações explodem em uma área de 78, causando 55% do dano do disparo.',s=>s.nova+=.55),
+c('momentum','Ímpeto de Caça',1,['util'],'Eliminações concedem +12% de dano por 2,2s.',s=>s.momentum+=.12),
+c('shatter','Estilhaço Crítico',2,['crit','proj'],'Acertos críticos atingem um inimigo próximo com 40% do dano.',s=>s.shatter+=.4),
+c('bastion','Bastião Arcano',1,['defesa'],'+18 de vida máxima e +1 escudo no início de cada onda.',s=>{s.hp+=18;s.shield++}),
+c('summon_pact','Pacto dos Familiares',2,['invoc'],'Aumenta em 18% o dano de drones, orbes, familiares, lobos e golens.',s=>s.drX*=1.18)];
 
 /* ===== Progressão permanente ABYSFALL v1 ===== */
 const ABYS_PROFILE_KEY='abysfall_profile_v1';
@@ -335,7 +344,7 @@ function toggleAbysAccessory(id){
 }
 function hasAbysRelic(id){return ABYS_PROFILE.owned.includes(id)}
 
-const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,golemPower:1,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0});
+const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,golemPower:1,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0,echo:0,execute:0,leech:0,mark:0,nova:0,momentum:0,shatter:0});
 
 
 CARDS.push(
@@ -361,7 +370,7 @@ try{rank=JSON.parse(localStorage.getItem('ult_rank')||'[]')}catch(e){}
 const stars=Array.from({length:70},()=>({x:rnd(0,W),y:rnd(0,GY),r:rnd(.5,1.6)}));
 const TY={flyer:{h:30,sp:112,r:12,d:20,p:12,c:'#edae49',fly:1},shooter:{h:62,sp:82,r:14,d:28,p:20,c:'#66a182',fly:1},hunter:{h:105,sp:105,r:16,d:24,p:30,c:'#55c9ed',fly:1},artillery:{h:145,sp:58,r:19,d:20,p:38,c:'#d18cff',fly:1},boss:{h:1250,sp:78,r:46,d:48,p:650,c:'#a0204a',fly:1}};
 
-function calculatePlayerStats(player){const stats=base(),tc={};for(const id in(player.own||{})){const cd=CARDS.find(x=>x.id===id);if(!cd)continue;for(let i=0;i<player.own[id];i++)cd.f(stats);cd.t.forEach(t=>tc[t]=(tc[t]||0)+player.own[id])}const n=k=>tc[k]||0;player.syn=[];if(n('fogo')>=3){stats.burnX=2;stats.expl+=25;player.syn.push('Inferno: queimadura x2 e explosões')}if(n('crit')>=3){stats.cm+=1;player.syn.push('Precisão Letal: +100% de dano crítico')}if(n('invoc')>=3){stats.drX=1.5;player.syn.push('Enxame: aliados +50% de dano')}if(n('defesa')>=4){stats.thorns*=2;stats.shield++;player.syn.push('Fortaleza: espinhos x2 e +1 escudo')}if(n('veneno')>=3){stats.peste=1;player.syn.push('Peste: veneno contagia ao matar')}if(n('proj')>=6){stats.shots++;player.syn.push('Metralha: +1 projétil')}const cls=player.classId||ABYS_PROFILE.selectedClass;if(cls==='knight')stats.hp*=1.15;if(cls==='mage')stats.dmg*=1.08;if(cls==='assassin')stats.spd*=1.08;if(cls==='ranger')stats.projSpeed*=1.10;if(cls==='knight'){if(player.own.knight_summon>0)stats.golemPower*=1.35;if(hasAbysRelic('relic_colossus')){stats.golemPower*=1.2;stats.hp*=1.06}if(hasAbysRelic('relic_iron')){stats.thorns*=1.2;stats.shield=Math.min(5,stats.shield+1)}}if(cls==='mage'){if(hasAbysRelic('relic_arcane')){stats.dmg*=1.08;stats.projSpeed*=1.08}if(hasAbysRelic('relic_tome')){stats.chain=Math.min(4,stats.chain+1);stats.rain=Math.min(2,stats.rain+1)}}if(cls==='assassin'){if(hasAbysRelic('relic_shadow'))stats.spd*=1.08;if(hasAbysRelic('relic_blade'))stats.crit=Math.min(.65,stats.crit+.06)}if(cls==='ranger'){if(hasAbysRelic('relic_aim'))stats.crit=Math.min(.65,stats.crit+.06);if(hasAbysRelic('relic_quiver')){stats.pierce=Math.min(4,stats.pierce+1);stats.projSpeed*=1.08}}const eq=ABYS_PROFILE.equippedAccessories;if(eq.includes('vital'))stats.hp+=12;if(eq.includes('arcane_pendant'))stats.cdr=Math.min(.6,stats.cdr+.08);if(eq.includes('shadow_boots'))stats.spd*=1.06;if(eq.includes('regen_relic'))stats.regen+=.5;stats.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){stats.rate=clamp(stats.rate,1.5,7.5);stats.shots=clamp(stats.shots,1,5);stats.spread=clamp(stats.spread,.08,.32);stats.pierce=clamp(stats.pierce,0,4);stats.bounce=clamp(stats.bounce,0,3);stats.crit=clamp(stats.crit,.05,.65);stats.cm=clamp(stats.cm,1.5,4);stats.cdr=clamp(stats.cdr,0,.5);stats.regen=clamp(stats.regen,0,8);stats.killHeal=clamp(stats.killHeal,0,.09);stats.drones=clamp(stats.drones,0,3);stats.orbs=clamp(stats.orbs,0,4);stats.familiars=clamp(stats.familiars,0,3);stats.wolves=clamp(stats.wolves,0,2);stats.golems=Math.floor(clamp(stats.golems,0,2));stats.chain=clamp(stats.chain,0,4);stats.fire=clamp(stats.fire,0,3);stats.ice=clamp(stats.ice,0,3);stats.poison=clamp(stats.poison,0,3);stats.rain=clamp(stats.rain,0,2)}return stats}
+function calculatePlayerStats(player){const stats=base(),tc={};for(const id in(player.own||{})){const cd=CARDS.find(x=>x.id===id);if(!cd)continue;for(let i=0;i<player.own[id];i++)cd.f(stats);cd.t.forEach(t=>tc[t]=(tc[t]||0)+player.own[id])}const n=k=>tc[k]||0;player.syn=[];if(n('fogo')>=3){stats.burnX=2;stats.expl+=25;player.syn.push('Inferno: queimadura x2 e explosões')}if(n('crit')>=3){stats.cm+=1;player.syn.push('Precisão Letal: +100% de dano crítico')}if(n('invoc')>=3){stats.drX=1.5;player.syn.push('Enxame: aliados +50% de dano')}if(n('defesa')>=4){stats.thorns*=2;stats.shield++;player.syn.push('Fortaleza: espinhos x2 e +1 escudo')}if(n('veneno')>=3){stats.peste=1;player.syn.push('Peste: veneno contagia ao matar')}if(n('proj')>=6){stats.shots++;player.syn.push('Metralha: +1 projétil')}const cls=player.classId||ABYS_PROFILE.selectedClass;if(cls==='knight')stats.hp*=1.15;if(cls==='mage')stats.dmg*=1.08;if(cls==='assassin')stats.spd*=1.08;if(cls==='ranger')stats.projSpeed*=1.10;if(cls==='knight'){if(player.own.knight_summon>0)stats.golemPower*=1.35;if(hasAbysRelic('relic_colossus')){stats.golemPower*=1.2;stats.hp*=1.06}if(hasAbysRelic('relic_iron')){stats.thorns*=1.2;stats.shield=Math.min(5,stats.shield+1)}}if(cls==='mage'){if(hasAbysRelic('relic_arcane')){stats.dmg*=1.08;stats.projSpeed*=1.08}if(hasAbysRelic('relic_tome')){stats.chain=Math.min(4,stats.chain+1);stats.rain=Math.min(2,stats.rain+1)}}if(cls==='assassin'){if(hasAbysRelic('relic_shadow'))stats.spd*=1.08;if(hasAbysRelic('relic_blade'))stats.crit=Math.min(.65,stats.crit+.06)}if(cls==='ranger'){if(hasAbysRelic('relic_aim'))stats.crit=Math.min(.65,stats.crit+.06);if(hasAbysRelic('relic_quiver')){stats.pierce=Math.min(4,stats.pierce+1);stats.projSpeed*=1.08}}const eq=ABYS_PROFILE.equippedAccessories;if(eq.includes('vital'))stats.hp+=12;if(eq.includes('arcane_pendant'))stats.cdr=Math.min(.6,stats.cdr+.08);if(eq.includes('shadow_boots'))stats.spd*=1.06;if(eq.includes('regen_relic'))stats.regen+=.5;stats.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){stats.rate=clamp(stats.rate,1.5,7.5);stats.shots=clamp(stats.shots,1,5);stats.spread=clamp(stats.spread,.08,.32);stats.pierce=clamp(stats.pierce,0,4);stats.bounce=clamp(stats.bounce,0,3);stats.crit=clamp(stats.crit,.05,.65);stats.cm=clamp(stats.cm,1.5,4);stats.cdr=clamp(stats.cdr,0,.5);stats.regen=clamp(stats.regen,0,8);stats.killHeal=clamp(stats.killHeal,0,.09);stats.drones=clamp(stats.drones,0,3);stats.orbs=clamp(stats.orbs,0,4);stats.familiars=clamp(stats.familiars,0,3);stats.wolves=clamp(stats.wolves,0,2);stats.golems=Math.floor(clamp(stats.golems,0,2));stats.chain=clamp(stats.chain,0,4);stats.fire=clamp(stats.fire,0,3);stats.ice=clamp(stats.ice,0,3);stats.poison=clamp(stats.poison,0,3);stats.rain=clamp(stats.rain,0,2);stats.echo=clamp(stats.echo,0,.48);stats.execute=clamp(stats.execute,0,.56);stats.leech=clamp(stats.leech,0,.036);stats.mark=clamp(stats.mark,0,.36);stats.nova=clamp(stats.nova,0,1.1);stats.momentum=clamp(stats.momentum,0,.36);stats.shatter=clamp(stats.shatter,0,.8)}return stats}
 function recalc(){const old=P?.max||0,old2=P2?.max||0;S=calculatePlayerStats(P);if(P){P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max)}if(P2){S2=calculatePlayerStats(P2);P2.max=Math.max(1,S2.hp);P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max)}}function hasSavedRun(){try{return !!localStorage.getItem('abys_saved_run')}catch(e){return false}}function getSavedRunWave(){try{const saved=JSON.parse(localStorage.getItem('abys_saved_run')||'null');return saved&&saved.version===1&&saved.P?Math.max(1,Math.floor(Number(saved.wave)||1)):null}catch(e){return null}}
 function saveCurrentRun(){if(!P||!['play','cards','pause'].includes(scene)||coopMode||freeMode)return false;try{const snapshot={version:1,scene:scene==='cards'?'cards':'play',P:JSON.parse(JSON.stringify(P)),E:JSON.parse(JSON.stringify(E)),B:JSON.parse(JSON.stringify(B)),EB:JSON.parse(JSON.stringify(EB)),Q:JSON.parse(JSON.stringify(Q)),wave,score,kills,tm,runTime,wt,spT,rolls,offer:offer.map(cd=>cd.id)};localStorage.setItem('abys_saved_run',JSON.stringify(snapshot));return true}catch(e){console.error('Falha ao salvar partida:',e);return false}}
 function resumeSavedRun(){try{const raw=localStorage.getItem('abys_saved_run');if(!raw)return false;const m=JSON.parse(raw);if(!m||m.version!==1||!m.P)return false;freeMode=false;coopMode=false;coopRole='';P2=null;P=m.P;E=Array.isArray(m.E)?m.E:[];B=Array.isArray(m.B)?m.B:[];EB=Array.isArray(m.EB)?m.EB:[];Q=Array.isArray(m.Q)?m.Q:[];wave=Number(m.wave)||1;score=Number(m.score)||0;kills=Number(m.kills)||0;tm=Number(m.tm)||0;runTime=Number(m.runTime)||0;wt=Number(m.wt)||0;spT=Number(m.spT)||0;rolls=Number.isFinite(m.rolls)?m.rolls:0;offer=(Array.isArray(m.offer)?m.offer:[]).map(id=>CARDS.find(cd=>cd.id===id)).filter(Boolean);offer2=[];rolls2=3;FX=[];TX=[];recalc();scene=m.scene==='cards'&&offer.length?'cards':'play';syncMobileControlsVisibility();return true}catch(e){console.error('Falha ao carregar partida salva:',e);return false}}
@@ -403,7 +412,7 @@ function pick(i){if(!Number.isInteger(i)||!offer[i])return;if(coopMode){if(scene
 // ===== Combate =====
 function nearest(x,y,mx=1e9){let b=null,bd=mx;for(const e of E)if(!e.dead){const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}
 function summonSidePosition(p,i,spacing=34,base=58){const side=i%2===0?-1:1,rank=Math.floor(i/2);return{x:clamp(p.x+side*(base+rank*spacing),28,W-28),y:p.y-18-(rank%2)*16,side,rank}}
-function pb(x,y,a,d,sp,o={}){const owner=o.player||P;sp*=S.projSpeed||1;if(B.length>300)return;const cr=Math.random()<S.crit;d*=cr?S.cm:1;if(owner.hp/Math.max(1,owner.max)<.4)d*=1+S.low;const equipped=ABYS_PROFILE.equippedEffects,visualEffect=['shot_electric','shot_shadow','shot_arcane'].find(id=>equipped.includes(id))||'';B.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,pi:S.pierce,bn:S.bounce,l:1.6,h:new Set(),cr,sp:o.sp,owner,stats:{...S},visualEffect,storeEffect:!!visualEffect});}
+function pb(x,y,a,d,sp,o={}){const owner=o.player||P;sp*=S.projSpeed||1;if(B.length>300)return;const cr=Math.random()<S.crit;d*=cr?S.cm:1;if(owner.hp/Math.max(1,owner.max)<.4)d*=1+S.low;if((owner.rampageUntil||0)>tm)d*=1+(owner.rampagePower||0);const equipped=ABYS_PROFILE.equippedEffects,visualEffect=['shot_electric','shot_shadow','shot_arcane'].find(id=>equipped.includes(id))||'';B.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,pi:S.pierce,bn:S.bounce,l:1.6,h:new Set(),cr,sp:o.sp,owner,stats:{...S},visualEffect,storeEffect:!!visualEffect});}
 function fx(x,y,col,n=8,sp=160){if(!SETTINGS.particles)return;const count=Math.min(n,LOW_POWER_MODE?4:7,Math.max(0,(LOW_POWER_MODE?150:210)-FX.length));for(let i=0;i<count;i++){const a=rnd(0,6.28),v=rnd(30,sp);FX.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.7),c:col})}}
 function ring(x,y,mr,col){FX.push({ring:1,x,y,r:10,mr,l:.35,c:col})}
 function hurtE(e,d,dot,cr,source){
@@ -420,13 +429,23 @@ function hurtE(e,d,dot,cr,source){
   }
   if(e.hp<=0&&!e.dead)kill(e,source);
 }
-function hitE(e,b){const stats=b.stats||S;hurtE(e,b.d,false,b.cr,b);snd(220,.04,'square',.012);if(stats.fire){e.burn=3;e.bd=Math.max(e.bd,stats.dmg*.4*stats.fire*stats.burnX);e.burnStats=stats;e.burnOwner=b.owner||P}if(stats.ice){e.slow=2;e.sf=Math.max(.3,1-.15*stats.ice)}if(stats.poison){e.pois=Math.min(8,e.pois+stats.poison);e.pt=3.5;e.poisonStats=stats;e.poisonOwner=b.owner||P}if(stats.chain){let from=e;const seen=new Set([e]);for(let i=0;i<stats.chain;i++){let target=null,bd=170;for(const other of E)if(!other.dead&&!seen.has(other)){const dist=Math.hypot(other.x-from.x,other.y-from.y);if(dist<bd){bd=dist;target=other}}if(!target)break;FX.push({ln:1,x:from.x,y:from.y,x2:target.x,y2:target.y,l:.15});hurtE(target,b.d*.5,false,false,b);seen.add(target);from=target}}if(stats.expl>0){ring(b.x,b.y,stats.expl,'#ff9a4d');for(const other of E)if(other!==e&&!other.dead&&Math.hypot(other.x-b.x,other.y-b.y)<stats.expl)hurtE(other,b.d*.5,false,false,b)}}
+function hitE(e,b){
+ const stats=b.stats||S,owner=b.owner||P;
+ let damage=b.d;
+ if(stats.mark>0&&(e.arcaneMarkUntil||0)>tm)damage*=1+stats.mark;
+ if(stats.execute>0&&e.hp<=e.mhp*.25)damage*=1+stats.execute;
+ hurtE(e,damage,false,b.cr,b);
+ if(stats.mark>0)e.arcaneMarkUntil=tm+3;
+ if(stats.leech>0&&owner&&owner.hp>0&&(owner.soulLeechAt||0)<=tm){owner.hp=Math.min(owner.max,owner.hp+owner.max*stats.leech);owner.soulLeechAt=tm+.8;ring(owner.x,owner.y-20,24,'#e85b83')}
+ if(stats.echo>0&&Math.random()<stats.echo&&!e.dead)hurtE(e,damage*.35,false,false,b);
+ if(b.cr&&stats.shatter>0){const target=E.find(o=>o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<190);if(target)hurtE(target,damage*stats.shatter,false,false,b)}
+ snd(220,.04,'square',.012);if(stats.fire){e.burn=3;e.bd=Math.max(e.bd,stats.dmg*.4*stats.fire*stats.burnX);e.burnStats=stats;e.burnOwner=b.owner||P}if(stats.ice){e.slow=2;e.sf=Math.max(.3,1-.15*stats.ice)}if(stats.poison){e.pois=Math.min(8,e.pois+stats.poison);e.pt=3.5;e.poisonStats=stats;e.poisonOwner=b.owner||P}if(stats.chain){let from=e;const seen=new Set([e]);for(let i=0;i<stats.chain;i++){let target=null,bd=170;for(const other of E)if(!other.dead&&!seen.has(other)){const dist=Math.hypot(other.x-from.x,other.y-from.y);if(dist<bd){bd=dist;target=other}}if(!target)break;FX.push({ln:1,x:from.x,y:from.y,x2:target.x,y2:target.y,l:.15});hurtE(target,b.d*.5,false,false,b);seen.add(target);from=target}}if(stats.expl>0){ring(b.x,b.y,stats.expl,'#ff9a4d');for(const other of E)if(other!==e&&!other.dead&&Math.hypot(other.x-b.x,other.y-b.y)<stats.expl)hurtE(other,b.d*.5,false,false,b)}}
 function kill(e,source){
   const stats=source?.stats||S,owner=source?.owner||P,previousStats=S;S=stats;e.dead=1;
    addFragments(e.t==='boss'?100:(e.elite?8:2),'eliminação');
   if(e.t==='boss')FX.push({bossBurst:1,kind:e.bossKind||1,x:e.x,y:e.y,l:1.25,life:1.25});
   if(e.t==='boss'&&e.bossKind===7){P.regenSealed=0;if(P2)P2.regenSealed=0;T('REGENERAÇÃO RESTAURADA',W/2,105,16,'#a8ffd2','center','bold');}
-  score+=Math.round(e.pts*(1+wave*.1));kills++;const heal=owner.max*S.killHeal;if(!owner.regenSealed)owner.hp=Math.min(owner.max,owner.hp+heal);owner.dcd-=S.kcd;owner.blastCooldown-=S.kcd;fx(e.x,e.y,e.col,12);
+  score+=Math.round(e.pts*(1+wave*.1));kills++;if(S.momentum>0){owner.rampageUntil=tm+2.2;owner.rampagePower=S.momentum}const heal=owner.max*S.killHeal;if(!owner.regenSealed)owner.hp=Math.min(owner.max,owner.hp+heal);owner.dcd-=S.kcd;owner.blastCooldown-=S.kcd;fx(e.x,e.y,e.col,12);if(S.nova>0){ring(e.x,e.y,78,'#b58aff');for(const other of E)if(other!==e&&!other.dead&&Math.hypot(other.x-e.x,other.y-e.y)<78)hurtE(other,S.dmg*S.nova,false,false,source)}
   for(let i=0;i<S.split;i++)for(let k=0;k<3;k++)pb(e.x,e.y,rnd(0,6.28),S.dmg*.4,420,{sp:1,player:owner});
   if(S.peste&&e.pois>0)for(const o of E)if(!o.dead&&o!=e&&Math.hypot(o.x-e.x,o.y-e.y)<130){o.pois=Math.min(8,o.pois+2);o.pt=Math.max(o.pt,2.5)}
   if(e.t=='boss'){rolls++;score+=500}S=previousStats;
@@ -1895,7 +1914,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.141';;
+const GAME_VERSION='v1.0.142';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
