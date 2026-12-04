@@ -216,41 +216,41 @@ c('dmg','Canhão Pesado',2,['proj'],'+16% de dano.',s=>s.dmg*=1.16),
 c('rate','Tiro Rápido',0,['proj'],'+12% de cadência.',s=>s.rate*=1.12),
 c('spd','Passo Celeste',0,['util'],'+10% de velocidade.',s=>s.spd*=1.1),
 
-c('reg','Regeneração',2,['defesa'],'Recupera 1 ponto de vida por segundo.',s=>s.regen+=1),
-c('crit','Olho Sagrado',0,['crit'],'+8% de chance de crítico.',s=>s.crit+=.08),
-c('kcd','Pontual',0,['util'],'Cada abate reduz as recargas em 0,3s.',s=>s.kcd+=.3),
-c('cdr','Resfriamento',0,['util'],'-15% nas recargas das habilidades.',s=>s.cdr=freeMode?s.cdr+.15:Math.min(.6,s.cdr+.15)),
+c('reg','Regeneração',2,['defesa'],'+1 de vida por segundo.',s=>s.regen+=1),
+c('crit','Olho Sagrado',0,['crit'],'+8% de chance crítica.',s=>s.crit+=.08),
+c('kcd','Pontual',0,['util'],'Abates reduzem recargas em 0,3s.',s=>s.kcd+=.3),
+c('cdr','Resfriamento',0,['util'],'-15% no tempo de recarga.',s=>s.cdr=freeMode?s.cdr+.15:Math.min(.6,s.cdr+.15)),
 c('multi','Tiro Duplo',1,['proj'],'+1 projétil por disparo.',s=>s.shots++),
-c('pierce','Perfurante',1,['proj'],'Tiros atravessam +1 inimigo.',s=>s.pierce++),
-c('bnc','Ricochete',1,['proj'],'Tiros ricocheteiam +1 vez.',s=>s.bounce++),
+c('pierce','Perfurante',1,['proj'],'Atravessa +1 inimigo.',s=>s.pierce++),
+c('bnc','Ricochete',1,['proj'],'Ricocheteia +1 vez.',s=>s.bounce++),
 c('cm','Golpe Divino',1,['crit'],'+35% de dano crítico.',s=>s.cm+=.35),
-c('fire','Brasa',1,['fogo'],'Tiros queimam os inimigos.',s=>s.fire++),
-c('ice','Geada',1,['gelo'],'Tiros desaceleram os inimigos.',s=>s.ice++),
-c('poi','Peçonha',1,['veneno'],'Aplica veneno por 3,5s, acumulando até 8 cargas.',s=>s.poison++),
-c('thorn','Espinhos',1,['defesa'],'Ao ser ferido, fere quem está perto.',s=>s.thorns+=9),
-c('drone','Drone Guardião',1,['invoc'],'+1 drone que atira sozinho.',s=>s.drones++),
-c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe giratório que fere.',s=>s.orbs++),
-c('familiar','Familiar Arcano',1,['invoc'],'Invoca um espírito arcano que dispara 3 almas teleguiadas. Cada alma explode ao atingir o alvo, causando dano em uma pequena área.',s=>s.familiars++),
-c('wolf','Lúmen Gêmeo',2,['invoc'],'Invoca um espírito flutuante que dispara duas esferas espectrais. Quando uma acerta, todos os inimigos vivos são marcados pela Maldição Gêmea, recebendo dano espectral e ficando cobertos por um selo sombrio temporário.',s=>s.wolves++),
-c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia inimigos ao redor.',s=>s.golems++),
+c('fire','Brasa',1,['fogo'],'Tiros causam queimadura.',s=>s.fire++),
+c('ice','Geada',1,['gelo'],'Tiros desaceleram inimigos.',s=>s.ice++),
+c('poi','Peçonha',1,['veneno'],'Veneno por 3,5s (até 8 cargas).',s=>s.poison++),
+c('thorn','Espinhos',1,['defesa'],'Ao apanhar, causa dano próximo.',s=>s.thorns+=9),
+c('drone','Drone Guardião',1,['invoc'],'+1 drone atirador.',s=>s.drones++),
+c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe que causa dano.',s=>s.orbs++),
+c('familiar','Familiar Arcano',1,['invoc'],'Invoca 3 almas teleguiadas que explodem.',s=>s.familiars++),
+c('wolf','Lúmen Gêmeo',2,['invoc'],'Invoca um espírito que espalha a Maldição Gêmea.',s=>s.wolves++),
+c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia ao redor.',s=>s.golems++),
 
 c('sh','Escudo Sagrado',1,['defesa'],'Bloqueia 1 golpe por onda.',s=>s.shield++),
 /* Carta Relâmpago removida; Corrente Elétrica permanece como habilidade. */
-c('split','Fragmentação',3,['proj'],'Inimigos eliminados liberam 3 estilhaços mágicos.',s=>s.split++),
+c('split','Fragmentação',3,['proj'],'Abates liberam 3 estilhaços.',s=>s.split++),
 c('expl','Explosiva',2,['fogo'],'Tiros explodem em área.',s=>s.expl+=45),
-c('rage','Fúria',2,['crit'],'+60% de dano com vida abaixo de 40%.',s=>s.low+=.6),
-c('rain','Chuva Divina',3,['proj'],'A cada 5s, chove luz sobre a arena.',s=>s.rain++),
-c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+22% de velocidade dos projéteis.',s=>s.projSpeed*=1.22),
-c('echo','Eco Arcano',1,['proj','raio'],'16% de chance de repetir o impacto com 35% do dano.',s=>s.echo+=.16),
-c('executioner','Sentença Final',2,['crit'],'Causa 28% de dano adicional em inimigos abaixo de 25% da vida.',s=>s.execute+=.28),
+c('rage','Fúria',2,['crit'],'+60% de dano abaixo de 40% de vida.',s=>s.low+=.6),
+c('rain','Chuva Divina',3,['proj'],'Luz atinge a arena a cada 5s.',s=>s.rain++),
+c('storm','Tempestade',3,['proj'],'+2 tiros, -30% de dano e mais dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+22% de velocidade dos projéteis.',s=>s.projSpeed*=1.22),
+c('echo','Eco Arcano',1,['proj','raio'],'16% de chance de repetir o impacto com 35% de dano.',s=>s.echo+=.16),
+c('executioner','Sentença Final',2,['crit'],'+28% de dano contra inimigos abaixo de 25% de vida.',s=>s.execute+=.28),
 
-c('sigil','Marca do Abismo',1,['proj'],'Marca inimigos por 3s; seus próximos acertos causam 18% a mais de dano.',s=>s.mark+=.18),
-c('nova','Ruptura Estelar',2,['fogo','proj'],'Eliminações explodem em uma área de 78, causando 55% do dano do disparo.',s=>s.nova+=.55),
-c('momentum','Ímpeto de Caça',1,['util'],'Eliminações concedem +12% de dano por 2,2s.',s=>s.momentum+=.12),
-c('shatter','Estilhaço Crítico',2,['crit','proj'],'Acertos críticos atingem um inimigo próximo com 40% do dano.',s=>s.shatter+=.4),
+c('sigil','Marca do Abismo',1,['proj'],'Marca por 3s; acertos causam +18% de dano.',s=>s.mark+=.18),
+c('nova','Ruptura Estelar',2,['fogo','proj'],'Abates explodem e causam 55% do dano.',s=>s.nova+=.55),
+c('momentum','Ímpeto de Caça',1,['util'],'Abates dão +12% de dano por 2,2s.',s=>s.momentum+=.12),
+c('shatter','Estilhaço Crítico',2,['crit','proj'],'Críticos atingem outro inimigo com 40% de dano.',s=>s.shatter+=.4),
 c('bastion','Bastião Arcano',1,['defesa'],'+1 escudo no início de cada onda.',s=>{s.shield++}),
-c('summon_pact','Pacto dos Familiares',2,['invoc'],'Aumenta em 18% o dano de drones, orbes, familiares, lobos e golens.',s=>s.drX*=1.18),
-c('focus','Foco Prismático',1,['crit','proj'],'+6% de chance de crítico e +8% de velocidade dos projéteis.',s=>{s.crit+=.06;s.projSpeed*=1.08})];
+c('summon_pact','Pacto dos Familiares',2,['invoc'],'+18% de dano para todas as invocações.',s=>s.drX*=1.18),
+c('focus','Foco Prismático',1,['crit','proj'],'+6% crítico e +8% velocidade dos projéteis.',s=>{s.crit+=.06;s.projSpeed*=1.08})];
 
 /* ===== Progressão permanente ABYSFALL v1 ===== */
 const ABYS_PROFILE_KEY='abysfall_profile_v1';
@@ -386,7 +386,7 @@ function newRun(){
   recalc();if(P2){P2.max=S2.hp;P2.hp=P2.max}E=[];B=[];EB=[];FX=[];TX=[];wave=0;score=0;kills=0;tm=0;rolls=3;rolls2=3;offer2=[];next();
 }
 function next(){
-  if(wave>0)addFragments(Math.min(35,4+Math.floor(wave/2)),'onda '+wave);
+  if(wave>0)addFragments(30,'onda '+wave);
    wave++;wt=2;const av=['flyer'];if(wave>=2)av.push('shooter');if(wave>=12)av.push('artillery');
   const boss=wave%5==0;let n=boss?0:Math.min(82,Math.floor((5+wave*1.8)*.8)*(coopMode?2.3:1));if(wave<=10&&!boss)n=Math.ceil(n*1.2);Q=[];
   for(let i=0;i<n;i++)Q.push({t:av[Math.floor(Math.random()*av.length)]});
@@ -1916,7 +1916,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.147';;
+const GAME_VERSION='v1.0.148';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2200,7 +2200,7 @@ else if(f.playerDash){
   if(scene==='play'){
     const walletX=W-18,walletY=91;
     X.save();X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(walletX-26,walletY);X.lineTo(walletX-19,walletY-9);X.lineTo(walletX-12,walletY);X.lineTo(walletX-19,walletY+9);X.closePath();X.fill();
-    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':runFragments.toLocaleString('pt-BR'))+' FRAGMENTOS',walletX,walletY+4);X.restore();
+    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':runFragments.toLocaleString('pt-BR'))+' FRAGMENTOS',walletX,walletY+4);X.restore();
   }
   if(scene==='play'&&SETTINGS.showHints)T('ESC: pausar  •  E: '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Dash Espectral'),W/2,H-12,11,'#c5c2da','center');
   const boss=E.find(e=>e.t==='boss');
