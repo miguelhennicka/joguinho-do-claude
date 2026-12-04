@@ -1879,7 +1879,7 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
 function pixelPoly(points,color){
   X.fillStyle=color;X.beginPath();points.forEach((p,i)=>i?X.lineTo(Math.round(p[0]),Math.round(p[1])):X.moveTo(Math.round(p[0]),Math.round(p[1])));X.closePath();X.fill();
 }
-155985function drawPixelWorld(){
+function drawPixelWorld(){
   // Novo cenário enviado ao GitHub: 966313.jpg. O piso e os elementos da partida
   // continuam sendo desenhados separadamente, por cima desta imagem.
   if(GAMEPLAY_BACKGROUND_IMAGE.complete&&GAMEPLAY_BACKGROUND_IMAGE.naturalWidth>0){
