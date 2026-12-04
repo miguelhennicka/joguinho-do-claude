@@ -1619,67 +1619,54 @@ function drawCardArt(cd,x,y,w){
   X.restore();
 }
 function drawMenuCity(){
-  // Reino arcano em ruínas: cenário de fantasia 2D em pixel art.
+  // Cenário de fantasia sombria com movimento lento em camadas.
+  const t=performance.now()*.00012,drift=(speed,span)=>((t*speed)%span);
   const sky=X.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,'#080817');sky.addColorStop(.48,'#17142b');sky.addColorStop(1,'#292039');
   X.fillStyle=sky;X.fillRect(0,0,W,H);
-  // Estrelas quadradas e pequenas constelações.
+  // Estrelas cintilantes que deslizam quase imperceptivelmente.
   for(let i=0;i<95;i++){
-    const sx=(i*137+31)%Math.ceil(W),sy=(i*71+19)%(H*.59),bright=(i%5===0);
-    X.fillStyle=bright?'#b9a8e4':'#625b85';X.globalAlpha=bright?.8:.48;
-    X.fillRect(sx,sy,bright?3:2,bright?3:2);
+    const sx=((i*137+31+drift(i%2?2:1,W+10))%(W+10)),sy=(i*71+19)%(H*.59),bright=i%5===0;
+    X.globalAlpha=(bright?.58:.28)+Math.sin(t*5+i)*.16;
+    X.fillStyle=bright?'#c8b4f2':'#8175a8';X.fillRect(sx,sy,bright?3:2,bright?3:2);
   }
   X.globalAlpha=1;
-  // Lua antiga parcialmente encoberta por névoa violeta.
-  X.globalAlpha=.18;X.fillStyle='#a88be7';X.fillRect(W*.72-45,H*.12-45,110,110);X.globalAlpha=1;
-  X.fillStyle='#55506f';X.fillRect(W*.72-23,H*.12-23,46,46);
-  X.fillStyle='#aaa0c3';X.fillRect(W*.72-17,H*.12-20,34,36);
-  X.fillStyle='#77718e';X.fillRect(W*.72-7,H*.12-15,8,7);X.fillRect(W*.72+9,H*.12+4,9,8);
-  // Montanhas distantes e picos serrilhados.
-  const ridge=(color,y,step)=>{X.fillStyle=color;X.beginPath();X.moveTo(0,H);for(let x=0;x<=W+step;x+=step){const peak=y-((Math.floor(x/step)*37)%54);X.lineTo(x,peak);X.lineTo(x+step*.5,peak+step*.62)}X.lineTo(W,H);X.closePath();X.fill()};
-  ridge('#211d38',H*.58,76);ridge('#17182d',H*.67,104);
-  // Torres e muralhas de um castelo arcano em ruínas.
+  // Lua e aura pulsante.
+  const moonX=W*.72,moonY=H*.12;
+  X.globalAlpha=.12+Math.sin(t*2)*.035;X.fillStyle='#a88be7';X.fillRect(moonX-48,moonY-48,112,112);X.globalAlpha=1;
+  X.fillStyle='#55506f';X.fillRect(moonX-23,moonY-23,46,46);
+  X.fillStyle='#aaa0c3';X.fillRect(moonX-17,moonY-20,34,36);
+  X.fillStyle='#77718e';X.fillRect(moonX-7,moonY-15,8,7);X.fillRect(moonX+9,moonY+4,9,8);
+  // Montanhas distantes com deslocamento de paralaxe.
+  const ridge=(color,y,step,shift)=>{X.save();X.translate(-shift,0);X.fillStyle=color;X.beginPath();X.moveTo(-step,H);for(let x=-step;x<=W+step*2;x+=step){const peak=y-((Math.floor((x+shift)/step)*37)%54);X.lineTo(x,peak);X.lineTo(x+step*.5,peak+step*.62)}X.lineTo(W+step,H);X.closePath();X.fill();X.restore()};
+  ridge('#211d38',H*.58,76,drift(5,76));ridge('#17182d',H*.67,104,drift(2.5,104));
   const ground=H*.79;
+  // Castelo em ruínas: silhuetas com leve deslocamento de profundidade.
+  X.save();X.translate(-drift(1.1,18),0);
   const tower=(x,y,w,h)=>{
-    X.fillStyle='#111321';X.fillRect(x,y,w,h);
-    X.fillStyle='#29263e';X.fillRect(x+5,y+7,w-10,h-7);
-    X.fillStyle='#0a0d19';X.fillRect(x+12,y+18,w-24,h-18);
-    X.fillStyle='#37304c';X.fillRect(x-5,y-7,w+10,7);
+    X.fillStyle='#111321';X.fillRect(x,y,w,h);X.fillStyle='#29263e';X.fillRect(x+5,y+7,w-10,h-7);
+    X.fillStyle='#0a0d19';X.fillRect(x+12,y+18,w-24,h-18);X.fillStyle='#37304c';X.fillRect(x-5,y-7,w+10,7);
     for(let k=0;k<w;k+=18){X.fillStyle='#29263e';X.fillRect(x+k,y-15,9,9)}
-    X.fillStyle='#a17bd1';X.fillRect(x+w*.42,y+h*.34,5,15);
-    X.fillStyle='#d0a7f3';X.fillRect(x+w*.42+1,y+h*.34+3,2,7);
+    X.fillStyle='#a17bd1';X.fillRect(x+w*.42,y+h*.34,5,15);X.fillStyle='#d0a7f3';X.fillRect(x+w*.42+1,y+h*.34+3,2,7);
   };
-  X.fillStyle='#101322';X.fillRect(W*.08,ground-65,W*.84,90);
-  X.fillStyle='#29263e';X.fillRect(W*.08,ground-72,W*.84,8);
-  tower(W*.13,ground-190,66,190);tower(W*.27,ground-142,48,142);
-  tower(W*.68,ground-160,54,160);tower(W*.81,ground-218,72,218);
+  X.fillStyle='#101322';X.fillRect(W*.08,ground-65,W*.84,90);X.fillStyle='#29263e';X.fillRect(W*.08,ground-72,W*.84,8);
+  tower(W*.13,ground-190,66,190);tower(W*.27,ground-142,48,142);tower(W*.68,ground-160,54,160);tower(W*.81,ground-218,72,218);
   const spire=(x,y,w,h)=>{X.fillStyle='#0b0d19';X.beginPath();X.moveTo(x-w/2,y);X.lineTo(x,y-h);X.lineTo(x+w/2,y);X.closePath();X.fill();X.fillStyle='#57416f';X.fillRect(x-2,y-h+8,4,h-8)};
   spire(W*.163,ground-198,76,55);spire(W*.845,ground-226,84,67);
-  // Arcos quebrados e vitrais acesos na fortaleza central.
-  X.fillStyle='#090d18';X.fillRect(W*.405,ground-118,W*.19,118);
-  X.fillStyle='#3c3156';X.fillRect(W*.405,ground-124,W*.19,6);
-  X.fillStyle='#080b16';X.fillRect(W*.455,ground-91,W*.09,91);
-  X.fillStyle='#9a6cc7';X.fillRect(W*.487,ground-84,5,34);X.fillRect(W*.515,ground-84,5,34);
-  X.fillStyle='#d0a2f2';X.fillRect(W*.498,ground-77,8,15);
-  // Árvores retorcidas em primeiro plano.
-  for(let i=0;i<9;i++){
-    const x=i*W/8+((i%2)*13),y=ground+5,h=38+(i*17)%32;
-    X.fillStyle='#090e17';X.fillRect(x,y-h*.45,7,h*.55);
-    X.fillRect(x-10,y-h*.55,10,5);X.fillRect(x+5,y-h*.72,12,5);
-    X.fillStyle='#211b35';X.fillRect(x-15,y-h*.68,12,8);X.fillRect(x+7,y-h*.83,13,8);
-    X.fillStyle='#5b477b';X.fillRect(x-11,y-h*.66,4,3);X.fillRect(x+10,y-h*.81,4,3);
-  }
-  // Cristais e runas discretas no solo.
-  for(let i=0;i<7;i++){
-    const x=W*(.12+i*.125),y=ground+17+(i%3)*8;
-    X.fillStyle='#62458b';X.fillRect(x,y-12,4,12);X.fillRect(x-3,y-6,10,4);
-    X.fillStyle='#b18add';X.fillRect(x+1,y-9,2,5);
-  }
-  // Névoa arcana em faixas pixeladas.
-  X.globalAlpha=.18;X.fillStyle='#8262a8';
-  for(let i=0;i<5;i++)X.fillRect((i*211+Math.floor(tm*5))%(W+150)-75,H*.69+i*13,150,4);
-  X.globalAlpha=1;
-  X.fillStyle='#050610';X.globalAlpha=.28;X.fillRect(0,0,W,H);X.globalAlpha=1;
+  X.fillStyle='#090d18';X.fillRect(W*.405,ground-118,W*.19,118);X.fillStyle='#3c3156';X.fillRect(W*.405,ground-124,W*.19,6);
+  X.fillStyle='#080b16';X.fillRect(W*.455,ground-91,W*.09,91);X.fillStyle='#9a6cc7';X.fillRect(W*.487,ground-84,5,34);X.fillRect(W*.515,ground-84,5,34);
+  X.fillStyle='#d0a2f2';X.fillRect(W*.498,ground-77,8,15);X.restore();
+  // Árvores escuras em primeiro plano.
+  X.save();X.translate(-drift(3,30),0);
+  for(let i=-1;i<10;i++){const x=i*W/8+((i%2)*13),y=ground+5,h=38+(i*17+90)%32;X.fillStyle='#090e17';X.fillRect(x,y-h*.45,7,h*.55);X.fillRect(x-10,y-h*.55,10,5);X.fillRect(x+5,y-h*.72,12,5);X.fillStyle='#211b35';X.fillRect(x-15,y-h*.68,12,8);X.fillRect(x+7,y-h*.83,13,8);X.fillStyle='#5b477b';X.fillRect(x-11,y-h*.66,4,3);X.fillRect(x+10,y-h*.81,4,3)}
+  X.restore();
+  // Cristais e runas no solo.
+  for(let i=0;i<7;i++){const x=W*(.12+i*.125),y=ground+17+(i%3)*8;X.fillStyle='#62458b';X.fillRect(x,y-12,4,12);X.fillRect(x-3,y-6,10,4);X.fillStyle='#b18add';X.fillRect(x+1,y-9,2,5)}
+  // Névoa e partículas arcanas cruzam a tela em velocidades diferentes.
+  X.globalAlpha=.17;X.fillStyle='#8262a8';
+  for(let i=0;i<5;i++)X.fillRect((i*211+drift(13+i*2,W+150))%(W+150)-75,H*.69+i*13,150,4);
+  for(let i=0;i<18;i++){const px=(i*83+drift(8+i%4,W+20))%(W+20)-10,py=(i*47+Math.sin(t*3+i)*9)%(H*.78);X.globalAlpha=.22+((i%3)*.08);X.fillStyle=i%2?'#b58ce5':'#8c83bd';X.fillRect(px,py,2,2)}
+  X.globalAlpha=1;X.fillStyle='#050610';X.globalAlpha=.28;X.fillRect(0,0,W,H);X.globalAlpha=1;
 }
 function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
 function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=margin,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
@@ -1834,7 +1821,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.115';
+const GAME_VERSION='v1.0.116';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1868,9 +1855,20 @@ function draw(){
        menuHover[i]+=((hover?1:0)-menuHover[i])*.24;
        const k=menuHover[i],off=k*8,cx=ml.btnX+ml.btnW/2,cy=by+ml.h/2;
        X.save();X.translate(off,0);X.translate(cx,cy);X.scale(1+k*.018,1+k*.018);X.translate(-cx,-cy);
-       X.shadowBlur=k*13;X.shadowColor=i===4?'#65cfff':'#c9a9ff';X.fillStyle=hover?'#211d30':'#080808';
-       panel(ml.btnX,by,ml.btnW,ml.h,7);X.fill();X.strokeStyle=hover?'#a995d8':'#514b40';X.lineWidth=hover?1.5:1;panel(ml.btnX,by,ml.btnW,ml.h,7);X.stroke();
-       X.save();X.textAlign='center';X.textBaseline='middle';T(labels[i],cx,cy+1,14,hover?'#fff4d8':colors[i],'center','bold');X.restore();X.restore();
+       X.shadowBlur=hover?19:5;X.shadowColor=i===4?'#65cfff':'#a98be0';
+       const face=X.createLinearGradient(ml.btnX,by,ml.btnX,by+ml.h);
+       face.addColorStop(0,hover?'#39304d':'#201b2d');face.addColorStop(1,hover?'#211b32':'#100f1b');
+       X.fillStyle='#070711';panel(ml.btnX,by+3,ml.btnW,ml.h,7);X.fill();
+       X.fillStyle=face;panel(ml.btnX,by,ml.btnW,ml.h,7);X.fill();
+       X.strokeStyle=hover?(i===4?'#8ce5ff':'#d0b0ff'):'#65577f';X.lineWidth=hover?2:1;panel(ml.btnX,by,ml.btnW,ml.h,7);X.stroke();
+       // Filete arcano lateral e pequeno brilho superior.
+       X.fillStyle=i===4?'#65cfff':(i===0?'#d7b76e':'#a98be0');X.fillRect(ml.btnX+5,by+6,3,ml.h-12);
+       X.globalAlpha=hover?.8:.28;X.fillStyle='#e6d7ff';X.fillRect(ml.btnX+12,by+3,ml.btnW-24,1);X.globalAlpha=1;
+       X.save();X.textAlign='center';X.textBaseline='middle';
+       const symbols=['✦','◈','♜','⚙','⌘','✧','◆'];
+       T(symbols[i],ml.btnX+25,cy+1,13,hover?'#fff0c9':colors[i],'center','bold');
+       T(labels[i],cx+8,cy+1,13,hover?'#fff4d8':colors[i],'center','bold');
+       X.restore();X.restore();
      }
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
      if(rank.length)T('MELHOR RUN  '+rank[0].s+' PTS  •  ONDA '+rank[0].w,titleX,490,11,'#c7c7dd','left','bold');
