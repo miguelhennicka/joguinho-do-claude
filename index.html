@@ -75,13 +75,13 @@ function drawMagicProjectile(color,size,angle,critical=false,style=0){
  ['     ##      ','   ##dd##    ','  #ddccdd#   ',' #ddcchhdd#  ','#ddccchhhdd# ',' #ddcchhdd#  ','  #ddccdd#   ','   ##dd##    ','     ##      ']
  ];
  const map=sprites[Math.max(0,Math.min(sprites.length-1,style|0))];
- drawPixelMap(map,{'#':'#080812',d:d,m:m,c:color,h:h,w:w},Math.max(2,Math.min(3,Math.round(size/14))),angle);
+ drawPixelMap(map,{'#':'#080812',d:d,m:m,c:color,h:h,w:w},Math.max(2,Math.min(4,Math.round(size/10))),angle);
  if(critical){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));X.fillStyle=w;X.fillRect(9,-3,3,3);X.fillRect(-12,6,3,3);X.restore()}
 }
 function drawPixelFlameProjectile(color,size,angle){const map=['       ##      ','      #dd#     ','     #dmm#     ','    #dmmm#     ','   #dmmmc#     ','  #dmmccc#     ',' #dmmccch#     ','#ddmccchh#     ',' #dmmccch#     ','  #dmmccc#     ','   #dmmmc#     ','    #dmmm#     ','     #dd#      ','      ##       '];drawPixelMap(map,{'#':'#100b12',d:projectileShade(color,.34),m:projectileShade(color,.68),c:color,h:projectileShade(color,1.25)},Math.max(2,Math.min(3,Math.round(size/14))),angle)}
 function drawPixelSoulProjectile(){const map=['     ##     ','   ##dd##   ','  #ddccdd#  ',' #ddcwwcdd# ','#ddccwwccdd#','#dccwwwwccd#','#ddccwwccdd#',' #ddcwwcdd# ','  #ddccdd#  ','   ##dd##   ','     ##     '];drawPixelMap(map,{'#':'#090811',d:'#292438',c:'#625477',w:'#d9c7ff'},2,0)}
-function drawMagePixelProjectile(color,angle,critical=false){const map=['      ##      ','     #dd#     ','    #dmm#     ','   #dmmmc#    ','  #dmmccmc#   ',' #dmmccchmc#  ','#ddmmcchhhmc# ',' #dmmccchmc#  ','  #dmmccmc#   ','   #dmmmc#    ','    #dmm#     ','     #dd#     ','      ##      '];drawPixelMap(map,{'#':'#080713',d:projectileShade(color,.32),m:projectileShade(color,.7),c:color,h:projectileShade(color,1.28)},2,angle);if(critical){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));X.fillStyle='#fff2b0';X.fillRect(9,-3,3,3);X.fillRect(-12,6,3,3);X.restore()}}
-function drawProjectileIdle(time,color,phase=0){const pulse=(Math.sin(time*6.2+phase)+1)*.5;const orbit=time*2.4+phase;X.save();X.globalAlpha=.42+pulse*.42;X.fillStyle=projectileShade(color,1.45);for(let i=0;i<3;i++){const a=orbit+i*Math.PI*2/3,r=13+(i%2)*2;const px=Math.round(Math.cos(a)*r),py=Math.round(Math.sin(a)*r);X.fillRect(px-1,py-1,3,3)}X.globalAlpha=.55+pulse*.35;X.fillStyle='#ffffff';X.fillRect(Math.round(Math.cos(orbit*1.7)*5)-1,Math.round(Math.sin(orbit*1.7)*5)-1,2,2);X.restore()}
+function drawMagePixelProjectile(color,angle,critical=false){const map=['      ##      ','     #dd#     ','    #dmm#     ','   #dmmmc#    ','  #dmmccmc#   ',' #dmmccchmc#  ','#ddmmcchhhmc# ',' #dmmccchmc#  ','  #dmmccmc#   ','   #dmmmc#    ','    #dmm#     ','     #dd#     ','      ##      '];drawPixelMap(map,{'#':'#080713',d:projectileShade(color,.32),m:projectileShade(color,.7),c:color,h:projectileShade(color,1.28)},3,angle);if(critical){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));X.fillStyle='#fff2b0';X.fillRect(9,-3,3,3);X.fillRect(-12,6,3,3);X.restore()}}
+function drawProjectileIdle(time,color,phase=0){const pulse=(Math.sin(time*5.4+phase)+1)*.5;X.save();X.globalAlpha=.25+pulse*.5;X.fillStyle=projectileShade(color,1.5);X.fillRect(-9,-10,3,3);X.fillRect(7,6,2,2);X.globalAlpha=.5+pulse*.45;X.fillStyle='#fff4d6';if(Math.sin(time*3.2+phase)>.35)X.fillRect(4,-7,3,2);X.restore()}
 function drawImpactFrame(img,x,y,size,color,progress){
   const sheet=tintedSprite(img,color);if(!sheet)return false;
   const frames=Math.max(1,Math.round(sheet.width/sheet.height));
@@ -1231,8 +1231,20 @@ function drawCardArt(cd,x,y,w){
       P(-20,-22,40,7,hi);P(-26,-15,52,25,color);P(-18,10,36,13,dark);P(-12,18,24,7,mid);for(let i=0;i<5;i++)P(-23+i*11,-27-(i%2)*4,5,14,gold);P(-4,-8,8,19,white);break;
     case 'drone': // drone mecânico
       P(-20,-13,40,27,dark);P(-15,-9,30,18,mid);P(-9,-5,18,10,color);P(-4,-3,8,6,cyan);P(-28,-18,8,5,hi);P(20,-18,8,5,hi);P(-28,15,8,5,hi);P(20,15,8,5,hi);P(-4,-24,8,8,gold);break;
-    case 'orb': // orbe orbital
-      D(0,0,dark);D(0,0,color);P(-5,-10,10,18,hi);P(-2,-8,5,8,white);P(-31,-2,10,5,gold);P(21,-2,10,5,gold);P(-4,-25,8,7,cyan);P(-4,18,8,7,cyan);break;
+    case 'orb': // morcego espectral animado
+      {const flap=Math.sin(tm*9)*4,wing= Math.round(flap);
+       // Asas em silhueta pixelada, alternando entre abertas e recolhidas.
+       P(-7,-5,14,19,dark);P(-5,-10,10,17,color);P(-3,-13,6,7,hi);
+       P(-8,-8,wing<0?-18:-14,5,dark);P(8,-8,wing<0?18:14,5,dark);
+       P(-12,-5,wing<0?-14:-10,5,mid);P(12,-5,wing<0?14:10,5,mid);
+       P(-18,-1,wing<0?-9:-5,5,color);P(18,-1,wing<0?9:5,5,color);
+       P(-25,3,7,5,dark);P(18,3,7,5,dark);
+       P(-4,-3,3,4,'#ff5b72');P(2,-3,3,4,'#ff5b72');
+       P(-4,5,8,3,gold);P(-3,8,6,5,dark);
+       // Batimento e flutuação discretos dentro do medalhão.
+       const bob=Math.round(Math.sin(tm*4.5)*2);P(-2,14+bob,4,3,mid);
+       if(Math.sin(tm*6)>0){P(-31,-12,3,3,cyan);P(27,-16,3,3,white)}
+      }break;
     case 'familiar': // espírito
       P(-13,-23,26,9,mid);P(-20,-14,40,24,color);P(-14,10,28,11,dark);P(-8,-7,6,7,white);P(5,-7,6,7,white);P(-4,3,8,5,cyan);P(-25,-2,8,17,hi);P(17,-2,8,17,hi);S(0,-28,gold);break;
     case 'wolf': // cabeça de lobo espectral
@@ -1415,7 +1427,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.74';
+const GAME_VERSION='v1.0.75';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
