@@ -411,9 +411,11 @@ function requestSacredBlast(){
 function performEquippedDash(player=P){
  if(!player||scene!=='play'||player.hp<=0||player.abilityCooldown>0)return false;
  const direction=(player===P?((keys.d||keys.arrowright)?1:(keys.a||keys.arrowleft)?-1:(player.face||1)):(player.face||1)),startX=player.x,startY=player.y-30,endX=clamp(startX+direction*205,52,W-52);
- player.abilityCooldown=Math.max(1,4.2*(1-S.cdr));player.x=endX;player.inv=Math.max(player.inv||0,.48);
+ player.abilityCooldown=Math.max(1,6*(1-S.cdr));player.x=endX;player.inv=Math.max(player.inv||0,.48);
  for(const e of E){if(e.dead)continue;const between=direction>0?e.x>=startX-12&&e.x<=endX+12:e.x<=startX+12&&e.x>=endX-12;if(between&&Math.abs(e.y-(player.y-28))<e.r+48){hurtE(e,S.dmg*2.35);e.stun=Math.max(e.stun||0,.24);ring(e.x,e.y,25,'#b79aff')}}
- FX=FX.filter(f=>!f.playerDash);FX.push({playerDash:1,x:startX,y:startY,x2:endX,y2:player.y-30,dir:direction,l:.48,life:.48});dashZoom=Math.max(dashZoom,.075);ring(endX,player.y-24,66,'#b69aff');fx(endX,player.y-25,'#c9aaff',26,250);snd(440,.16,'triangle',.055);shake=Math.max(shake,2.5);return true;
+ // Teleporte instantâneo: apenas um clarão curto na origem e no destino, sem rastro durante o percurso.
+ FX=FX.filter(f=>!f.playerDash);ring(startX,startY,34,'#c9b4ff');ring(endX,player.y-30,52,'#d9c8ff');fx(endX,player.y-25,'#d9c8ff',12,145);
+ dashZoom=Math.max(dashZoom,.075);snd(620,.12,'sine',.045);shake=Math.max(shake,1.5);return true;
 }
 function performChainBurst(player=P){
  if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
@@ -1469,7 +1471,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.86';
+const GAME_VERSION='v1.0.87';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
