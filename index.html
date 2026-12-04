@@ -14,10 +14,10 @@ p{display:none!important}
 /* ABYSFALL mobile accessibility */
 #abys-mobile-wiki{display:none!important;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #776b8d;border-radius:10px;background:rgba(10,10,18,.9);color:#f4eddf;text-decoration:none;font:700 12px Arial,sans-serif;letter-spacing:.6px;box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent}
 #abys-mobile-wiki svg{width:19px;height:19px;fill:currentColor;flex:none}
-#abys-mobile-controls{display:none;visibility:hidden;position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 16px;box-sizing:border-box;font-family:Arial,sans-serif}
-#abys-mobile-controls .mc-cluster{display:flex;gap:11px;align-items:flex-end;pointer-events:auto}
-#abys-mobile-controls button{width:84px;height:84px;border:2px solid #c0addf;border-radius:22px;background:transparent;color:#fff;font:700 27px Arial,sans-serif;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#abys-mobile-controls button.mc-wide{width:96px;height:96px;border-radius:50%;background:transparent;border-color:#d5c0ff;box-shadow:none;font-size:18px}
+#abys-mobile-controls{display:none;visibility:hidden;position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));z-index:8500;pointer-events:none;align-items:flex-end;justify-content:space-between;padding:0 16px;box-sizing:border-box;font-family:Arial,sans-serif;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#abys-mobile-controls .mc-cluster{display:flex;gap:11px;align-items:flex-end;pointer-events:auto;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#abys-mobile-controls button{width:84px;height:84px;border:2px solid #c0addf;border-radius:22px;background:rgba(12,10,18,.72);color:#fff;font:700 27px Arial,sans-serif;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#abys-mobile-controls button.mc-wide{width:96px;height:96px;border-radius:50%;background:rgba(12,10,18,.72);border-color:#d5c0ff;box-shadow:none;font-size:18px}
 #abys-mobile-controls button:active{background:rgba(130,94,190,.22);transform:scale(.96)}
 @media (pointer:coarse){#abys-mobile-controls{display:flex}}
 @media (pointer:coarse), (max-width:760px){
@@ -1433,7 +1433,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.63';
+const GAME_VERSION='ABYSFALL v1.0.64';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
