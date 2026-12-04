@@ -58,6 +58,40 @@ function tintedSprite(img,color){
   const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
   const cx=c.getContext('2d');cx.drawImage(img,0,0);cx.globalCompositeOperation='source-atop';cx.fillStyle=color;cx.fillRect(0,0,c.width,c.height);cx.globalCompositeOperation='source-over';tintedSprites.set(key,c);return c;
 }
+// Recolore somente os pixels arroxeados do manto, preservando textura, sombras,
+// contornos, pele, rosto, chapéu e acessórios do sprite original.
+const robeTintCache=new Map();
+function tintMageRobe(img,frames,color){
+ if(!img.complete||!img.naturalWidth||!img.naturalHeight)return null;
+ const key=img.src+':'+frames+':'+color;
+ if(robeTintCache.has(key))return robeTintCache.get(key);
+ const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+ const frameW=Math.floor(img.naturalWidth/frames),frameH=img.naturalHeight;
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height),data=image.data;
+ const hex=color.replace('#',''),target=parseInt(hex,16),tr=(target>>16)&255,tg=(target>>8)&255,tb=target&255;
+ const maxT=Math.max(tr,tg,tb)/255,minT=Math.min(tr,tg,tb)/255,deltaT=maxT-minT;
+ let targetHue=deltaT===0?0:maxT===tr?60*(((tg-tb)/255)/deltaT%6):maxT===tg?60*((tb-tr)/255/deltaT+2):60*((tr-tg)/255/deltaT+4);
+ if(targetHue<0)targetHue+=360;
+ const targetSat=maxT===0?0:deltaT/maxT;
+ for(let frame=0;frame<frames;frame++){
+  const x0=frame*frameW,x1=Math.min(canvas.width,x0+frameW);
+  for(let y=Math.floor(frameH*.42);y<Math.floor(frameH*.84);y++){
+   for(let x=x0+Math.floor(frameW*.20);x<x0+Math.floor(frameW*.80)&&x<x1;x++){
+    const i=(y*canvas.width+x)*4;if(data[i+3]<80)continue;
+    const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+    if(mx<.12||d<.055)continue;
+    let hue=d===0?0:mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(hue<0)hue+=360;
+    if(hue<205||hue>305||mx===0||d/mx<.20)continue;
+    const v=mx,c=v*targetSat,xv=c*(1-Math.abs((targetHue/60)%2-1)),m=v-c,hh=targetHue/60;
+    let rr=0,gg=0,bb=0;
+    if(hh<1){rr=c;gg=xv}else if(hh<2){rr=xv;gg=c}else if(hh<3){gg=c;bb=xv}else if(hh<4){gg=xv;bb=c}else if(hh<5){rr=xv;bb=c}else{rr=c;bb=xv}
+    data[i]=Math.round((rr+m)*255);data[i+1]=Math.round((gg+m)*255);data[i+2]=Math.round((bb+m)*255);
+   }
+  }
+ }
+ ctx.putImageData(image,0,0);robeTintCache.set(key,canvas);return canvas;
+}
 // bullet.png é uma spritesheet 4x8: 4 quadros de animação para cada uma das 8 direções.
 function projectileShade(hex,factor){const raw=String(hex||'#79dfff').replace('#',''),full=raw.length===3?raw.split('').map(v=>v+v).join(''):raw,n=parseInt(full.slice(0,6),16)||0x79dfff;const r=Math.max(0,Math.min(255,Math.round((n>>16)*factor))),g=Math.max(0,Math.min(255,Math.round(((n>>8)&255)*factor))),b=Math.max(0,Math.min(255,Math.round((n&255)*factor)));return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')}
 function drawPixelMap(map,palette,scale=3,angle=0){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));const h=map.length,w=Math.max(...map.map(row=>row.length)),ox=-Math.floor(w/2),oy=-Math.floor(h/2);for(let y=0;y<h;y++)for(let x=0;x<map[y].length;x++){const color=palette[map[y][x]];if(color){X.fillStyle=color;X.fillRect((ox+x)*scale,(oy+y)*scale,scale,scale)}}X.restore()}
@@ -496,7 +530,7 @@ function update(dt){
   tm+=dt;runTime+=dt;wt-=dt;dashZoom=Math.max(0,dashZoom-dt*.24);
   if(adminWaveMode){P.hp=P.max;P.inv=0;}
   if(coopMode&&coopRole==='guest')return;
-  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.cd-=dt;coopInput.dash=0;if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;const mx=P2.x-P2.face*38,my=P2.y-87;const a=Math.atan2(coopInput.aimY-my,coopInput.aimX-mx);for(let i=0;i<S.shots;i++)pb(mx,my,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
+  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.cd-=dt;coopInput.dash=0;if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd;if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;if(Math.abs(coopInput.aimX-P2.x)>12)P2.face=coopInput.aimX>=P2.x?1:-1;const staffAim=Math.atan2(coopInput.aimY-(P2.y-25),coopInput.aimX-P2.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=P2.x+P2.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=P2.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const a=Math.atan2(coopInput.aimY-muzzleY,coopInput.aimX-muzzleX);for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
   p.inv-=dt;p.blastCooldown-=dt;p.abilityCooldown=Math.max(0,(p.abilityCooldown||0)-dt);p.cd-=dt;act.dash=0;
   if(act.sacredBlast){act.sacredBlast=0;performSacredBlast(P)}
@@ -1433,7 +1467,7 @@ function drawHero(p){
   const skin=ABYS_PROFILE.equippedSkin;
   X.filter='none';
   drawHeroSkinDetails(skin,frameW,frameH,scale,'back');
-  const tint=coopMode?(p===P2?'#ef4b55':'#438cff'):null,heroSheet=tint?(tintedSprite(img,tint)||img):img;
+  const robeColor=coopMode?(p===P2?'#ef4b55':'#438cff'):null,heroSheet=robeColor?(tintMageRobe(img,anim.frames,robeColor)||img):img;
   X.drawImage(heroSheet,frame*frameW,0,frameW,frameH,-frameW*scale/2,-141*scale,frameW*scale,frameH*scale);
   drawHeroSkinDetails(skin,frameW,frameH,scale,'front');
   X.shadowBlur=0;
@@ -1786,7 +1820,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.130';
+const GAME_VERSION='v1.0.131';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2489,7 +2523,7 @@ const coopCss=document.createElement('style');coopCss.textContent='#coop-panel{d
 let last=performance.now(),lastDraw=0,acc=0;
 function loop(t){
   if(mobileControls){const mobilePlay=scene==='play';mobileControls.style.visibility=mobilePlay?'visible':'hidden';mobileControls.style.pointerEvents=mobilePlay?'auto':'none'}
-  if(coopMode&&coopConn&&coopConn.open){if(t-coopLastHeartbeat>2000){coopLastHeartbeat=t;coopSend({type:'ping',at:t})}if(t-coopLastPong>10000)coopHandleDisconnect('Conexão perdida: não houve resposta da outra sessão.')}if(coopMode&&coopRole==='guest'&&coopHandshake&&coopConn&&coopConn.open&&t-coopLastSend>33){coopLastSend=t;coopSend({type:'input',seq:++coopInputSeq,keys:coopInput.keys,fire:coopInput.fire,aimX:coopInput.aimX,aimY:coopInput.aimY,dash:coopInput.dash,blastSeq:coopInput.blastSeq});coopInput.dash=0}if(coopMode&&coopRole==='guest'&&coopConn&&coopConn.open&&coopPicks.guest!==null&&t-coopPickSentAt>250){coopPickSentAt=t;coopSend({type:'pick',cardId:coopPicks.guest})}if(coopMode&&coopRole==='host'&&coopGuestReady&&coopConn&&coopConn.open&&t-coopLastSnap>50&&scene!=='menu'&&P){coopLastSnap=t;coopSend({type:'snapshot',seq:++coopSnapshotSeq,scene,wave,score,kills,tm,P:{...P},P2:P2?{...P2}:null,E:E.map(e=>({...e})),B:B.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,l:b.l,cr:b.cr,sp:b.sp})),EB:EB.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,c:b.c,r:b.r,type:b.type})),offer:offer.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),offer2:offer2.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),rolls,rolls2,runTime,wt,coopPicks:{...coopPicks}})}
+  if(coopMode&&coopConn&&coopConn.open){if(t-coopLastHeartbeat>2000){coopLastHeartbeat=t;coopSend({type:'ping',at:t})}if(t-coopLastPong>10000)coopHandleDisconnect('Conexão perdida: não houve resposta da outra sessão.')}if(coopMode&&coopRole==='guest'&&coopHandshake&&coopConn&&coopConn.open&&t-coopLastSend>33){coopLastSend=t;coopInput.keys={a:!!keys.a,d:!!keys.d,w:!!keys.w,' ':!!keys[' '],arrowleft:!!keys.arrowleft,arrowright:!!keys.arrowright,arrowup:!!keys.arrowup};coopInput.fire=!!M.down;coopSend({type:'input',seq:++coopInputSeq,keys:coopInput.keys,fire:coopInput.fire,aimX:coopInput.aimX,aimY:coopInput.aimY,dash:coopInput.dash,blastSeq:coopInput.blastSeq});coopInput.dash=0}if(coopMode&&coopRole==='guest'&&coopConn&&coopConn.open&&coopPicks.guest!==null&&t-coopPickSentAt>250){coopPickSentAt=t;coopSend({type:'pick',cardId:coopPicks.guest})}if(coopMode&&coopRole==='host'&&coopGuestReady&&coopConn&&coopConn.open&&t-coopLastSnap>50&&scene!=='menu'&&P){coopLastSnap=t;coopSend({type:'snapshot',seq:++coopSnapshotSeq,scene,wave,score,kills,tm,P:{...P},P2:P2?{...P2}:null,E:E.map(e=>({...e})),B:B.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,l:b.l,cr:b.cr,sp:b.sp})),EB:EB.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,c:b.c,r:b.r,type:b.type})),offer:offer.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),offer2:offer2.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),rolls,rolls2,runTime,wt,coopPicks:{...coopPicks}})}
   acc+=Math.min(.1,(t-last)/1000);last=t;
   while(acc>=1/60){if(!skillConsolePaused){if(scene=='play')update(1/60);if(scene=='dead')deadT-=1/60}acc-=1/60}
   try{draw()}catch(err){console.error('Erro ao desenhar ABYSFALL:',err);if(coopMode&&coopRole==='guest'&&!P){scene='menu';coopHide()}}lastDraw=t;
