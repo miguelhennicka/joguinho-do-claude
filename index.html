@@ -248,7 +248,8 @@ c('nova','Ruptura Estelar',2,['fogo','proj'],'Eliminações explodem em uma áre
 c('momentum','Ímpeto de Caça',1,['util'],'Eliminações concedem +12% de dano por 2,2s.',s=>s.momentum+=.12),
 c('shatter','Estilhaço Crítico',2,['crit','proj'],'Acertos críticos atingem um inimigo próximo com 40% do dano.',s=>s.shatter+=.4),
 c('bastion','Bastião Arcano',1,['defesa'],'+18 de vida máxima e +1 escudo no início de cada onda.',s=>{s.hp+=18;s.shield++}),
-c('summon_pact','Pacto dos Familiares',2,['invoc'],'Aumenta em 18% o dano de drones, orbes, familiares, lobos e golens.',s=>s.drX*=1.18)];
+c('summon_pact','Pacto dos Familiares',2,['invoc'],'Aumenta em 18% o dano de drones, orbes, familiares, lobos e golens.',s=>s.drX*=1.18),
+c('focus','Foco Prismático',1,['crit','proj'],'+6% de chance de crítico e +8% de velocidade dos projéteis.',s=>{s.crit+=.06;s.projSpeed*=1.08})];
 
 /* ===== Progressão permanente ABYSFALL v1 ===== */
 const ABYS_PROFILE_KEY='abysfall_profile_v1';
@@ -445,7 +446,7 @@ function kill(e,source){
    addFragments(e.t==='boss'?100:(e.elite?8:2),'eliminação');
   if(e.t==='boss')FX.push({bossBurst:1,kind:e.bossKind||1,x:e.x,y:e.y,l:1.25,life:1.25});
   if(e.t==='boss'&&e.bossKind===7){P.regenSealed=0;if(P2)P2.regenSealed=0;T('REGENERAÇÃO RESTAURADA',W/2,105,16,'#a8ffd2','center','bold');}
-  score+=Math.round(e.pts*(1+wave*.1));kills++;if(S.momentum>0){owner.rampageUntil=tm+2.2;owner.rampagePower=S.momentum}const heal=owner.max*S.killHeal;if(!owner.regenSealed)owner.hp=Math.min(owner.max,owner.hp+heal);owner.dcd-=S.kcd;owner.blastCooldown-=S.kcd;fx(e.x,e.y,e.col,12);if(S.nova>0){ring(e.x,e.y,78,'#b58aff');for(const other of E)if(other!==e&&!other.dead&&Math.hypot(other.x-e.x,other.y-e.y)<78)hurtE(other,S.dmg*S.nova,false,false,source)}
+  score+=Math.round(e.pts*(1+wave*.1));kills++;if(S.momentum>0){owner.rampageUntil=tm+2.2;owner.rampagePower=S.momentum}const heal=owner.max*S.killHeal;if(!owner.regenSealed)owner.hp=Math.min(owner.max,owner.hp+heal);owner.dcd-=S.kcd;owner.blastCooldown-=S.kcd;fx(e.x,e.y,e.col,12);if(S.nova>0){ring(e.x,e.y,78,'#b58aff');const novaStats={...S,nova:0};for(const other of E)if(other!==e&&!other.dead&&Math.hypot(other.x-e.x,other.y-e.y)<78)hurtE(other,S.dmg*S.nova,false,false,{stats:novaStats,owner})}
   for(let i=0;i<S.split;i++)for(let k=0;k<3;k++)pb(e.x,e.y,rnd(0,6.28),S.dmg*.4,420,{sp:1,player:owner});
   if(S.peste&&e.pois>0)for(const o of E)if(!o.dead&&o!=e&&Math.hypot(o.x-e.x,o.y-e.y)<130){o.pois=Math.min(8,o.pois+2);o.pt=Math.max(o.pt,2.5)}
   if(e.t=='boss'){rolls++;score+=500}S=previousStats;
