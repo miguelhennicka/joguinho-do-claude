@@ -173,7 +173,7 @@ c('thorn','Espinhos',1,['defesa'],'Ao ser ferido, fere quem está perto.',s=>s.t
 c('drone','Drone Guardião',1,['invoc'],'+1 drone que atira sozinho.',s=>s.drones++),
 c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe giratório que fere.',s=>s.orbs++),
 c('familiar','Familiar Arcano',1,['invoc'],'Invoca um espírito que dispara projéteis mágicos.',s=>s.familiars++),
-c('wolf','Lúmen Gêmeo',2,['invoc'],'Invoca um espírito flutuante que dispara duas esferas espectrais. Ao acertarem, elas liberam uma onda de energia que atinge inimigos próximos.',s=>s.wolves++),
+c('wolf','Lúmen Gêmeo',2,['invoc'],'Invoca um espírito flutuante que dispara duas esferas espectrais. Quando uma acerta, todos os inimigos vivos são marcados pela Maldição Gêmea, recebendo dano espectral e ficando cobertos por um selo sombrio temporário.',s=>s.wolves++),
 c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia inimigos ao redor.',s=>s.golems++),
 c('ls','Sede de Sangue',1,['defesa'],'Ao eliminar um inimigo, recupera 3% da vida máxima.',s=>s.killHeal=freeMode?s.killHeal+.03:Math.min(.09,s.killHeal+.03)),
 c('sh','Escudo Sagrado',1,['defesa'],'Bloqueia 1 golpe por onda.',s=>s.shield++),
@@ -609,12 +609,11 @@ function update(dt){
     if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){
       hurtE(e,b.d,false,false);
       if(b.soulTwin){
-        // Ressonância espectral: uma das duas esferas libera um eco que alcança todos os inimigos vivos.
-        for(const other of E)if(other!==e&&!other.dead){
-          hurtE(other,S.dmg*.22*S.drX,false,false);
-          if(!other.dead){ring(other.x,other.y-12,24,'#8df5ff');fx(other.x,other.y-12,'#8df5ff',5,75)}
+        // Maldição Gêmea: a esfera marca todos os inimigos vivos, sem onda ou atordoamento.
+        for(const other of E)if(!other.dead){
+          if(other!==e)hurtE(other,S.dmg*.22*S.drX,false,false);
+          if(!other.dead)other.spectralCurse=3.4;
         }
-        ring(e.x,e.y,76,'#8df5ff');fx(e.x,e.y,'#8df5ff',18,145);
       }else{
         ring(e.x,e.y,42,'#8df5ff');fx(e.x,e.y,'#8df5ff',10,110);
       }
@@ -624,7 +623,7 @@ function update(dt){
   // inimigos
   for(const e of E){
     if(e.dead)continue;
-    const sl=e.slow>0?e.sf:1;e.slow-=dt;e.fl-=dt;e.oc-=dt;
+    const sl=e.slow>0?e.sf:1;e.slow-=dt;e.fl-=dt;e.oc-=dt;e.spectralCurse=Math.max(0,(e.spectralCurse||0)-dt);
     if(e.burn>0){e.burn-=dt;hurtE(e,e.bd*dt,true)}
     if(e.pt>0){e.pt-=dt;hurtE(e,e.pois*.85*dt*S.dmg/10,true)}else e.pois=0;
     if(e.dead)continue;
@@ -1272,6 +1271,18 @@ function drawEnemy(e){
     for(let k=0;k<3;k++){const a=spin+k*Math.PI*2/3,sx=Math.round(Math.cos(a)*19),sy=-30+Math.round(Math.sin(a)*7);X.fillRect(sx-3,sy-3,6,6);X.fillStyle='#eaffff';X.fillRect(sx-1,sy-1,2,2);X.fillStyle='#8df5ff'}
     X.fillRect(-2,-39,4,8);X.fillRect(-6,-35,12,3);X.globalAlpha=1;
   }
+  if(e.spectralCurse>0){
+    // Selo da Maldição Gêmea: runa fixa e fragmentos escuros aderidos ao inimigo.
+    const pulse=.72+.28*Math.sin(tm*7+(e.ph||0)),fade=Math.min(1,e.spectralCurse/.45);
+    X.globalAlpha=.88*pulse*fade;
+    X.fillStyle='#24143f';X.fillRect(-7,-(e.r||18)-17,14,12);
+    X.fillStyle='#8d62c8';X.fillRect(-5,-(e.r||18)-15,10,8);
+    X.fillStyle='#d9b7ff';X.fillRect(-1,-(e.r||18)-14,2,6);X.fillRect(-4,-(e.r||18)-12,8,2);
+    X.fillStyle='#382052';
+    X.fillRect(-13,-(e.r||18)-10,3,3);X.fillRect(10,-(e.r||18)-19,3,3);
+    X.fillRect(-10,-(e.r||18)-23,2,2);X.fillRect(8,-(e.r||18)-6,2,2);
+    X.globalAlpha=1;
+  }
   // Luz de recorte e reflexos em clusters pequenos; a silhueta continua legível.
   const rim=Math.max(1,Math.round((e.r||18)/28));
   X.globalAlpha=.82;
@@ -1687,7 +1698,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.100';
+const GAME_VERSION='v1.0.101';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
