@@ -433,11 +433,22 @@ function performAbyssCollapse(player=P){
 }
 function performPhantomArsenal(player=P){
  if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
- const targets=E.filter(e=>!e.dead).map(e=>({e,d:Math.hypot(e.x-player.x,e.y-(player.y-30))})).filter(v=>v.d<760).sort((a,b)=>a.d-b.d).slice(0,3).map(v=>v.e);
+ const candidates=E.filter(e=>!e.dead).map(e=>({e,d:Math.hypot(e.x-player.x,e.y-(player.y-30)),a:Math.atan2(e.y-(player.y-30),e.x-player.x)})).filter(v=>v.d<760).sort((a,b)=>a.d-b.d).slice(0,12);
+  // Escolhe alvos em setores angulares diferentes para espalhar os três mísseis.
+  const targets=[];
+  while(candidates.length&&targets.length<3){
+    let best=0,bestScore=-Infinity;
+    for(let i=0;i<candidates.length;i++){
+      const c=candidates[i],separation=targets.length?Math.min(...targets.map(t=>{const a=Math.atan2(t.y-(player.y-30),t.x-player.x);return Math.abs(Math.atan2(Math.sin(c.a-a),Math.cos(c.a-a)))})):Math.PI;
+      const score=separation*2.2-c.d/1500;
+      if(score>bestScore){bestScore=score;best=i}
+    }
+    targets.push(candidates.splice(best,1)[0].e);
+  }
  if(!targets.length)return false;
  player.blastCooldown=Math.max(1,16*(1-S.cdr));
  const claimed=[];
- for(let i=0;i<targets.length;i++)FX.push({phantomMissile:1,x:player.x+(i-1)*15,y:player.y-54,vx:0,vy:-1,target:targets[i],claimed,speed:650,l:3.2,life:3.2,damage:S.dmg*1.45,blastRadius:220});
+ for(let i=0;i<targets.length;i++)FX.push({phantomMissile:1,x:player.x+(i-1)*18,y:player.y-54,vx:0,vy:-1,target:targets[i],claimed,speed:650,turn:7.5,l:3.2,life:3.2,damage:S.dmg*1.45,blastRadius:220,trail:[]});
  snd(610,.24,'triangle',.06);snd(920,.12,'sine',.035);shake=Math.max(shake,4);return true;
 }
 function requestEquippedAbility(){if(scene!=='play')return false;if(coopMode)return requestSacredBlast();const skill=ABYS_PROFILE.equippedSkill;if(skill==='dash')return performEquippedDash(P);if(skill==='chain')return performChainBurst(P);if(skill==='collapse')return performAbyssCollapse(P);if(skill==='arsenal')return performPhantomArsenal(P);return requestSacredBlast();}
@@ -700,8 +711,10 @@ function update(dt){
   // efeitos
   for(const f of FX){f.l-=dt;if(f.phantomMissile){
  const target=f.target;if(!target||target.dead){f.l=0;continue}
- const dx=target.x-f.x,dy=(target.y-18)-f.y,d=Math.hypot(dx,dy)||1,step=Math.min(d,f.speed*dt);
- f.vx=dx/d*f.speed;f.vy=dy/d*f.speed;f.x+=dx/d*step;f.y+=dy/d*step;
+ const dx=target.x-f.x,dy=(target.y-18)-f.y,d=Math.hypot(dx,dy)||1,current=Math.atan2(f.vy,f.vx),desired=Math.atan2(dy,dx);
+ const diff=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),angle=current+clamp(diff,-(f.turn||7.5)*dt,(f.turn||7.5)*dt);
+ f.vx=Math.cos(angle)*f.speed;f.vy=Math.sin(angle)*f.speed;f.x+=f.vx*dt;f.y+=f.vy*dt;
+ f.trail=f.trail||[];f.trail.push({x:f.x,y:f.y});if(f.trail.length>9)f.trail.shift();
  if(d<22||step>=d-.01){
   const ix=target.x,iy=target.y-18,claimed=f.claimed||[];f.l=0;
   const victims=E.filter(e=>!e.dead&&!claimed.includes(e)&&Math.hypot(e.x-ix,e.y-iy)<=f.blastRadius).sort((a,b)=>Math.hypot(a.x-ix,a.y-iy)-Math.hypot(b.x-ix,b.y-iy)).slice(0,2);
@@ -1422,7 +1435,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.81';
+const GAME_VERSION='v1.0.82';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1619,14 +1632,19 @@ function draw(){
         for(let k=0;k<16;k++){const a=k*Math.PI/8+Math.PI/16,dist=radius*(.72+(k%3)*.13),xx=Math.round(Math.cos(a)*dist/px)*px,yy=Math.round(Math.sin(a)*dist*.72/px)*px;X.fillStyle=k%3===0?'#fff':'#e8caff';X.fillRect(xx-5,yy-5,10,10);X.fillStyle='#a875d7';X.fillRect(xx-2,yy-2,4,4)}
         X.fillStyle='#7041a5';X.fillRect(-radius,-px,radius*2,px*2);X.fillRect(-px,-radius,px*2,radius*2);X.fillStyle='#f0ddff';X.fillRect(-Math.round(radius*.72/px)*px,-4,Math.round(radius*1.44/px)*px,8);X.fillStyle='#fff';X.fillRect(-18,-18,36,36);X.fillStyle='#d6aaff';X.fillRect(-10,-10,20,20);
       }X.restore()}
-    else if(f.phantomMissile){X.save();X.translate(Math.round(f.x),Math.round(f.y));const a=Math.round(Math.atan2(f.vy||-1,f.vx||0)/(Math.PI/4))*(Math.PI/4);X.rotate(a);X.imageSmoothingEnabled=false;
-      // Foguete fantasma em silhueta escalonada, sem polígonos, blur ou gradiente.
-      X.fillStyle='#21162f';X.fillRect(-15,-5,27,10);X.fillRect(-10,-8,18,16);X.fillRect(8,-4,12,8);
-      X.fillStyle='#9d70df';X.fillRect(-8,-6,15,12);X.fillRect(5,-4,10,8);
-      X.fillStyle='#e7d7ff';X.fillRect(-3,-4,13,8);X.fillRect(8,-2,8,4);
-      X.fillStyle='#fff';X.fillRect(10,-2,4,4);
-      X.fillStyle='#ffb65e';X.fillRect(-19,-3,5,6);X.fillRect(-24,-1,5,2);X.fillStyle='#fff0a6';X.fillRect(-17,-1,5,2);
-      X.fillStyle='#5b3b88';X.fillRect(-8,-10,6,3);X.fillRect(-8,7,6,3);X.restore()}
+    else if(f.phantomMissile){X.save();X.translate(f.x,f.y);X.rotate(Math.atan2(f.vy||-1,f.vx||0));
+      // Foguete arcano arredondado com carenagem violeta e propulsão ciano.
+      const trail=f.trail||[];for(let i=0;i<trail.length;i++){const q=trail[i],t=(i+1)/trail.length;X.globalAlpha=t*.22;X.fillStyle=i%2?'#a77aff':'#72eaff';X.beginPath();X.arc(q.x-f.x,q.y-f.y,2+t*3,0,Math.PI*2);X.fill()}
+      const pulse=1+Math.sin(tm*18)*.09;
+      X.globalAlpha=.48;X.fillStyle='#9d6bff';X.beginPath();X.ellipse(-12,0,15*pulse,8*pulse,0,0,Math.PI*2);X.fill();
+      X.globalAlpha=1;X.fillStyle='#39215f';X.beginPath();X.ellipse(0,0,15,7,0,0,Math.PI*2);X.fill();
+      X.fillStyle='#8252c6';X.beginPath();X.ellipse(2,0,12,5.5,0,0,Math.PI*2);X.fill();
+      X.fillStyle='#e8d7ff';X.beginPath();X.ellipse(5,-1,7,3.5,0,0,Math.PI*2);X.fill();
+      X.fillStyle='#fff';X.beginPath();X.arc(8,-1,2,0,Math.PI*2);X.fill();
+      X.fillStyle='#62eaff';X.beginPath();X.ellipse(-13,0,4.5,3.5,0,0,Math.PI*2);X.fill();
+      X.fillStyle='#c7faff';X.beginPath();X.arc(-15,0,1.5,0,Math.PI*2);X.fill();
+      X.fillStyle='#68429d';X.beginPath();X.ellipse(-5,-7,5,2.5,-.45,0,Math.PI*2);X.ellipse(-5,7,5,2.5,.45,0,Math.PI*2);X.fill();
+      X.globalAlpha=.85;X.fillStyle='#b8f7ff';X.beginPath();X.ellipse(-20,0,7,2.5,0,0,Math.PI*2);X.fill();X.restore()}
     else if(f.phantomExplosion){const p=clamp(1-f.l/f.life,0,1),rr=f.r+(f.maxR-f.r)*p,fade=1-p*.8;X.save();X.translate(Math.round(f.x),Math.round(f.y));X.imageSmoothingEnabled=false;
       // Onda quadrada em anéis de pixels e estilhaços retangulares.
       const cell=6,outer=Math.max(1,Math.round(rr/cell)),inner=Math.max(0,outer-3);
