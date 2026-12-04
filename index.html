@@ -1671,7 +1671,7 @@ function drawMenuCity(){
 function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
 // Tipografia dedicada ao menu: fonte de sistema limpa, com antialiasing e pesos consistentes.
 function menuText(s,x,y,sz=14,col='#fff',al='left',weight=600){X.save();X.font=weight+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.textBaseline='alphabetic';X.fillText(String(s),x,y);X.restore()}
-function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=(W-panelW)/2,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
+function menuLayout(){const margin=Math.min(64,Math.max(16,W*.045)),panelW=Math.min(380,Math.max(190,W-margin*2)),panelX=margin,btnX=panelX,btnW=Math.min(340,panelW);return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
 let menuHover=[0,0,0,0,0,0,0];
 function RR(x,y,w,h){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,10):X.rect(x,y,w,h)}
 function wrap(s,x,y,mw,lh,sz,col){X.font=sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';let l='';for(const w of s.split(' ')){if(X.measureText(l+w).width>mw){T(l,x,y,sz,col);y+=lh;l=''}l+=w+' '}T(l,x,y,sz,col);return y}
@@ -1823,7 +1823,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.123';
+const GAME_VERSION='v1.0.124';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1846,7 +1846,7 @@ function draw(){
   drawPixelFloor();
   if(scene=='menu'){
      drawMenuCity();
-     const ml=menuLayout(),titleX=ml.panelX+8,titleSize=Math.min(58,Math.max(34,W*.07));
+     const ml=menuLayout(),titleX=ml.panelX,titleSize=Math.min(58,Math.max(34,W*.07));
      X.save();X.shadowBlur=18;X.shadowColor='#8c6cff';menuText('ABYSFALL',titleX,132,titleSize,'#f4efff','left',800);X.restore();
      menuText('ROGUELIKE DE AÇÃO',titleX,160,12,'#c9b9e8','left',700);
      menuText('Enfrente criaturas e sobreviva às ondas.',titleX,184,Math.min(15,Math.max(11,W*.018)),'#e2ddeb','left',500);
