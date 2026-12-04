@@ -2,7 +2,7 @@
 
 > Guia completo para conhecer a arena, sobreviver às ondas e entender os sistemas do jogo.
 >
-> **Versão documentada: v1.1.20.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e piso em pixel art.
+> **Versão documentada: v1.1.21.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e piso em pixel art.
 
 ## O mundo de ABYSFALL
 
@@ -203,7 +203,7 @@ As configurações são salvas no dispositivo.
 
 ## Direção artística
 
-A identidade visual de ABYSFALL usa pixel art com atmosfera celestial sombria. A arena combina céu noturno, lua, estrelas, ilhas suspensas, ruínas, cristais e planos de paralaxe. Personagens, inimigos e chefes usam silhuetas e paletas próprias, com contornos nítidos e detalhes em pixels. O movimento lateral do fundo do menu foi acelerado em 20%, e a tipografia recebeu brilho pulsante, contorno e sombra luminosa. Na partida, o cenário utiliza a imagem `324138.jpg`, elevada para deixar os prédios visíveis por inteiro, com movimento lateral suave e escurecimento de 50%. O piso rochoso usa blocos menores, bordas em degraus, fissuras quadradas e detalhes arcanos em pixel art, sem alterar a colisão.
+A identidade visual de ABYSFALL usa pixel art com atmosfera celestial sombria. A arena combina céu noturno, lua, estrelas, ilhas suspensas, ruínas, cristais e planos de paralaxe. Personagens, inimigos e chefes usam silhuetas e paletas próprias, com contornos nítidos e detalhes em pixels. O movimento lateral do fundo do menu foi acelerado em 20%, e os textos da interface permanecem sem efeitos luminosos; somente o título ABYSFALL tem movimento vertical suave. Na partida, o cenário utiliza a imagem `324138.jpg`, elevada para deixar os prédios visíveis por inteiro, com movimento lateral suave e escurecimento de 50%. O piso rochoso usa blocos menores, bordas em degraus, fissuras quadradas e detalhes arcanos em pixel art, sem alterar a colisão.
 
 ---
 
