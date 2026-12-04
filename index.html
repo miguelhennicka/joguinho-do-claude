@@ -2046,7 +2046,7 @@ function drawPixelFloor(){
   }
   X.restore();
 }
-const GAME_VERSION='v1.1.32';;let noticeMessage='';
+const GAME_VERSION='v1.1.33';;let noticeMessage='';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -3040,6 +3040,25 @@ onAuthStateChanged(auth,async u=>{
   if(cloudRun&&typeof cloudRun==='object'&&(!localRun||Number(cloudRun.savedAt||0)>Number(localRun.savedAt||0)))window.abysApplyCloudSavedRun?.(cloudRun);
   else if(localRun)window.ultFirebaseSaveRunState?.(localRun);
  }catch(e){console.warn('Falha ao sincronizar saves ABYSFALL com a conta:',e)}
+ // Créditos únicos de suporte solicitados: 1.000.000 de fragmentos para cada conta.
+ const fragmentGrants={
+  'eric_fritzen@estudante.sesisenai.org.br':{marker:'fragmentGiftV133Eric',amount:1000000},
+  'vini_a_tomaz@estudante.sesisenai.org.br':{marker:'fragmentGiftV133Vini',amount:1000000}
+ };
+ const requestedGrant=fragmentGrants[String(u.email||'').trim().toLowerCase()];
+ if(requestedGrant){
+  try{
+   const giftRef=doc(db,'rankings',u.uid),giftSnap=await getDoc(giftRef),giftData=giftSnap.exists()?(giftSnap.data()||{}):{};
+   if(!giftData[requestedGrant.marker]){
+    ABYS_PROFILE.fragments=Math.max(0,Math.floor(Number(ABYS_PROFILE.fragments)||0))+requestedGrant.amount;
+    ABYS_PROFILE.lastReward={amount:requestedGrant.amount,reason:'presente de suporte',at:Date.now()};
+    localStorage.setItem(ABYS_PROFILE_KEY,JSON.stringify(ABYS_PROFILE));
+    await setDoc(giftRef,{uid:u.uid,[requestedGrant.marker]:{amount:requestedGrant.amount,at:serverTimestamp(),reason:'presente de suporte'},abysProfile:JSON.parse(JSON.stringify(ABYS_PROFILE)),abysProfileUpdatedAt:Date.now()},{merge:true});
+    const store=document.getElementById('abys-store');if(store&&store.style.display!=='none')renderAbysStore(store._tab||'Habilidades');
+    console.info('Presente de 1.000.000 de fragmentos aplicado para a conta autorizada.');
+   }
+  }catch(e){console.warn('Não foi possível aplicar o presente de fragmentos:',e)}
+ }
  // Compensação única de 1.000 fragmentos para a conta indicada.
  if(String(u.email||'').trim().toLowerCase()==='vinicius_a_tomaz@estudante.sesisenai.org.br'){
   try{
