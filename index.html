@@ -1915,7 +1915,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.142';;
+const GAME_VERSION='v1.0.143';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2712,7 +2712,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPasswor
 import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDwhmQ-MLXjjlO6SJNJZ0xM7Jc-yEs7xOY",authDomain:"ultimo-serafim.firebaseapp.com",projectId:"ultimo-serafim",storageBucket:"ultimo-serafim.firebasestorage.app",messagingSenderId:"58439452448",appId:"1:58439452448:web:56fefd5de76258e9a1b945"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-setPersistence(auth,browserLocalPersistence).catch(e=>console.error('Não foi possível manter a sessão:',e));
+const authReady=setPersistence(auth,browserLocalPersistence).catch(e=>{console.warn('Persistência local indisponível; a sessão ficará apenas nesta aba:',e);return false});
 const panel=document.createElement('div');panel.id='ult-rank-panel';
 panel.innerHTML=`<div class="ur-card"><button class="ur-close" id="ur-close">×</button><h2>RANKING MUNDIAL</h2><div id="ur-account"></div><div class="ur-auth" id="ur-auth"><button id="ur-google">Entrar com Google</button><input id="ur-name" placeholder="Nome para cadastro" maxlength="24"><input id="ur-email" type="email" placeholder="E-mail"><input id="ur-pass" type="password" placeholder="Senha (mínimo 6 caracteres)"><div class="ur-actions"><button id="ur-register">Criar conta</button><button id="ur-login">Entrar com e-mail</button></div></div><p id="ur-message">Entre para registrar sua pontuação.</p><h3>Melhores jogadores</h3><div id="ur-list">Carregando...</div></div>`;
 const style=document.createElement('style');style.textContent=`#ult-rank-panel{display:none;position:fixed;inset:0;z-index:9999;background:#050505ed;align-items:center;justify-content:center;padding:16px;font:14px system-ui;color:#e8e5dc}#ult-rank-panel.open{display:flex}.ur-card{position:relative;width:min(620px,100%);max-height:90dvh;overflow:auto;background:#111;border:1px solid #45413a;border-radius:10px;padding:24px;box-shadow:0 18px 60px #000}.ur-card h2{text-align:center;color:#e8e5dc}.ur-card h3{color:#c9c1ae}.ur-close{position:absolute;right:12px;top:8px;background:#080808!important;color:white;font-size:26px!important}.ur-card button{border:1px solid #514b40;background:#080808;color:#eeeae1;border-radius:6px;padding:10px;cursor:pointer}.ur-card input{display:block;width:100%;margin:7px 0;padding:11px;border-radius:6px;border:1px solid #45413a;background:#090909;color:white}.ur-actions{display:flex;gap:8px}.ur-actions button{flex:1}#ur-account{text-align:center;color:#c9c1ae}.ur-entry{display:grid;grid-template-columns:32px 38px 1fr auto;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid #ffffff20}.ur-entry img,.ur-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#333;display:grid;place-items:center}.ur-score{color:#e8e5dc;font-weight:bold}.ur-sub{color:#aaa69d;font-size:12px}`;
@@ -2743,15 +2743,36 @@ setAccountName('');syncAccountBar();
 setInterval(syncAccountBar,250);
 gate.hidden=true;
 const $=id=>panel.querySelector('#'+id),msg=t=>$('ur-message').textContent=t,$g=id=>gate.querySelector('#'+id);
+function firebaseErrorMessage(error){
+ const code=String(error?.code||'').toLowerCase();
+ const messages={
+  'auth/unauthorized-domain':'Este endereço do jogo não está autorizado no Firebase Authentication. No Firebase Console, abra Authentication > Settings > Authorized domains e adicione miguelhennicka.github.io.',
+  'auth/operation-not-allowed':'Este método de login está desativado no Firebase. Ative E-mail/senha ou Google em Authentication > Sign-in method.',
+  'auth/invalid-api-key':'A chave de API do Firebase foi recusada. Confira a configuração do app Web no Firebase Console.',
+  'auth/network-request-failed':'Falha de conexão com o Firebase. Confira a internet, desative bloqueadores para este site e tente novamente.',
+  'auth/invalid-credential':'E-mail ou senha incorretos, ou essa conta ainda não foi cadastrada.',
+  'auth/wrong-password':'Senha incorreta. Confira a senha e tente novamente.',
+  'auth/user-not-found':'Não existe uma conta cadastrada com esse e-mail.',
+  'auth/email-already-in-use':'Esse e-mail já possui uma conta. Use Entrar em vez de Criar conta.',
+  'auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.',
+  'auth/invalid-email':'O formato do e-mail é inválido.',
+  'auth/popup-blocked':'O navegador bloqueou a janela de login do Google. Permita pop-ups para este site e tente novamente.',
+  'auth/popup-closed-by-user':'A janela de login do Google foi fechada antes da conclusão.',
+  'auth/account-exists-with-different-credential':'Esse e-mail já está cadastrado usando outro método de login.',
+  'permission-denied':'O login ocorreu, mas o Firestore recusou o acesso ao perfil. Confira as regras do Firestore.'
+ };
+ return messages[code]||('Falha no Firebase'+(code?' ('+code+')':'')+': '+String(error?.message||'erro desconhecido'));
+}
+async function waitFirebase(){await authReady}
 window.openUltRank=()=>{panel.classList.add('open');loadRanking()};$('ur-close').onclick=()=>panel.classList.remove('open');
 authEntry.addEventListener('click',()=>{gate.hidden=false;$g('alg-message').textContent='Entre ou crie sua conta para salvar seu progresso.'});$g('alg-close').addEventListener('click',()=>{gate.hidden=true});
-$g('alg-google').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent='Erro: '+e.message}};
-$g('alg-login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$g('alg-email').value.trim(),$g('alg-pass').value);$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent='Erro: '+e.message}};
-$g('alg-register').onclick=async()=>{try{const name=$g('alg-name').value.trim();if(!name)throw new Error('Digite seu nome para criar a conta.');const cred=await createUserWithEmailAndPassword(auth,$g('alg-email').value.trim(),$g('alg-pass').value);await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,'rankings',cred.user.uid),{uid:cred.user.uid,name,username:name,updatedAt:serverTimestamp()},{merge:true});await reload(cred.user);setAccountName(name);$g('alg-message').textContent='Conta criada!'}catch(e){$g('alg-message').textContent='Erro: '+e.message}};
+$g('alg-google').onclick=async()=>{const b=$g('alg-google');b.disabled=true;$g('alg-message').textContent='Conectando ao Firebase...';try{await waitFirebase();await signInWithPopup(auth,new GoogleAuthProvider());$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
+$g('alg-login').onclick=async()=>{const email=$g('alg-email').value.trim(),pass=$g('alg-pass').value;if(!email||!pass){$g('alg-message').textContent='Informe seu e-mail e sua senha.';return}const b=$g('alg-login');b.disabled=true;$g('alg-message').textContent='Verificando sua conta...';try{await waitFirebase();await signInWithEmailAndPassword(auth,email,pass);$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
+$g('alg-register').onclick=async()=>{const name=$g('alg-name').value.trim(),email=$g('alg-email').value.trim(),pass=$g('alg-pass').value;if(!name||!email||!pass){$g('alg-message').textContent='Preencha nome, e-mail e senha para criar a conta.';return}const b=$g('alg-register');b.disabled=true;$g('alg-message').textContent='Criando sua conta...';try{await waitFirebase();const cred=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,'rankings',cred.user.uid),{uid:cred.user.uid,name,username:name,updatedAt:serverTimestamp()},{merge:true});await reload(cred.user);setAccountName(name);$g('alg-message').textContent='Conta criada!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
+$('ur-google').onclick=async()=>{try{await waitFirebase();await signInWithPopup(auth,new GoogleAuthProvider());msg('Login Google realizado.')}catch(e){msg(firebaseErrorMessage(e))}};
 $('ur-google').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());msg('Login Google realizado.')}catch(e){msg('Erro no login: '+e.message)}};
-$('ur-google').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());msg('Login Google realizado.')}catch(e){msg('Erro no login: '+e.message)}};
-$('ur-register').onclick=async()=>{try{const n=$('ur-name').value.trim();if(!n)throw new Error('Informe seu nome para criar a conta.');const c=await createUserWithEmailAndPassword(auth,$('ur-email').value.trim(),$('ur-pass').value);await updateProfile(c.user,{displayName:n});await setDoc(doc(db,'rankings',c.user.uid),{uid:c.user.uid,name:n,username:n,updatedAt:serverTimestamp()},{merge:true});await reload(c.user);setAccountName(n);msg('Conta criada!')}catch(e){msg('Erro: '+e.message)}};
-$('ur-login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('ur-email').value.trim(),$('ur-pass').value);msg('Login realizado.')}catch(e){msg('Erro: '+e.message)}};
+$('ur-register').onclick=async()=>{try{const n=$('ur-name').value.trim(),email=$('ur-email').value.trim(),pass=$('ur-pass').value;if(!n||!email||!pass)throw new Error('Preencha nome, e-mail e senha.');await waitFirebase();const c=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(c.user,{displayName:n});await setDoc(doc(db,'rankings',c.user.uid),{uid:c.user.uid,name:n,username:n,updatedAt:serverTimestamp()},{merge:true});await reload(c.user);setAccountName(n);msg('Conta criada!')}catch(e){msg(firebaseErrorMessage(e))}};
+$('ur-login').onclick=async()=>{try{const email=$('ur-email').value.trim(),pass=$('ur-pass').value;if(!email||!pass)throw new Error('Informe e-mail e senha.');await waitFirebase();await signInWithEmailAndPassword(auth,email,pass);msg('Login realizado.')}catch(e){msg(firebaseErrorMessage(e))}};
 $('ur-logout')?.remove();const logout=document.createElement('button');logout.id='ur-logout';logout.textContent='Sair da conta';logout.style.display='none';logout.onclick=()=>signOut(auth);$('ur-account').after(logout);
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadRanking(){$('ur-list').textContent='Carregando...';try{const q=query(collection(db,'rankings'),orderBy('score','desc'),limit(50)),snap=await getDocs(q);if(snap.empty){$('ur-list').textContent='Ainda não há pontuações.';return}$('ur-list').innerHTML=snap.docs.map((d,i)=>{const v=d.data(),a=v.photoURL?'<img src="'+esc(v.photoURL)+'" alt="">':'<span class="ur-avatar">✦</span>';const sec=v.bestRunSeconds||0,round=v.bestRunWave||v.wave||0;return '<div class="ur-entry"><b>#'+(i+1)+'</b>'+a+'<div><b>'+esc(v.name||'Jogador')+'</b><div class="ur-sub">'+Math.floor(sec/60)+' min '+sec%60+' s na melhor partida · chegou à onda '+round+'</div></div><div class="ur-score">'+(v.score||0).toLocaleString('pt-BR')+' pts</div></div>'}).join('')}catch(e){$('ur-list').textContent='Não foi possível carregar. Confira as regras do Firestore.';console.error(e)}}
