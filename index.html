@@ -1881,16 +1881,23 @@ function pixelPoly(points,color){
   X.fillStyle=color;X.beginPath();points.forEach((p,i)=>i?X.lineTo(Math.round(p[0]),Math.round(p[1])):X.moveTo(Math.round(p[0]),Math.round(p[1])));X.closePath();X.fill();
 }
 function drawPixelWorld(){
-  // Novo cenário enviado ao GitHub: 966313.jpg. O piso e os elementos da partida
-  // continuam sendo desenhados separadamente, por cima desta imagem.
+  // Cenário contínuo: o próprio terreno da imagem é o chão visual.
+  // O deslocamento lateral é lento e em loop, sem revelar as bordas da imagem.
   if(GAMEPLAY_BACKGROUND_IMAGE.complete&&GAMEPLAY_BACKGROUND_IMAGE.naturalWidth>0){
     const iw=GAMEPLAY_BACKGROUND_IMAGE.naturalWidth,ih=GAMEPLAY_BACKGROUND_IMAGE.naturalHeight;
     const scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;
+    const drift=(tm*7)%dw;
+    const left=(W-dw)/2-drift;
+    const top=(H-dh)/2;
     const previousSmoothing=X.imageSmoothingEnabled;
     const previousQuality=X.imageSmoothingQuality;
     X.imageSmoothingEnabled=true;
     X.imageSmoothingQuality='high';
-    X.drawImage(GAMEPLAY_BACKGROUND_IMAGE,(W-dw)/2,(H-dh)/2,dw,dh);
+    X.drawImage(GAMEPLAY_BACKGROUND_IMAGE,left,top,dw,dh);
+    X.drawImage(GAMEPLAY_BACKGROUND_IMAGE,left+dw,top,dw,dh);
+    // Escurece todo o cenário em 55%, preservando o desenho original.
+    X.fillStyle='rgba(0,0,0,.55)';
+    X.fillRect(0,0,W,H);
     X.imageSmoothingEnabled=previousSmoothing;
     X.imageSmoothingQuality=previousQuality||'low';
     return;
@@ -1994,7 +2001,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.14';;
+const GAME_VERSION='v1.1.15';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2013,8 +2020,8 @@ function draw(){
   cv.style.cursor=scene==='play'?'none':'default';
   X.save();if(dashZoom>0){const zoom=1+dashZoom;X.translate(W/2,H/2);X.scale(zoom,zoom);X.translate(-W/2,-H/2)}const sh=SETTINGS.screenShake?shake:0;X.translate(rnd(-sh,sh),rnd(-sh,sh));X.beginPath();X.rect(0,0,W,H);X.clip();shake=Math.max(0,shake-.6);
   drawPixelWorld();
-  // Piso em pixel art detalhado. A superfície física continua exatamente em GY.
-  drawPixelFloor();
+  // Não desenha mais o piso antigo: GY permanece como plano invisível de colisão,
+  // mantendo o jogador apoiado no chão que já aparece no background.
   if(scene=='menu'){
      drawMenuCity();
      const ml=menuLayout(),titleSize=Math.min(58,Math.max(34,W*.07)),titleFloat=Math.sin(tm*1.8),titleSway=Math.sin(tm*1.15),titleX=ml.panelX+titleSway*13,titleY=132+titleFloat*10;
