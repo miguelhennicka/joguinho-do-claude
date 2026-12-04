@@ -596,7 +596,7 @@ function update(dt){
     if(b.bn>0&&(b.x<0||b.x>W||b.y>GY)){if(b.x<0||b.x>W){b.vx*=-1;b.x=clamp(b.x,0,W)}else{b.vy*=-1;b.y=GY}b.bn--;b.h.clear()}
     else if(b.x<-20||b.x>W+20||b.y>GY+5||b.y<-60)b.dead=1;
     if(b.l<=0)b.dead=1;
-    if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){hurtE(e,b.d,false,false);if(!e.dead){e.stun=Math.max(e.stun||0,1.15);e.stunFlash=.65;FX.push({wolfStun:1,x:e.x,y:e.y-20,l:.72,life:.72});ring(e.x,e.y,48,'#8df5ff');fx(e.x,e.y,'#8df5ff',16,135);for(let k=0;k<6;k++){const a=k*Math.PI/3;FX.push({phantomShard:1,x:e.x,y:e.y-12,vx:Math.cos(a)*rnd(45,105),vy:Math.sin(a)*rnd(45,90)-35,l:.38,life:.38,c:'#8df5ff'})}}}else hitE(e,b);FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8df5ff':'#8deaff',style:ABYS_PROFILE.equippedEffects.includes('impact_ring')?'ring':ABYS_PROFILE.equippedEffects.includes('impact_spark')?'spark':'burst'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
+    if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){hurtE(e,b.d,false,false);if(!e.dead){e.stun=Math.max(e.stun||0,1.15);e.stunFlash=.65;FX.push({ghostStun:1,x:e.x,y:e.y-20,l:.72,life:.72});ring(e.x,e.y,48,'#8df5ff');fx(e.x,e.y,'#8df5ff',16,135);for(let k=0;k<6;k++){const a=k*Math.PI/3;FX.push({phantomShard:1,x:e.x,y:e.y-12,vx:Math.cos(a)*rnd(45,105),vy:Math.sin(a)*rnd(45,90)-35,l:.38,life:.38,c:'#8df5ff'})}}}else hitE(e,b);FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8df5ff':'#8deaff',style:ABYS_PROFILE.equippedEffects.includes('impact_ring')?'ring':ABYS_PROFILE.equippedEffects.includes('impact_spark')?'spark':'burst'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
   }
   B=B.filter(b=>!b.dead);
   // inimigos
@@ -1110,42 +1110,37 @@ function drawPixelGolem(x,y,phase,attackProgress=0,side=1,airborne=false){
   X.restore();
 }
 
-function drawSpectralWolf(x,y,phase,attack=0,side=1){
+function drawSpectralGhost(x,y,phase,attack=0,side=1){
  X.save();X.translate(Math.round(x),Math.round(y));X.scale(side,1);X.imageSmoothingEnabled=false;
  const px=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(a),Math.round(b),Math.max(1,w),Math.max(1,h))};
- const bob=Math.round(Math.sin(phase*1.4)*1.5),stride=Math.sin(phase*3.2)*2.5;
- const lunge=Math.round(attack*7),snarl=attack>.12;
- const ink='#111827',deep='#202b43',mid='#354963',light='#526d89',silver='#91a9bd',ice='#8df5ff',white='#e6fbff';
- // Cauda longa em camadas, com ponta espectral.
- px(-31-lunge,-12+bob,9,6,ink);px(-39-lunge,-18+bob,11,7,deep);px(-46-lunge,-24+bob,10,7,mid);
- px(-45-lunge,-26+bob,5,3,ice);px(-38-lunge,-17+bob,7,3,silver);
- // Tronco musculoso e placas de pelo.
- px(-23-lunge,-16+bob,34,19,ink);px(-19-lunge,-20+bob,27,17,deep);
- px(-16-lunge,-18+bob,21,9,mid);px(-12-lunge,-14+bob,16,5,light);
- px(-19-lunge,-5+bob,23,7,deep);px(-11-lunge,-3+bob,13,4,silver);
- // Pernas em pose variável; durante ataque se inclinam para frente.
- px(-17-lunge,-1+bob+Math.round(stride),7,12,ink);px(-15-lunge,8+bob+Math.round(stride),9,4,light);
- px(2-lunge,-1+bob-Math.round(stride),7,12,ink);px(1-lunge,8+bob-Math.round(stride),10,4,light);
- px(-18-lunge,10+bob+Math.round(stride),5,2,ice);px(4-lunge,10+bob-Math.round(stride),5,2,ice);
- // Pescoço e cabeça alongada de lobo, com focinho.
- px(5-lunge,-24+bob,18,17,ink);px(9-lunge,-28+bob,17,17,deep);
- px(13-lunge,-25+bob,13,10,mid);px(19-lunge,-20+bob,13,8,light);
- px(27-lunge,-18+bob,9,6,deep);px(31-lunge,-16+bob,5,4,silver);
- // Orelhas pontudas e sobrancelhas.
- px(8-lunge,-39+bob,7,14,ink);px(10-lunge,-36+bob,3,8,light);
- px(20-lunge,-38+bob,7,13,ink);px(22-lunge,-35+bob,3,7,light);
- px(13-lunge,-27+bob,9,3,silver);px(23-lunge,-24+bob,7,3,mid);
- // Olho espectral, nariz e presas.
- px(19-lunge,-23+bob,5,4,ice);px(20-lunge,-22+bob,2,2,white);
- px(32-lunge,-17+bob,4,3,ink);px(34-lunge,-16+bob,2,2,'#d8f8ff');
- px(23-lunge,-11+bob,3,5,white);px(28-lunge,-11+bob,3,5,white);
- // Cristais e marcas rúnicas na pelagem.
- px(-8-lunge,-11+bob,8,3,ice);px(-5-lunge,-15+bob,3,4,white);
- px(1-lunge,-9+bob,5,3,silver);px(-23-lunge,-21+bob,5,3,silver);
- // Idle: respiração e orelhas; ataque: salto e mordida com brilho frontal.
- if(snarl){px(28-lunge,-7+bob,12,3,white);px(35-lunge,-10+bob,4,5,ice);px(37-lunge,-14+bob,5,3,white);px(31-lunge,-27+bob,12,3,ice)}
- else{px(29-lunge,-10+bob,6,2,white)}
- X.globalAlpha=.55;px(12-lunge,-43+bob,2,5,ice);px(23-lunge,-42+bob,2,4,ice);X.globalAlpha=1;
+ const bob=Math.round(Math.sin(phase*1.8)*2),wave=Math.round(Math.sin(phase*4.5)*3);
+ const strike=attack>.12,lean=Math.round(attack*7),ink='#101827',deep='#1c2942',mid='#344d70',light='#607fa5',ice='#83efff',white='#e8fcff';
+ // Silhueta de espectro: cabeça arredondada e manto sem pernas.
+ px(-19,-30+bob,38,38,ink);px(-16,-35+bob,32,38,deep);
+ px(-12,-39+bob,24,9,mid);px(-8,-42+bob,16,5,light);
+ px(-23,-18+bob,7,25,mid);px(16,-18+bob,7,25,mid);
+ px(-15,-5+bob,30,15,mid);px(-12,7+bob,24,8,deep);
+ // Barra inferior ondulante, sempre suspensa.
+ px(-18,12+bob,10,5,mid);px(-7,13+bob+wave,12,5,light);px(6,12+bob-wave,12,5,mid);
+ px(-12,17+bob,7,4,ice);px(7,17+bob,7,4,ice);
+ // Olhos brilhantes e expressão fantasmagórica.
+ px(-11,-20+bob,8,7,ice);px(4,-20+bob,8,7,ice);
+ px(-8,-19+bob,3,4,white);px(7,-19+bob,3,4,white);
+ px(-3,-8+bob,7,3,ink);px(-1,-7+bob,3,2,white);
+ // Braços etéreos projetados para o alvo durante o ataque.
+ if(strike){
+   px(15,-17+bob,10,9,light);px(22-lean*.25,-16+bob,14+lean,8,mid);
+   px(33+lean,-19+bob,11,13,ice);px(38+lean,-16+bob,6,7,white);
+   px(-25,-14+bob,8,8,mid);
+   px(47+lean,-23+bob,4,4,white);px(53+lean,-12+bob,3,3,ice);
+ }else{
+   px(15,-14+bob,8,15,mid);px(20,-2+bob,7,8,light);
+   px(-23,-14+bob,8,15,mid);px(-27,-2+bob,7,8,light);
+ }
+ // Partículas pequenas orbitando o espírito.
+ const pulse=Math.sin(phase*3.4);
+ if(pulse>.15){px(-30,-28+bob,3,3,ice);px(28,-34+bob,3,3,white)}
+ if(pulse<-.45){px(-29,4+bob,3,3,white);px(29,1+bob,3,3,ice)}
  X.restore();
 }
 function drawEnemy(e){
@@ -1464,8 +1459,17 @@ function drawCardArt(cd,x,y,w){
        P(-2,-1,4,4,cyan);S(0,-29,gold);
        if(Math.sin(tm*6)>0){P(-39,-15,3,3,cyan);P(35,-18,3,3,white)}
       }break;
-    case 'wolf': // cabeça de lobo espectral
-      P(-18,-13,36,27,dark);P(-24,-24,14,19,mid);P(10,-24,14,19,mid);P(-15,-9,30,18,color);P(-9,-2,6,5,cyan);P(5,-2,6,5,cyan);P(-5,8,10,7,white);P(-28,7,9,5,hi);P(19,7,9,5,hi);break;
+    case 'wolf': { // fantasma espectral: manto flutuante e rosto luminoso
+      const bob=Math.round(Math.sin(tm*3.2)*2),wave=Math.round(Math.sin(tm*4.4)*2);
+      P(-20,-25+bob,40,36,dark);P(-16,-31+bob,32,35,mid);P(-12,-34+bob,24,31,color);
+      P(-9,-38+bob,18,8,hi);P(-6,-42+bob,12,5,white);
+      P(-19,-18+bob,8,24,mid);P(11,-18+bob,8,24,mid);
+      P(-14,-4+bob,28,12,color);P(-17,7+bob,10,8,mid);P(-5,10+bob+wave,10,7,hi);P(7,7+bob,10,8,mid);
+      P(-10,-18+bob,7,6,cyan);P(4,-18+bob,7,6,cyan);P(-8,-17+bob,3,3,white);P(6,-17+bob,3,3,white);
+      P(-4,-7+bob,8,3,dark);P(-2,-6+bob,4,2,white);
+      P(-25,-7+bob,5,5,cyan);P(21,-27+bob,4,4,white);P(27,-2+bob,3,3,cyan);
+      break;
+    }
     case 'golem': { // novo guardião de pedra — idle pixel art animado
       const bob=Math.round(Math.sin(tm*2.8)*2),breath=Math.sin(tm*1.7),blink=(Math.sin(tm*1.15+1.4)>.985);
       const stone='#786b60',stoneHi='#b6a18a',stoneMid='#95816d',stoneDark='#302b31',rune='#8cecff';
@@ -1660,7 +1664,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.94';
+const GAME_VERSION='v1.0.95';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1725,7 +1729,7 @@ function draw(){
   for(let i=0;i<S.wolves;i++){
     const slot=summonSidePosition(p,i,38,62),phase=tm*4.2+i*1.8;
     const attack=clamp((p.wolfAttackT||0)/.52,0,1);
-    drawSpectralWolf(slot.x,slot.y+Math.sin(phase)*1.5,phase,attack,slot.side);
+    drawSpectralGhost(slot.x,slot.y+Math.sin(phase)*1.5,phase,attack,slot.side);
   }
 
   // jogador: serafim com manto, asas e halo
@@ -1754,7 +1758,7 @@ function draw(){
     }    else if(f.golemAirBurst){const p=clamp(1-f.l/f.life,0,1),r=10+p*42,fade=1-p;X.save();X.translate(Math.round(f.x/4)*4,Math.round(f.y/4)*4);X.imageSmoothingEnabled=false;
       X.globalAlpha=fade;X.fillStyle='#4b4038';X.fillRect(-r*.55,-r*.35,r*1.1,r*.7);X.fillStyle='#a58b70';X.fillRect(-r*.38,-r*.24,r*.76,r*.48);X.fillStyle='#f0d7a8';X.fillRect(-r*.2,-r*.13,r*.4,r*.26);
       for(let k=0;k<10;k++){const a=k*Math.PI/5,dist=r*(.8+(k%3)*.12),xx=Math.round(Math.cos(a)*dist/4)*4,yy=Math.round(Math.sin(a)*dist/4)*4;X.fillStyle=k%2?'#d7c2a3':'#8b7762';X.fillRect(xx-3,yy-3,6,6)}X.restore()}
-    else if(f.wolfStun){
+    else if(f.ghostStun){
       const p=clamp(1-f.l/f.life,0,1),fade=Math.sin(Math.PI*p),spin=tm*8;
       X.save();X.translate(Math.round(f.x/3)*3,Math.round(f.y/3)*3);X.globalAlpha=fade;X.imageSmoothingEnabled=false;
       X.strokeStyle='#8df5ff';X.lineWidth=3;X.setLineDash([5,4]);X.beginPath();X.arc(0,0,10+p*27,0,Math.PI*2);X.stroke();X.setLineDash([]);
