@@ -1885,16 +1885,16 @@ function drawPixelWorld(){
   // O deslocamento lateral é lento e em loop, sem revelar as bordas da imagem.
   if(GAMEPLAY_BACKGROUND_IMAGE.complete&&GAMEPLAY_BACKGROUND_IMAGE.naturalWidth>0){
     const iw=GAMEPLAY_BACKGROUND_IMAGE.naturalWidth,ih=GAMEPLAY_BACKGROUND_IMAGE.naturalHeight;
-    const scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;
-    const drift=(tm*7)%dw;
-    const left=(W-dw)/2-drift;
+    const scale=Math.max(W/iw,H/ih)*1.06,dw=iw*scale,dh=ih*scale;
+    // Pequeno deslocamento lateral contínuo e suave, com margem extra para não mostrar bordas.
+    const drift=Math.sin(tm*.22)*W*.018;
+    const left=(W-dw)/2+drift;
     const top=(H-dh)/2;
     const previousSmoothing=X.imageSmoothingEnabled;
     const previousQuality=X.imageSmoothingQuality;
     X.imageSmoothingEnabled=true;
     X.imageSmoothingQuality='high';
     X.drawImage(GAMEPLAY_BACKGROUND_IMAGE,left,top,dw,dh);
-    X.drawImage(GAMEPLAY_BACKGROUND_IMAGE,left+dw,top,dw,dh);
     // Escurece todo o cenário em 55%, preservando o desenho original.
     X.fillStyle='rgba(0,0,0,.55)';
     X.fillRect(0,0,W,H);
