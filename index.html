@@ -261,11 +261,11 @@ const ABYS_CLASSES=[
  {id:'ranger',name:'Ranger',tag:'PRECISÃO',desc:'Alcance, projéteis e controle de área.',bonus:'Velocidade dos projéteis +10%',sigil:'R',color:'#9bd77d',price:900}
 ];
 const ABYS_ITEMS=[
- {id:'dash',tab:'Habilidades',name:'Dash Espectral',desc:'Habilidade inicial: atravessa inimigos, causa dano e concede proteção breve.',price:0,kind:'skill',sigil:'➤'},
- {id:'blast',tab:'Habilidades',name:'Explosão Sagrada',desc:'Libera uma onda de energia ao redor do personagem, causando dano e afastando inimigos.',price:800,kind:'skill',sigil:'✦'},
- {id:'chain',tab:'Habilidades',name:'Corrente Elétrica',desc:'Conecta até quatro inimigos próximos com descargas elétricas em sequência.',price:1400,kind:'skill',sigil:'ϟ'},
- {id:'collapse',tab:'Habilidades',name:'Colapso Abissal',desc:'Cria um vórtice que puxa inimigos próximos e os prende por um instante.',price:1900,kind:'skill',sigil:'◉'},
- {id:'arsenal',tab:'Habilidades',name:'Mísseis Fantasma',desc:'Dispara três mísseis teleguiados ao mesmo tempo. Cada explosão atinge até dois inimigos diferentes.',price:2300,kind:'skill',sigil:'🚀'},
+ {id:'dash',tab:'Habilidades de Movimentação',name:'Dash Espectral',desc:'Habilidade inicial: atravessa inimigos, causa dano e concede proteção breve.',price:0,kind:'skill',sigil:'➤'},
+ {id:'blast',tab:'Habilidades de Dano',name:'Explosão Sagrada',desc:'Libera uma onda de energia ao redor do personagem, causando dano e afastando inimigos.',price:800,kind:'skill',sigil:'✦'},
+ {id:'chain',tab:'Habilidades de Dano',name:'Corrente Elétrica',desc:'Conecta até quatro inimigos próximos com descargas elétricas em sequência.',price:1400,kind:'skill',sigil:'ϟ'},
+ {id:'collapse',tab:'Habilidades de Dano',name:'Colapso Abissal',desc:'Cria um vórtice que puxa inimigos próximos e os prende por um instante.',price:1900,kind:'skill',sigil:'◉'},
+ {id:'arsenal',tab:'Habilidades de Dano',name:'Mísseis Fantasma',desc:'Dispara três mísseis teleguiados ao mesmo tempo. Cada explosão atinge até dois inimigos diferentes.',price:2300,kind:'skill',sigil:'🚀'},
  {id:'relic_colossus',tab:'Relíquias',name:'Núcleo do Colosso',desc:'Aprimora cartas de invocação e resistência do Cavaleiro.',price:650,kind:'relic',classId:'knight',sigil:'◆'},
  {id:'relic_iron',tab:'Relíquias',name:'Coração de Ferro',desc:'Reforça cartas defensivas do Cavaleiro.',price:750,kind:'relic',classId:'knight',sigil:'⬟'},
  {id:'relic_arcane',tab:'Relíquias',name:'Catalisador Arcano',desc:'Aprimora cartas mágicas do Mago.',price:650,kind:'relic',classId:'mage',sigil:'✧'},
@@ -1919,7 +1919,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.152';;
+const GAME_VERSION='v1.0.153';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1950,6 +1950,12 @@ function draw(){
        menuHover[i]+=((hover?1:0)-menuHover[i])*.24;
        const k=menuHover[i],barX=ml.btnX+Math.min(5,k*7),barY=by+2,barW=ml.btnW-10,barH=ml.h-4;
        X.save();
+       // Botões do menu em placas retangulares pixeladas, com hierarquia visual consistente.
+       X.fillStyle='#0b1020';X.fillRect(ml.btnX+2,by+2,ml.btnW-4,ml.h-4);
+       X.fillStyle='#24213a';X.fillRect(ml.btnX+5,by+5,ml.btnW-10,ml.h-10);
+       X.fillStyle=i===4?'#c5a36b':'#514b68';X.fillRect(ml.btnX+2,by+2,ml.btnW-4,2);X.fillRect(ml.btnX+2,by+ml.h-4,ml.btnW-4,2);
+       X.fillStyle=i===4?'#e3c98e':'#625b7b';X.fillRect(ml.btnX+2,by+2,3,ml.h-4);
+       if(k>.015){X.fillStyle='#3a2b36';X.fillRect(ml.btnX+5,by+5,ml.btnW-10,ml.h-10);X.fillStyle='#e4bd78';X.fillRect(ml.btnX+5,by+5,3,ml.h-10);}
        // A loja recebe um destaque permanente, sem fugir da identidade pixel art do menu.
        if(i===4){
          const pulse=.5+.5*Math.sin(performance.now()*.0035);
@@ -1975,7 +1981,7 @@ function draw(){
        X.textAlign='left';X.textBaseline='middle';let labelSize=14;
        X.font='bold '+labelSize+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';
        while(labelSize>8&&X.measureText(labels[i]).width>ml.btnW-48){labelSize--;X.font='bold '+labelSize+'px CedillaBlock,Saltblackcombat,Arial,sans-serif'}
-       X.fillStyle=k>.35?'#27170f':(i===3?'#77717f':i===4?'#f2d7a0':'#eee8dc');
+       X.fillStyle=k>.35?'#fff0c5':(i===3?'#77717f':i===4?'#f2d7a0':'#eee8dc');
        X.font='bold '+(i===4?15:labelSize)+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';
        X.fillText(labels[i],ml.btnX+(i===4?31:30),by+(ml.h/2)+1,Math.max(1,ml.btnW-48));
        X.restore();X.restore();
@@ -2293,9 +2299,11 @@ else if(f.playerDash){
     const localBuild=coopMode&&coopRole==='guest'?P2:P,localStats=coopMode&&coopRole==='guest'?S2:S;T('DANO '+localStats.dmg.toFixed(0)+'  ·  CADÊNCIA '+localStats.rate.toFixed(1)+'/s  ·  TIROS '+localStats.shots+'  ·  CRÍTICO '+Math.round(localStats.crit*100)+'% ×'+localStats.cm.toFixed(1)+'  ·  VIDA '+localBuild.max,W/2,H-58,11,coopMode?(coopRole==='guest'?'#ff9ba0':'#9fc8ff'):'#d6e1f5','center','bold');const names=Object.keys(localBuild.own).map(id=>(CARDS.find(x=>x.id===id)?.n||id)+' ×'+localBuild.own[id]).join(' · ');if(names)wrap(names,40,H-34,W-80,15,11,coopMode?(coopRole==='guest'?'#ffb2b5':'#b7d6ff'):'#9eafd0');if(localBuild.syn.length)T('SINERGIAS: '+localBuild.syn.join('  |  '),W/2,H-12,11,'#ffe08b','center','bold');
   }
   if(scene=='pause'){
-    X.fillStyle='#000c';X.fillRect(0,0,W,H);X.fillStyle='#171629';panel(W/2-190,H/2-145,380,300,18);X.fill();X.strokeStyle='#777da8';X.lineWidth=2;panel(W/2-190,H/2-145,380,300,18);X.stroke();
-    T('JOGO PAUSADO',W/2,H/2-100,30,'#fff','center','bold');X.fillStyle='#303d70';panel(W/2-135,H/2-68,270,44,10);X.fill();T('VOLTAR AO JOGO',W/2,H/2-40,16,'#fff','center','bold');
-    X.fillStyle='#315044';panel(W/2-135,H/2-14,270,44,10);X.fill();T('SALVAR E SAIR',W/2,H/2+14,16,'#d5ffe8','center','bold');X.fillStyle='#292735';panel(W/2-135,H/2+40,270,44,10);X.fill();T('SAIR SEM SALVAR',W/2,H/2+68,14,'#e8e7f4','center','bold');T('ESC  ·  continuar',W/2,H/2+115,10,'#aeb5d0','center');
+    X.fillStyle='#000d';X.fillRect(0,0,W,H);
+    const px=W/2-205,py=H/2-158,pw=410,ph=316;X.fillStyle='#090d19';X.fillRect(px,py,pw,ph);X.fillStyle='#202039';X.fillRect(px+4,py+4,pw-8,ph-8);X.fillStyle='#b99a65';X.fillRect(px+4,py+4,pw-8,3);X.fillRect(px+4,py+ph-7,pw-8,3);X.fillStyle='#5a4a70';X.fillRect(px+4,py+7,3,ph-14);X.fillRect(px+pw-7,py+7,3,ph-14);
+    T('JOGO PAUSADO',W/2,py+48,29,'#f2dfb5','center','bold');T('PROSSEGUIR OU ENCERRAR A PARTIDA',W/2,py+72,10,'#aaa5c2','center');
+    const pauseButton=(y,label,accent)=>{X.fillStyle='#111525';X.fillRect(W/2-145,y,290,43);X.fillStyle=accent;X.fillRect(W/2-145,y,4,43);X.strokeStyle='#514967';X.lineWidth=1;X.strokeRect(W/2-145,y,290,43);X.fillStyle=accent;X.fillRect(W/2-138,y+7,2,29);T(label,W/2,y+27,14,'#f1ecdf','center','bold')};
+    pauseButton(py+96,'VOLTAR AO JOGO','#d9b36f');pauseButton(py+151,'SALVAR E SAIR','#8bc5a5');pauseButton(py+206,'SAIR SEM SALVAR','#b88c9b');T('ESC  ·  CONTINUAR',W/2,py+286,10,'#aaa5c2','center','bold');
   }
   if(scene=='dead'){
     X.fillStyle='#000c';X.fillRect(0,0,W,H);T('O serafim caiu',W/2,130,44,'#ff7b8a','center','bold');
@@ -2432,7 +2440,7 @@ function setAbysCardArt(card,id,accent){
  card.appendChild(box);
 }
 function openAbysStore(tab='Classes'){
- if(!isAbysAdmin())tab='Habilidades';
+ if(!isAbysAdmin())tab='Habilidades de Dano';
  let root=document.getElementById('abys-store');
  if(!root){
   root=document.createElement('div');root.id='abys-store';
@@ -2529,8 +2537,8 @@ function openAbysStore(tab='Classes'){
 function closeAbysStore(){const r=document.getElementById('abys-store');if(r)r.style.display='none'}
 function renderAbysStore(tab){
  const root=document.getElementById('abys-store');if(!root)return;
- const admin=isAbysAdmin();if(!admin&&!['Habilidades','Aprimoramentos'].includes(tab))tab='Habilidades';root._tab=tab;
- const tabs=admin?['Classes','Habilidades','Relíquias','Acessórios','Aprimoramentos','Skins','Efeitos']:['Habilidades','Aprimoramentos'];
+ const admin=isAbysAdmin();const skillTabs=['Habilidades de Dano','Habilidades de Movimentação'];if(!admin&&![...skillTabs,'Aprimoramentos'].includes(tab))tab='Habilidades de Dano';root._tab=tab;
+ const tabs=admin?['Classes',...skillTabs,'Relíquias','Acessórios','Aprimoramentos','Skins','Efeitos']:[...skillTabs,'Aprimoramentos'];
  root.querySelector('.as-balance').textContent=isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR');
  const nav=root.querySelector('.as-tabs');nav.replaceChildren();
  tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='as-tab'+(t===tab?' active':'');b.dataset.tab=t;b.textContent=t;nav.appendChild(b)});
@@ -2553,7 +2561,7 @@ function renderAbysStore(tab){
   btn.addEventListener('click',()=>{if(count>=5)return;if(!isAbysAdmin()&&ABYS_PROFILE.fragments<500){root.querySelector('.as-status').textContent='Fragmentos insuficientes.';return}if(!isAbysAdmin())ABYS_PROFILE.fragments-=500;ABYS_PROFILE.lifeShards=Math.min(5,(ABYS_PROFILE.lifeShards||0)+1);saveAbysProfile();root.querySelector('.as-status').textContent='Fragmento de Vida comprado! +20 de vida máxima.';renderAbysStore(tab)});card.appendChild(btn);grid.appendChild(card);return;
  }
  const list=ABYS_ITEMS.filter(x=>x.tab===tab);
- intro.textContent=tab==='Habilidades'?'Habilidades permanentes: compre, equipe e escolha a habilidade ativada durante a partida.':tab==='Relíquias'?'Relíquias permanentes fortalecem cartas e atributos da classe correspondente.':tab==='Skins'?'Skins em pixel art: cada prévia mostra o mago completo com os detalhes integrados ao sprite. Equipe uma skin por vez.':tab==='Efeitos'?'Efeitos cosméticos em pixel art para caminhada, projéteis, impacto e dano recebido. Combine categorias diferentes.':tab==='Acessórios'?'Equipamentos permanentes que aprimoram atributos. Você pode manter até três acessórios equipados.':'Escolha uma classe, veja seus bônus e desbloqueie seu estilo de combate.';
+ intro.textContent=tab==='Habilidades de Dano'?'Habilidades permanentes focadas em causar dano aos inimigos. Compre e equipe uma para ativá-la durante a partida.':tab==='Habilidades de Movimentação'?'Habilidades que ajudam a se deslocar, escapar de cercos e reposicionar seu personagem durante a partida.':tab==='Relíquias'?'Relíquias permanentes fortalecem cartas e atributos da classe correspondente.':tab==='Skins'?'Skins em pixel art: cada prévia mostra o mago completo com os detalhes integrados ao sprite. Equipe uma skin por vez.':tab==='Efeitos'?'Efeitos cosméticos em pixel art para caminhada, projéteis, impacto e dano recebido. Combine categorias diferentes.':tab==='Acessórios'?'Equipamentos permanentes que aprimoram atributos. Você pode manter até três acessórios equipados.':'Escolha uma classe, veja seus bônus e desbloqueie seu estilo de combate.';
  list.forEach(item=>{
   const card=document.createElement('article');card.className='as-card';
   const owned=ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id);
