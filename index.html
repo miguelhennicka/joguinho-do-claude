@@ -70,8 +70,8 @@ function projectileShade(hex,factor){
 function drawMagicProjectile(color,size,angle,critical=false,style=0){
   const u=Math.max(1,Math.round(size/13)),dark=projectileShade(color,.34),mid=projectileShade(color,.68),light=projectileShade(color,1.28),shine=critical?'#fff4bd':'#f1ffff';
   X.save();X.rotate(angle);
-  const pulse=1+Math.sin(tm*13+(size||20))*.055;
-  const w=size*pulse;
+  const w=Math.max(12,Math.round(size/2)*2);
+  angle=Math.round(angle/(Math.PI/4))*(Math.PI/4);
   // Rastro em fragmentos, sem blur ou interpolação.
   X.globalAlpha=.22;X.fillStyle=dark;
   X.fillRect(-w*1.35,-u,w*.45,u);X.fillRect(-w*1.05,u,w*.28,u);
@@ -138,6 +138,24 @@ function drawMagicProjectile(color,size,angle,critical=false,style=0){
     X.fillStyle=shine;X.fillRect(w*.4,-u*2,u,u);
   }
   X.restore();return true;
+}
+function drawPixelFlameProjectile(color,size,angle){
+  const u=Math.max(2,Math.round(size/12)),dark=projectileShade(color,.38),mid=projectileShade(color,.72);
+  X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));
+  X.fillStyle='#100b12';X.fillRect(-u*6,-u*3,u*12,u*6);
+  X.fillStyle=dark;X.fillRect(-u*7,-u*2,u*7,u*4);X.fillRect(-u*4,-u*4,u*4,u*8);
+  X.fillStyle=color;X.fillRect(-u*5,-u*2,u*9,u*4);X.fillRect(-u*3,-u*3,u*6,u*6);
+  X.fillStyle=mid;X.fillRect(-u*2,-u*2,u*6,u*4);
+  X.fillStyle='#fff2a0';X.fillRect(u*2,-u,u*3,u*2);X.fillRect(-u,-u,u*2,u*2);
+  X.fillStyle='#fff';X.fillRect(u*3,-u,u,u);
+  X.fillStyle=dark;X.fillRect(-u*8,-u,u*2,u*2);X.fillRect(-u*7,u*2,u*2,u);
+  X.restore();
+}
+function drawPixelSoulProjectile(){
+  X.fillStyle='#090811';X.fillRect(-9,-6,18,12);X.fillRect(-6,-9,12,18);
+  X.fillStyle='#292438';X.fillRect(-6,-6,12,12);X.fillRect(-9,-3,18,6);
+  X.fillStyle='#625477';X.fillRect(-3,-6,6,9);X.fillRect(3,0,3,3);
+  X.fillStyle='#d9c7ff';X.fillRect(-3,-3,3,3);X.fillRect(3,3,3,3);
 }
 function drawImpactFrame(img,x,y,size,color,progress){
   const sheet=tintedSprite(img,color);if(!sheet)return false;
@@ -1473,7 +1491,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.69';
+const GAME_VERSION='v1.0.70';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1526,20 +1544,22 @@ function draw(){
   // projéteis
   X.lineWidth=3;X.lineCap='round';
   for(const b of B){
-    X.save();X.translate(b.x,b.y);
-    if(b.soul){
-      X.globalAlpha=.24;X.fillStyle='#111018';X.beginPath();X.arc(-9,2,11,0,7);X.fill();
-      X.globalAlpha=.38;X.fillStyle='#282633';X.beginPath();X.arc(7,-5,8,0,7);X.fill();
-      X.globalAlpha=.72;X.fillStyle='#17151f';X.beginPath();X.arc(0,0,6,0,7);X.fill();
-      X.globalAlpha=.9;X.fillStyle='#08080d';X.fillRect(-2,-2,4,4);
-      X.globalAlpha=.45;X.fillStyle='#8c879e';X.fillRect(2,-3,2,2);
-    }else{
-      const ve=b.visualEffect||'',col=ve==='shot_electric'?'#82eaff':ve==='shot_shadow'?'#9b55d7':ve==='shot_arcane'?'#8fdcff':b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr||b.storeEffect?18:12;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr,ve==='shot_electric'?10:ve==='shot_shadow'?7:b.sp?10:0);if(ve==='shot_electric'){X.strokeStyle='#d8fbff';X.lineWidth=1.5;X.beginPath();X.moveTo(-13,-5);X.lineTo(-6,1);X.lineTo(-2,-6);X.lineTo(5,4);X.stroke()}
-    }
-    X.restore();
-  }X.shadowBlur=0
-  for(const b of EB){const col=b.c||'#ff4d4d';X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=b.flame?18:b.type?15:9;if(b.flame){const a=Math.atan2(b.vy,b.vx);X.rotate(a);X.fillStyle=col;X.beginPath();X.moveTo(-13,0);X.lineTo(-3,-b.r*.72);X.lineTo(12,0);X.lineTo(-3,b.r*.72);X.closePath();X.fill();X.fillStyle='#fff2a0';X.fillRect(-5,-2,10,4)}else{const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false,b.groundWave?8:b.sealRegen?9:(b.type||0))}X.restore()}X.shadowBlur=0
-  // aliados invocados
+     X.save();X.translate(Math.round(b.x),Math.round(b.y));
+     if(b.soul){drawPixelSoulProjectile()}
+     else{
+       const ve=b.visualEffect||'',col=ve==='shot_electric'?'#82eaff':ve==='shot_shadow'?'#9b55d7':ve==='shot_arcane'?'#8fdcff':b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';
+       X.shadowBlur=0;drawMagicProjectile(col,26,Math.atan2(b.vy,b.vx),b.cr,ve==='shot_electric'?10:ve==='shot_shadow'?7:b.sp?10:0);
+       if(ve==='shot_electric'){X.fillStyle='#d8fbff';X.fillRect(-13,-5,4,4);X.fillRect(-6,1,4,4);X.fillRect(-2,-6,4,4);X.fillRect(5,4,4,4)}
+     }
+     X.restore();
+   }X.shadowBlur=0
+   for(const b of EB){
+     const col=b.c||'#ff4d4d';X.save();X.translate(Math.round(b.x),Math.round(b.y));X.shadowBlur=0;
+     if(b.flame)drawPixelFlameProjectile(col,Math.max(24,(b.r||8)*3),Math.atan2(b.vy,b.vx));
+     else{const size=b.heavy?36:b.type?28:23;drawMagicProjectile(col,size,Math.atan2(b.vy,b.vx),false,b.groundWave?8:b.sealRegen?9:(b.type||0))}
+     X.restore();
+   }X.shadowBlur=0
+   // aliados invocados
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
   for(let i=0;i<S.familiars;i++){const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12;X.save();X.shadowColor='#c9a6ff';X.shadowBlur=14;X.fillStyle='#b995ff';X.beginPath();X.arc(fx,fy,8,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(fx-2,fy-2,2,0,7);X.fill();X.restore()}
