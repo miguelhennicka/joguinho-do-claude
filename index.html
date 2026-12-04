@@ -418,6 +418,7 @@ function resumeSavedRun(){
 }
 function saveAndExitRun(){if(!coopMode&&saveCurrentRun()){scene='menu';syncMobileControlsVisibility();M.down=false}}
 function newRun(startWave=1,asFree=false){
+  if(!asFree){try{localStorage.removeItem('abys_saved_run');if(window.ultFirebaseClearSavedRun)window.ultFirebaseClearSavedRun()}catch(e){}}
   freeMode=!!asFree;freeStartWave=freeMode?Math.max(1,Math.min(200,Math.floor(Number(startWave)||1))):1;skillConsolePaused=false;closeSkillConsole();adminWaveMode=false;
   if(coopMode&&coopRole==='guest'){coopSend({type:scene==='dead'?'requestRestart':'requestStart'});return}
   runTime=0;runFragments=0;
@@ -515,7 +516,7 @@ function hurt(d,target=P){
 }
 function die(){
   if(adminWaveMode){P.hp=P.max;return}
-  try{localStorage.removeItem('abys_saved_run')}catch(e){}
+  try{localStorage.removeItem('abys_saved_run');if(window.ultFirebaseClearSavedRun)window.ultFirebaseClearSavedRun()}catch(e){}
   scene='dead';deadT=.6;syncMobileControlsVisibility();
   if(!freeMode){rank.push({s:score,w:wave});if(window.ultFirebaseSaveRun)window.ultFirebaseSaveRun(score,Math.floor(runTime),wave);rank.sort((a,b)=>b.s-a.s);rank=rank.slice(0,5);try{localStorage.setItem('ult_rank',JSON.stringify(rank))}catch(e){}}
 }
@@ -2933,6 +2934,7 @@ const authReady=setPersistence(auth,browserLocalPersistence).catch(e=>{console.w
 let abysProfileCloudTimer=null,abysRunCloudTimer=null;
 window.ultFirebaseSaveProfile=data=>{if(!auth.currentUser||!data)return;clearTimeout(abysProfileCloudTimer);const uid=auth.currentUser.uid,payload=JSON.parse(JSON.stringify(data));abysProfileCloudTimer=setTimeout(()=>setDoc(doc(db,'rankings',uid),{abysProfile:payload,abysProfileUpdatedAt:Date.now()},{merge:true}).catch(e=>console.warn('Falha ao sincronizar progresso ABYSFALL:',e)),700)};
 window.ultFirebaseSaveRunState=data=>{if(!auth.currentUser||!data)return;clearTimeout(abysRunCloudTimer);const uid=auth.currentUser.uid,payload=JSON.parse(JSON.stringify(data));abysRunCloudTimer=setTimeout(()=>setDoc(doc(db,'rankings',uid),{savedRun:payload,savedRunUpdatedAt:Date.now()},{merge:true}).catch(e=>console.warn('Falha ao sincronizar partida ABYSFALL:',e)),500)};
+window.ultFirebaseClearSavedRun=()=>{const u=auth.currentUser;if(!u)return;clearTimeout(abysRunCloudTimer);setDoc(doc(db,'rankings',u.uid),{savedRun:null,savedRunUpdatedAt:Date.now()},{merge:true}).catch(e=>console.warn('Falha ao limpar partida salva na nuvem:',e))};
 window.abysApplyCloudProfile=data=>{if(!data||typeof data!=='object')return false;try{ABYS_PROFILE=data;localStorage.setItem(ABYS_PROFILE_KEY,JSON.stringify(ABYS_PROFILE));const store=document.getElementById('abys-store');if(store&&store.style.display!=='none')renderAbysStore(store._tab||'Habilidades');return true}catch(e){console.warn('Falha ao aplicar progresso da nuvem:',e);return false}};
 window.abysGetLocalProfile=()=>ABYS_PROFILE;
 window.abysGetLocalSavedRun=()=>readSavedRun()?.data||null;
