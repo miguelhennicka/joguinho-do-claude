@@ -84,7 +84,7 @@ function drawFamiliarBat(x,y,phase,attack=0,face=1,scale=1){
  // Aura pixelada discreta, sem círculo vetorial.
  X.globalAlpha=.22;px(-24,-18+lift,48,3,'#9d73e8');px(-30,-12+lift,4,18,'#9d73e8');px(26,-12+lift,4,18,'#9d73e8');X.globalAlpha=1;
  // Asas com silhueta escalonada e membranas internas.
- px(-8,-8+flap,-1,1,'#211b35');
+ px(-8,-8+flap,1,1,'#211b35');
  px(-12,-10+flap,-17,7,'#21172c');px(12,-10-flap,17,7,'#21172c');
  px(-22,-17+flap,11,8,'#38264f');px(11,-17-flap,11,8,'#38264f');
  px(-30,-10+flap,10,7,'#51356f');px(20,-10-flap,10,7,'#51356f');
@@ -1311,7 +1311,7 @@ function drawCardArt(cd,x,y,w){
       {const flap=Math.round(Math.sin(tm*9)*4),wing=flap,bodyY=Math.round(Math.sin(tm*4.2)*2);
        P(-7,-7+bodyY,14,25,dark);P(-5,-12+bodyY,10,20,color);P(-3,-16+bodyY,6,8,hi);
        // Asas largas com membrana em três níveis e bordas recortadas.
-       P(-10,-9+wing, -17,6,dark);P(10,-9-wing,17,6,dark);
+       P(-27,-9+wing,17,6,dark);P(10,-9-wing,17,6,dark);
        P(-19,-14+wing,9,7,mid);P(10,-14-wing,9,7,mid);
        P(-27,-8+wing,10,7,color);P(17,-8-wing,10,7,color);
        P(-34,-1+wing,9,7,dark);P(25,-1-wing,9,7,dark);
