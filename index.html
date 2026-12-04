@@ -554,7 +554,7 @@ function update(dt){
     if(targets.length)p.wolfAttackT=.52;
     targets.slice(0,S.wolves).forEach((target,i)=>{
       const wolfIndex=i%S.wolves,slot=summonSidePosition(p,wolfIndex,38,62);
-      const sx=slot.x,sy=slot.y-25+Math.sin(tm*5+wolfIndex)*3;
+      const sx=slot.x,sy=slot.y-56+Math.sin(tm*3.2+wolfIndex)*4;
       B.push({x:sx,y:sy,vx:0,vy:0,d:S.dmg*.95*S.drX,pi:0,bn:0,l:2.4,h:new Set(),cr:false,soul:1,target,speed:410});
       FX.push({x:sx,y:sy,l:.3,c:'#17151f',r:15,ring:1});
       for(let puff=0;puff<4;puff++)FX.push({x:sx-rnd(4,12),y:sy+rnd(-7,7),l:rnd(.18,.34),c:'#282633',r:rnd(5,10),ring:1});
@@ -1117,7 +1117,7 @@ function drawPixelGolem(x,y,phase,attackProgress=0,side=1,airborne=false){
 }
 
 function drawSpectralGhost(x,y,phase,attack=0,side=1){
- X.save();X.translate(Math.round(x),Math.round(y));X.scale(side,1);X.imageSmoothingEnabled=false;
+ X.save();X.globalAlpha=.68;X.translate(Math.round(x),Math.round(y));X.scale(side*.68,.68);X.imageSmoothingEnabled=false;
  const px=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(a),Math.round(b),Math.max(1,w),Math.max(1,h))};
  const bob=Math.round(Math.sin(phase*1.8)*2),wave=Math.round(Math.sin(phase*4.5)*3);
  const strike=attack>.12,lean=Math.round(attack*7),ink='#101827',deep='#1c2942',mid='#344d70',light='#607fa5',ice='#83efff',white='#e8fcff';
@@ -1465,7 +1465,8 @@ function drawCardArt(cd,x,y,w){
        P(-2,-1,4,4,cyan);S(0,-29,gold);
        if(Math.sin(tm*6)>0){P(-39,-15,3,3,cyan);P(35,-18,3,3,white)}
       }break;
-    case 'wolf': { // fantasma espectral: manto flutuante e rosto luminoso
+    case 'wolf': { // fantasma compacto e translúcido
+      X.save();X.scale(.68,.68);X.globalAlpha=.76;
       const bob=Math.round(Math.sin(tm*3.2)*2),wave=Math.round(Math.sin(tm*4.4)*2);
       P(-20,-25+bob,40,36,dark);P(-16,-31+bob,32,35,mid);P(-12,-34+bob,24,31,color);
       P(-9,-38+bob,18,8,hi);P(-6,-42+bob,12,5,white);
@@ -1671,7 +1672,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.96';
+const GAME_VERSION='v1.0.97';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1736,7 +1737,8 @@ function draw(){
   for(let i=0;i<S.wolves;i++){
     const slot=summonSidePosition(p,i,38,62),phase=tm*4.2+i*1.8;
     const attack=clamp((p.wolfAttackT||0)/.52,0,1);
-    drawSpectralGhost(slot.x,slot.y+Math.sin(phase)*1.5,phase,attack,slot.side);
+    const ghostY=slot.y-56+Math.sin(phase*1.1)*4;
+    drawSpectralGhost(slot.x,ghostY,phase,attack,slot.side);
   }
 
   // jogador: serafim com manto, asas e halo
