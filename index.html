@@ -208,7 +208,7 @@ c('wolf','Lobo Espectral',2,['invoc'],'Invoca um lobo que avança contra inimigo
 c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia inimigos ao redor.',s=>s.golems++),
 c('ls','Sede de Sangue',1,['defesa'],'Ao eliminar um inimigo, recupera 3% da vida máxima.',s=>s.killHeal=freeMode?s.killHeal+.03:Math.min(.09,s.killHeal+.03)),
 c('sh','Escudo Sagrado',1,['defesa'],'Bloqueia 1 golpe por onda.',s=>s.shield++),
-c('chain','Relâmpago',2,['raio'],'O dano salta para +1 inimigo.',s=>s.chain++),
+/* Carta Relâmpago removida; Corrente Elétrica permanece como habilidade. */
 c('split','Fragmentação',3,['proj'],'Inimigos eliminados liberam 3 estilhaços mágicos.',s=>s.split++),
 c('expl','Explosiva',2,['fogo'],'Tiros explodem em área.',s=>s.expl+=45),
 c('rage','Fúria',2,['crit'],'+60% de dano com vida abaixo de 40%.',s=>s.low+=.6),
@@ -224,9 +224,11 @@ const ABYS_CLASSES=[
  {id:'ranger',name:'Ranger',tag:'PRECISÃO',desc:'Alcance, projéteis e controle de área.',bonus:'Velocidade dos projéteis +10%',sigil:'R',color:'#9bd77d',price:900}
 ];
 const ABYS_ITEMS=[
- {id:'blast',tab:'Habilidades',name:'Explosão Sagrada',desc:'Libera uma onda de energia ao redor do personagem.',price:0,kind:'skill',sigil:'✦'},
- {id:'dash',tab:'Habilidades',name:'Dash Espectral',desc:'Avança rapidamente na direção escolhida e recebe breve proteção.',price:800,kind:'skill',sigil:'➤'},
- {id:'chain',tab:'Habilidades',name:'Corrente Elétrica',desc:'Habilidade arcana em cadeia. Disponível para compra; integração de combate em etapa futura.',price:1400,kind:'skill',sigil:'ϟ'},
+ {id:'dash',tab:'Habilidades',name:'Dash Espectral',desc:'Habilidade inicial: atravessa inimigos, causa dano e concede proteção breve.',price:0,kind:'skill',sigil:'➤'},
+ {id:'blast',tab:'Habilidades',name:'Explosão Sagrada',desc:'Libera uma onda de energia ao redor do personagem, causando dano e afastando inimigos.',price:800,kind:'skill',sigil:'✦'},
+ {id:'chain',tab:'Habilidades',name:'Corrente Elétrica',desc:'Conecta até quatro inimigos próximos com descargas elétricas em sequência.',price:1400,kind:'skill',sigil:'ϟ'},
+ {id:'collapse',tab:'Habilidades',name:'Colapso Abissal',desc:'Cria um vórtice que puxa inimigos próximos e os prende por um instante.',price:1900,kind:'skill',sigil:'◉'},
+ {id:'arsenal',tab:'Habilidades',name:'Arsenal Fantasma',desc:'Invoca três lâminas espectrais que orbitam o jogador e atingem inimigos próximos.',price:2300,kind:'skill',sigil:'⚔'},
  {id:'relic_colossus',tab:'Relíquias',name:'Núcleo do Colosso',desc:'Aprimora cartas de invocação e resistência do Cavaleiro.',price:650,kind:'relic',classId:'knight',sigil:'◆'},
  {id:'relic_iron',tab:'Relíquias',name:'Coração de Ferro',desc:'Reforça cartas defensivas do Cavaleiro.',price:750,kind:'relic',classId:'knight',sigil:'⬟'},
  {id:'relic_arcane',tab:'Relíquias',name:'Catalisador Arcano',desc:'Aprimora cartas mágicas do Mago.',price:650,kind:'relic',classId:'mage',sigil:'✧'},
@@ -259,15 +261,15 @@ const ABYS_ITEMS=[
 ];
 function loadAbysProfile(){
  let p;try{p=JSON.parse(localStorage.getItem(ABYS_PROFILE_KEY)||'null')}catch(e){}
- if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','blast'],selectedClass:'knight',equippedSkill:'blast',owned:[],accessories:[],equippedAccessories:[],skins:[],equippedSkin:'',effects:[],equippedEffects:[],purchases:[]};
+ if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','dash'],selectedClass:'knight',equippedSkill:'dash',owned:[],accessories:[],equippedAccessories:[],skins:[],equippedSkin:'',effects:[],equippedEffects:[],purchases:[]};
  p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));
- p.unlocked=Array.isArray(p.unlocked)?p.unlocked:['knight','blast'];
+ p.unlocked=Array.isArray(p.unlocked)?p.unlocked:['knight','dash'];p.unlocked=p.unlocked.filter(id=>id!=='blast');if(!p.unlocked.includes('dash'))p.unlocked.push('dash');
  p.owned=Array.isArray(p.owned)?p.owned:[];p.accessories=Array.isArray(p.accessories)?p.accessories:[];
  p.equippedAccessories=Array.isArray(p.equippedAccessories)?p.equippedAccessories:[];
  p.skins=Array.isArray(p.skins)?p.skins:[];p.equippedSkin=p.skins.includes(p.equippedSkin)?p.equippedSkin:'';p.effects=Array.isArray(p.effects)?p.effects:[];p.equippedEffects=Array.isArray(p.equippedEffects)?p.equippedEffects.filter(id=>p.effects.includes(id)):[];
  p.purchases=Array.isArray(p.purchases)?p.purchases:[];
  if(!ABYS_CLASSES.some(x=>x.id===p.selectedClass&&p.unlocked.includes(x.id)))p.selectedClass='knight';
- if(!['blast','dash','chain'].includes(p.equippedSkill)||!p.unlocked.includes(p.equippedSkill))p.equippedSkill='blast';
+ if(!['dash','blast','chain','collapse','arsenal'].includes(p.equippedSkill)||!p.unlocked.includes(p.equippedSkill))p.equippedSkill='dash';
  return p;
 }
 let ABYS_PROFILE=loadAbysProfile();
@@ -295,7 +297,7 @@ function purchaseAbysItem(id){
  else ABYS_PROFILE.owned.push(id);
  ABYS_PROFILE.purchases.push({id,price:item.price,at:Date.now()});saveAbysProfile();return {ok:true};
 }
-function equipAbysSkill(id){if(!['blast','dash','chain'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
+function equipAbysSkill(id){if(!['dash','blast','chain','collapse','arsenal'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
 function equipAbysEffect(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='effect')||!ABYS_PROFILE.effects.includes(id))return false;const a=ABYS_PROFILE.equippedEffects,i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);saveAbysProfile();return true}
 function equipAbysSkin(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='skin')||!ABYS_PROFILE.skins.includes(id))return false;ABYS_PROFILE.equippedSkin=ABYS_PROFILE.equippedSkin===id?'':id;saveAbysProfile();return true}
 function selectAbysClass(id){if(!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.selectedClass=id;saveAbysProfile();return true}
@@ -470,10 +472,10 @@ function requestSacredBlast(){
 
 function performEquippedDash(player=P){
  if(!player||scene!=='play'||player.hp<=0||player.abilityCooldown>0)return false;
- const direction=(player===P?((keys.d||keys.arrowright)?1:(keys.a||keys.arrowleft)?-1:(player.face||1)):(player.face||1));
- player.abilityCooldown=5;player.x=clamp(player.x+direction*165,52,W-52);player.inv=Math.max(player.inv||0,.34);
- FX=FX.filter(f=>!f.playerDash);FX.push({playerDash:1,x:player.x,y:player.y-32,dir:direction,l:.34,life:.34});
- ring(player.x,player.y-24,54,'#9b8cff');fx(player.x,player.y-25,'#9b8cff',18,220);snd(340,.12,'triangle',.04);return true;
+ const direction=(player===P?((keys.d||keys.arrowright)?1:(keys.a||keys.arrowleft)?-1:(player.face||1)):(player.face||1)),startX=player.x,startY=player.y-30,endX=clamp(startX+direction*205,52,W-52);
+ player.abilityCooldown=Math.max(1,4.2*(1-S.cdr));player.x=endX;player.inv=Math.max(player.inv||0,.48);
+ for(const e of E){if(e.dead)continue;const between=direction>0?e.x>=startX-12&&e.x<=endX+12:e.x<=startX+12&&e.x>=endX-12;if(between&&Math.abs(e.y-(player.y-28))<e.r+48){hurtE(e,S.dmg*2.35);e.stun=Math.max(e.stun||0,.24);ring(e.x,e.y,25,'#b79aff')}}
+ FX=FX.filter(f=>!f.playerDash);FX.push({playerDash:1,x:startX,y:startY,x2:endX,y2:player.y-30,dir:direction,l:.48,life:.48});ring(endX,player.y-24,66,'#b69aff');fx(endX,player.y-25,'#c9aaff',26,250);snd(440,.16,'triangle',.055);shake=Math.max(shake,2.5);return true;
 }
 function performChainBurst(player=P){
  if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
@@ -484,13 +486,15 @@ function performChainBurst(player=P){
  for(const item of targets){const e=item.e;FX.push({ln:1,x:sx,y:sy,x2:e.x,y2:e.y,l:.24,c:'#78eaff'});hurtE(e,S.dmg*1.65);ring(e.x,e.y,30,'#78eaff');fx(e.x,e.y,'#a9f6ff',7,100);sx=e.x;sy=e.y}
  snd(720,.2,'sine',.055);shake=Math.max(shake,3);return true;
 }
-function requestEquippedAbility(){
- if(scene!=='play')return false;
- if(coopMode)return requestSacredBlast();
- if(ABYS_PROFILE.equippedSkill==='dash')return performEquippedDash(P);
- if(ABYS_PROFILE.equippedSkill==='chain')return performChainBurst(P);
- return requestSacredBlast();
+function performAbyssCollapse(player=P){
+ if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;player.blastCooldown=Math.max(1,14*(1-S.cdr));const x=player.x,y=player.y-30,r=430;FX.push({vortex:1,x,y,l:1.05,life:1.05,radius:r});
+ for(const e of E){if(e.dead)continue;const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d>r)continue;hurtE(e,S.dmg*1.35);e.stun=Math.max(e.stun||0,.72);const pull=Math.min(105,Math.max(28,(r-d)*.34));e.x=clamp(e.x+dx/Math.max(1,d)*pull,24,W-24);e.y=clamp(e.y+dy/Math.max(1,d)*pull*.55,35,GY-10)}ring(x,y,92,'#9b65d7');snd(115,.32,'sawtooth',.05);shake=Math.max(shake,5);return true;
 }
+function performPhantomArsenal(player=P){
+ if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;player.blastCooldown=Math.max(1,16*(1-S.cdr));const targets=E.filter(e=>!e.dead).map(e=>({e,d:Math.hypot(e.x-player.x,e.y-(player.y-30))})).filter(v=>v.d<360).sort((a,b)=>a.d-b.d).slice(0,3);FX.push({arsenal:1,x:player.x,y:player.y-48,l:1.65,life:1.65});
+ for(let i=0;i<3;i++){const e=targets[i]?.e;if(e){FX.push({ln:1,x:player.x,y:player.y-48,x2:e.x,y2:e.y-20,l:.42,c:'#d9c4ff'});hurtE(e,S.dmg*1.9);ring(e.x,e.y,32,'#d9c4ff');fx(e.x,e.y,'#f2eaff',9,130)}else{const a=tm*2+i*Math.PI*2/3;FX.push({x:player.x+Math.cos(a)*62,y:player.y-48+Math.sin(a)*28,vx:0,vy:0,l:.45,c:'#d9c4ff',star:1,pixel:1})}}snd(610,.22,'triangle',.05);shake=Math.max(shake,3);return true;
+}
+function requestEquippedAbility(){if(scene!=='play')return false;if(coopMode)return requestSacredBlast();const skill=ABYS_PROFILE.equippedSkill;if(skill==='dash')return performEquippedDash(P);if(skill==='chain')return performChainBurst(P);if(skill==='collapse')return performAbyssCollapse(P);if(skill==='arsenal')return performPhantomArsenal(P);return requestSacredBlast();}
 
 function performSacredBlast(player){
   if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
@@ -749,7 +753,7 @@ function update(dt){
   spT-=dt;if(spT<=0&&Q.length&&E.length<(coopMode?68:28)){const q=Q.shift();mk(q.t,q.e,q.kind||1);spT=Math.max(.35,.95-wave*.018)}
   if(!Q.length&&!E.length&&wt<0){scene='cards';offer=roll(wave%10==0?4:3);coopPicks={host:null,guest:null};if(!P.regenSealed)P.hp=Math.min(P.max,P.hp+P.max*.15);if(P2&&!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+P2.max*.15);B=[];EB=[]}
   // efeitos
-  for(const f of FX){f.l-=dt;if(f.ring){f.r+=(f.mr-f.r)*dt*14}else if(!f.ln&&!f.impact&&!f.bossBurst){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);
+  for(const f of FX){f.l-=dt;if(f.vortex){for(const e of E){if(e.dead)continue;const dx=f.x-e.x,dy=f.y-e.y,d=Math.hypot(dx,dy);if(d<f.radius&&d>2){const pull=68*dt;e.x=clamp(e.x+dx/d*pull,24,W-24);e.y=clamp(e.y+dy/d*pull*.5,35,GY-10)}}}if(f.ring){f.r+=(f.mr-f.r)*dt*14}else if(!f.ln&&!f.impact&&!f.bossBurst&&!f.vortex&&!f.arsenal&&!f.playerDash){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);
   for(const t of TX){t.t-=dt;t.y-=30*dt}TX=TX.filter(t=>t.t>0);if(scene!=='play')TX.length=0;
 }
 
@@ -1410,7 +1414,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.52';
+const GAME_VERSION='ABYSFALL v1.0.53';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1592,7 +1596,10 @@ function draw(){
       X.globalAlpha=impact*.9;X.fillStyle='#fff8dc';X.fillRect(Math.round(f.x-3),Math.round(cy-3),6,6);
       X.globalCompositeOperation='source-over';
       X.restore();
-    }else if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;const style=f.style||'burst';if(style==='ring'){X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,7+(1-progress)*19,0,Math.PI*2);X.stroke()}else if(style==='spark'){X.strokeStyle='#b9f7ff';X.lineWidth=2;for(let i=0;i<6;i++){const a=i*Math.PI/3;X.beginPath();X.moveTo(f.x+Math.cos(a)*3,f.y+Math.sin(a)*3);X.lineTo(f.x+Math.cos(a)*(9+(1-progress)*13),f.y+Math.sin(a)*(9+(1-progress)*13));X.stroke()}}else if(impactSprite.complete&&impactSprite.naturalWidth){const size=42*(1+(1-progress)*.3);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,8+(1-progress)*12,0,7);X.stroke()}X.restore()}
+    }else if(f.playerDash){const p=clamp(f.l/f.life,0,1);X.save();X.globalAlpha=p;X.strokeStyle='#c5a7ff';X.lineWidth=13;X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.x2,f.y2);X.stroke();X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.moveTo(f.x,f.y-8);X.lineTo(f.x2,f.y2-8);X.stroke();X.restore()}
+    else if(f.vortex){const p=1-f.l/f.life;X.save();X.globalAlpha=clamp(f.l*1.8,0,1);X.translate(f.x,f.y);X.rotate(tm*4);for(let k=0;k<4;k++){X.rotate(Math.PI/2);X.strokeStyle=k%2?'#d4aaff':'#7041a5';X.lineWidth=4-k*.5;X.beginPath();X.ellipse(0,0,28+p*105,16+p*55,0,.3,Math.PI*1.72);X.stroke()}X.fillStyle='#d9b5ff';X.globalAlpha=.65;X.beginPath();X.arc(0,0,8+p*18,0,Math.PI*2);X.fill();X.restore()}
+    else if(f.arsenal){X.save();X.globalAlpha=clamp(f.l*2,0,1);for(let k=0;k<3;k++){const a=tm*4+k*Math.PI*2/3,xx=f.x+Math.cos(a)*48,yy=f.y+Math.sin(a)*25;X.save();X.translate(xx,yy);X.rotate(a+Math.PI/2);X.fillStyle='#d9c4ff';X.beginPath();X.moveTo(0,-18);X.lineTo(6,7);X.lineTo(0,3);X.lineTo(-6,7);X.closePath();X.fill();X.strokeStyle='#fff';X.lineWidth=1.5;X.stroke();X.restore()}X.restore()}
+    else if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;const style=f.style||'burst';if(style==='ring'){X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,7+(1-progress)*19,0,Math.PI*2);X.stroke()}else if(style==='spark'){X.strokeStyle='#b9f7ff';X.lineWidth=2;for(let i=0;i<6;i++){const a=i*Math.PI/3;X.beginPath();X.moveTo(f.x+Math.cos(a)*3,f.y+Math.sin(a)*3);X.lineTo(f.x+Math.cos(a)*(9+(1-progress)*13),f.y+Math.sin(a)*(9+(1-progress)*13));X.stroke()}}else if(impactSprite.complete&&impactSprite.naturalWidth){const size=42*(1+(1-progress)*.3);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,8+(1-progress)*12,0,7);X.stroke()}X.restore()}
     else if(f.ring){X.strokeStyle=f.c;X.globalAlpha=clamp(f.l*3,0,1);X.lineWidth=4;X.beginPath();X.arc(f.x,f.y,f.r,0,7);X.stroke();X.globalAlpha=1}
     else if(f.ln){X.strokeStyle=f.c||'#e8f4ff';X.lineWidth=2;X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.x2,f.y2);X.stroke()}
     else{X.globalAlpha=clamp(f.l*2,0,1);X.fillStyle=f.c;if(f.star){X.fillRect(Math.round(f.x),Math.round(f.y)-3,3,9);X.fillRect(Math.round(f.x)-3,Math.round(f.y),9,3)}else X.fillRect(f.x,f.y,f.pixel?2:3,f.pixel?2:3);X.globalAlpha=1}
@@ -1607,12 +1614,11 @@ function draw(){
     bar(16,50,220,12,hp2/hp2max,'#4daeff');
     T('P2  '+Math.ceil(hp2)+' / '+Math.ceil(hp2max),22,76,11,'#d7efff');
   }
-  T('E  Explosão Sagrada',16,105,12,p.blastCooldown>0?'#888':'#ffd98a');
-  if(p.blastCooldown>0)T(p.blastCooldown.toFixed(1),154,105,12,'#888');
+  const abilityNames={dash:'Dash Espectral',blast:'Explosão Sagrada',chain:'Corrente Elétrica',collapse:'Colapso Abissal',arsenal:'Arsenal Fantasma'};const abilityCd=ABYS_PROFILE.equippedSkill==='dash'?p.abilityCooldown:p.blastCooldown;T('E  '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Dash Espectral'),16,105,12,abilityCd>0?'#888':'#d9c7ff');if(abilityCd>0)T(abilityCd.toFixed(1),155,105,12,'#888');
   T('Onda '+wave,W-16,28,20,'#fff','right','bold');
   T('Pontos '+score,W-16,50,14,'#ddd','right');
   T('Abates '+kills,W-16,68,12,'#bbb','right');
-  if(scene==='play'&&SETTINGS.showHints)T('ESC: pausar  •  E: Explosão Sagrada',W/2,H-12,11,'#c5c2da','center');
+  if(scene==='play'&&SETTINGS.showHints)T('ESC: pausar  •  E: '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Dash Espectral'),W/2,H-12,11,'#c5c2da','center');
   const boss=E.find(e=>e.t==='boss');
   if(boss){
     const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','TITÃ DO IMPACTO','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','ARAUTO DA SECA'];
