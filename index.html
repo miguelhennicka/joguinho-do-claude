@@ -341,7 +341,7 @@ function newRun(){
 function next(){
   if(wave>0)addFragments(Math.min(35,4+Math.floor(wave/2)),'onda '+wave);
    wave++;wt=2;const av=['flyer'];if(wave>=3)av.push('shooter');if(wave>=12)av.push('artillery');
-  const boss=wave%5==0;let n=boss?0:Math.min(82,Math.floor((5+wave*1.8)*.8)*(coopMode?2.3:1));Q=[];
+  const boss=wave%5==0;let n=boss?0:Math.min(82,Math.floor((5+wave*1.8)*.8)*(coopMode?2.3:1));if(wave<=10&&!boss)n=Math.ceil(n*1.2);Q=[];
   for(let i=0;i<n;i++)Q.push({t:av[Math.floor(Math.random()*av.length)]});
   // Caçadores Celestes têm quantidade controlada por onda, sem sorteio no grupo comum.
   if(!boss&&wave>=8){
@@ -408,8 +408,8 @@ function kill(e){
   if(e.t=='boss'){rolls++;score+=500}
 }
 function mk(t,elite,kind=1){
-  const D=TY[t],sc=Math.pow(1+.16*wave,1.18),left=Math.random()<.5,coopHp=coopMode?1.7:1,coopDmg=coopMode?1.35:1,coopSpeed=coopMode?1.08:1;
-  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9*coopSpeed,dmg:D.d*(t==='boss'&&wave>=20?1.18:.8)*(coopMode?2:1)*coopDmg,pts:D.p,mhp:D.h*sc*(elite?3:1)*(t==='boss'?.6*(wave>=20?1.4:1):.64)*(coopMode?2:1)*coopHp,burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,artBirth:tm,chargeT:0,chargeA:0,sealCd:rnd(2.2,3.4),slamT:0,slamCd:2.2,slamHit:0,ph:rnd(0,6),minionsSpawned:0};
+  const D=TY[t],sc=Math.pow(1+.16*wave,1.18),left=Math.random()<.5,coopHp=coopMode?1.7:1,coopDmg=coopMode?1.35:1,coopSpeed=coopMode?1.08:1,earlyDifficulty=wave<=10?1.2:1;
+  const margin=D.r+28;const e={t,x:left?margin:W-margin,y:0,r:D.r,col:D.c,sp:D.sp*(1+wave*.01)*.9*coopSpeed*earlyDifficulty,dmg:D.d*(t==='boss'&&wave>=20?1.18:.8)*(coopMode?2:1)*coopDmg*earlyDifficulty,pts:D.p,mhp:D.h*sc*earlyDifficulty*(elite?3:1)*(t==='boss'?.6*(wave>=20?1.4:1):.64)*(coopMode?2:1)*coopHp,burn:0,bd:0,slow:0,sf:1,pois:0,pt:0,cdA:rnd(.8,1.8),tele:0,oc:0,fl:0,elite,bossKind:kind,artBirth:tm,chargeT:0,chargeA:0,sealCd:rnd(2.2,3.4),slamT:0,slamCd:2.2,slamHit:0,ph:rnd(0,6),minionsSpawned:0};
   e.hp=e.mhp;if(elite){e.r*=1.25;e.dmg*=1.3}
   e.y=rnd(70,280);if(t=='boss'){e.x=W/2;e.y=D.r+28;e.bossExtraCd=rnd(3.8,5.4)}E.push(e);if(t==='boss')spawnBossGuards(e,coopMode?8:3);
 }
@@ -582,7 +582,7 @@ function update(dt){
   // drones, orbes, chuva
   if(S.drones&&p.dt<=0){p.dt=.7;for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones,dx=p.x+Math.cos(an)*50,dy=p.y-60+Math.sin(an)*18,t=nearest(dx,dy,600);if(t)pb(dx,dy,Math.atan2(t.y-dy,t.x-dx),S.dmg*.5*S.drX,500,{sp:1})}}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs,ox=p.x+Math.cos(an)*65,oy=p.y-16+Math.sin(an)*65;for(const e of E)if(!e.dead&&e.oc<=0&&Math.hypot(e.x-ox,e.y-oy)<e.r+9){hurtE(e,S.dmg*.6*S.drX);e.oc=.3}}
-  if(S.rain){p.rt-=dt;if(p.rt<=0){p.rt=5;for(let i=0;i<8*S.rain;i++)pb(rnd(40,W-40),-10,Math.PI/2+rnd(-.1,.1),S.dmg*.8,500,{sp:1})}}
+  if(S.rain){p.rt-=dt;if(p.rt<=0){p.rt=5;for(let i=0;i<8*S.rain;i++)pb(rnd(40,W-40),-10,Math.PI/2+rnd(-.1,.1),S.dmg*1.12,500,{sp:1})}}
   // projéteis
   for(const b of B){
     if(b.soul){
@@ -1609,7 +1609,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.91';
+const GAME_VERSION='v1.0.92';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
