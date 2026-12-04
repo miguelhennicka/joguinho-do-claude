@@ -282,6 +282,7 @@ function addFragments(amount,reason='partida'){
 }
 function purchaseAbysItem(id){
  const item=ABYS_ITEMS.find(x=>x.id===id);if(!item||item.locked)return {ok:false,reason:'Indisponível'};
+ if(!isAbysAdmin()&&item.tab!=='Habilidades')return {ok:false,reason:'Esta área é exclusiva do administrador.'};
  if(ABYS_PROFILE.unlocked.includes(id)||ABYS_PROFILE.owned.includes(id)||ABYS_PROFILE.accessories.includes(id)||ABYS_PROFILE.skins.includes(id)||ABYS_PROFILE.effects.includes(id))return {ok:false,reason:'Já adquirido'};
  if(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId))return {ok:false,reason:'Desbloqueie a classe primeiro'};
  if(!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price)return {ok:false,reason:'Fragmentos insuficientes'};
@@ -1409,7 +1410,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.51';
+const GAME_VERSION='ABYSFALL v1.0.52';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1806,6 +1807,7 @@ function setAbysCardArt(card,id,accent){
  card.appendChild(box);
 }
 function openAbysStore(tab='Classes'){
+ if(!isAbysAdmin())tab='Habilidades';
  let root=document.getElementById('abys-store');
  if(!root){
   root=document.createElement('div');root.id='abys-store';
@@ -1869,8 +1871,9 @@ function openAbysStore(tab='Classes'){
 }
 function closeAbysStore(){const r=document.getElementById('abys-store');if(r)r.style.display='none'}
 function renderAbysStore(tab){
- const root=document.getElementById('abys-store');if(!root)return;root._tab=tab;
- const tabs=['Classes','Habilidades','Relíquias','Acessórios','Skins','Efeitos'];
+ const root=document.getElementById('abys-store');if(!root)return;
+ const admin=isAbysAdmin();if(!admin)tab='Habilidades';root._tab=tab;
+ const tabs=admin?['Classes','Habilidades','Relíquias','Acessórios','Skins','Efeitos']:['Habilidades'];
  root.querySelector('.as-balance').textContent=isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR');
  const nav=root.querySelector('.as-tabs');nav.replaceChildren();
  tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='as-tab'+(t===tab?' active':'');b.dataset.tab=t;b.textContent=t;nav.appendChild(b)});
@@ -2002,6 +2005,6 @@ $('ur-login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('ur-
 $('ur-logout')?.remove();const logout=document.createElement('button');logout.id='ur-logout';logout.textContent='Sair da conta';logout.style.display='none';logout.onclick=()=>signOut(auth);$('ur-account').after(logout);
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadRanking(){$('ur-list').textContent='Carregando...';try{const q=query(collection(db,'rankings'),orderBy('score','desc'),limit(50)),snap=await getDocs(q);if(snap.empty){$('ur-list').textContent='Ainda não há pontuações.';return}$('ur-list').innerHTML=snap.docs.map((d,i)=>{const v=d.data(),a=v.photoURL?'<img src="'+esc(v.photoURL)+'" alt="">':'<span class="ur-avatar">✦</span>';const sec=v.bestRunSeconds||0,round=v.bestRunWave||v.wave||0;return '<div class="ur-entry"><b>#'+(i+1)+'</b>'+a+'<div><b>'+esc(v.name||'Jogador')+'</b><div class="ur-sub">'+Math.floor(sec/60)+' min '+sec%60+' s na melhor partida · chegou à onda '+round+'</div></div><div class="ur-score">'+(v.score||0).toLocaleString('pt-BR')+' pts</div></div>'}).join('')}catch(e){$('ur-list').textContent='Não foi possível carregar. Confira as regras do Firestore.';console.error(e)}}
-onAuthStateChanged(auth,u=>{window.ultIsAdmin=!!u&&String(u.email||'').toLowerCase()==='miguelhennicka0216@gmail.com';const abysStore=document.getElementById('abys-store');if(abysStore&&abysStore.style.display!=='none')renderAbysStore(abysStore._tab||'Classes');$('ur-auth').style.display=u?'none':'grid';$('ur-account').textContent=u?'Conectado: '+(u.displayName||u.email):'Não conectado';logout.style.display=u?'block':'none';if(u)loadRanking()});
+onAuthStateChanged(auth,u=>{window.ultIsAdmin=!!u&&String(u.email||'').trim().toLowerCase()==='miguelhenrique026@gmail.com';const abysStore=document.getElementById('abys-store');if(abysStore&&abysStore.style.display!=='none')renderAbysStore(abysStore._tab||'Classes');$('ur-auth').style.display=u?'none':'grid';$('ur-account').textContent=u?'Conectado: '+(u.displayName||u.email):'Não conectado';logout.style.display=u?'block':'none';if(u)loadRanking()});
 window.ultFirebaseSaveRun=async(score,seconds,round=1)=>{const u=auth.currentUser;if(!u)return;try{const ref=doc(db,'rankings',u.uid),snap=await getDoc(ref),old=snap.exists()?snap.data():{},better=score>(old.score||0),bestWave=Math.max(old.bestRunWave||old.wave||0,round);await setDoc(ref,{uid:u.uid,name:u.displayName||u.email?.split('@')[0]||'Jogador',photoURL:u.photoURL||'',...(better?{score,bestRunSeconds:seconds}:{}),bestRunWave:bestWave,updatedAt:serverTimestamp()},{merge:true})}catch(e){console.error('Falha ao salvar recorde',e)}};
 </script></body></html>
