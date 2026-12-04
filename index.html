@@ -1823,7 +1823,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.121';
+const GAME_VERSION='v1.0.122';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2067,13 +2067,13 @@ else if(f.playerDash){
   }
   if(scene==='play'){for(const t of TX){
     X.save();
-    const life=clamp(t.t/(t.life||.72),0,1),fade=Math.min(1,life*2.8),pop=1+(t.pop||0)*.22;
+    const life=clamp(t.t/(t.life||.72),0,1),fade=Math.min(1,life*2.8),pop=1+(t.pop||0)*.12;
     X.globalAlpha=fade;X.translate(t.x,Math.max(58,Math.min(GY-105,t.y)));X.rotate((t.vx||0)*-.0018);X.scale(pop,pop);
     const critical=!!t.c,label=String(t.s);
-    X.font=(critical?'bold 19px ':'normal 16px ')+'CedillaBlock,Saltblackcombat,Arial,sans-serif';
+    X.font=(critical?'bold 14px ':'normal 12px ')+'CedillaBlock,Saltblackcombat,Arial,sans-serif';
     X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';
     X.shadowColor=critical?'#ff9d35':'#79cfff';X.shadowBlur=critical?13:8;
-    X.lineWidth=critical?4:3;X.strokeStyle='#10101b';X.strokeText(label,0,0);
+    X.lineWidth=critical?2.5:2;X.strokeStyle='#10101b';X.strokeText(label,0,0);
     X.fillStyle=critical?'#ffe08a':'#f3f7ff';X.fillText(label,0,0);
     X.shadowBlur=0;X.fillStyle=critical?'#ffb84d':'#8feaff';
     X.fillRect(-label.length*3-4,-2,3,3);X.fillRect(label.length*3+1,2,2,2);
