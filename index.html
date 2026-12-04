@@ -495,9 +495,9 @@ function performAbyssCollapse(player=P){
 }
 function performPhantomArsenal(player=P){
  if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
- player.blastCooldown=Math.max(1,16*(1-S.cdr));
  const targets=E.filter(e=>!e.dead).map(e=>({e,d:Math.hypot(e.x-player.x,e.y-(player.y-30))})).filter(v=>v.d<760).sort((a,b)=>a.d-b.d).slice(0,3).map(v=>v.e);
  if(!targets.length)return false;
+ player.blastCooldown=Math.max(1,16*(1-S.cdr));
  const claimed=[];
  for(let i=0;i<targets.length;i++)FX.push({phantomMissile:1,x:player.x+(i-1)*15,y:player.y-54,vx:0,vy:-1,target:targets[i],claimed,speed:650,l:3.2,life:3.2,damage:S.dmg*1.45,blastRadius:220});
  snd(610,.24,'triangle',.06);snd(920,.12,'sine',.035);shake=Math.max(shake,4);return true;
@@ -768,7 +768,7 @@ function update(dt){
  if(d<22||step>=d-.01){
   const ix=target.x,iy=target.y-18,claimed=f.claimed||[];f.l=0;
   const victims=E.filter(e=>!e.dead&&!claimed.includes(e)&&Math.hypot(e.x-ix,e.y-iy)<=f.blastRadius).sort((a,b)=>Math.hypot(a.x-ix,a.y-iy)-Math.hypot(b.x-ix,b.y-iy)).slice(0,2);
-  if(!victims.includes(target)&&!target.dead)victims.unshift(target);
+  if(!victims.includes(target)&&!target.dead&&!claimed.includes(target))victims.unshift(target);
   for(const victim of victims.slice(0,2)){claimed.push(victim);hurtE(victim,f.damage*(victim===target?1:.9));ring(victim.x,victim.y-18,42,'#d9c4ff');fx(victim.x,victim.y-18,'#f2eaff',15,180)}
   FX.push({phantomExplosion:1,x:ix,y:iy,l:.34,life:.34,r:12,maxR:92});snd(170,.12,'sawtooth',.045);shake=Math.max(shake,5);
  }
