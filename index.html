@@ -1916,7 +1916,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.144';;
+const GAME_VERSION='v1.0.145';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1955,7 +1955,7 @@ function draw(){
        X.strokeStyle=hover?(i===4?'#8ce5ff':'#d0b0ff'):(i===4?'#547f91':'#655879');X.lineWidth=hover?1.8:1.15;panel(ml.btnX,by,ml.btnW,ml.h,8);X.stroke();
        X.shadowBlur=0;X.fillStyle=hover?'#e5caff':'#8e79ad';X.fillRect(ml.btnX+12,by+8,3,ml.h-16);X.fillStyle=hover?'#fff0c9':'#b7a3d2';X.fillRect(ml.btnX+17,by+11,2,ml.h-22);
        X.strokeStyle='#ffffff25';X.lineWidth=1;X.beginPath();X.moveTo(ml.btnX+25,by+4);X.lineTo(ml.btnX+ml.btnW-10,by+4);X.stroke();
-       X.save();X.textAlign='left';X.textBaseline='middle';T(labels[i],ml.btnX+32,by+(ml.h/2)+1,14,hover?'#fff4d8':colors[i],'left','bold');X.restore();X.restore();
+       X.save();X.beginPath();X.rect(ml.btnX+28,by+2,Math.max(1,ml.btnW-40),ml.h-4);X.clip();X.textAlign='left';X.textBaseline='middle';let labelSize=14;X.font='bold '+labelSize+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';while(labelSize>8&&X.measureText(labels[i]).width>ml.btnW-48){labelSize--;X.font='bold '+labelSize+'px CedillaBlock,Saltblackcombat,Arial,sans-serif'}X.fillStyle=hover?'#fff4d8':colors[i];X.fillText(labels[i],ml.btnX+32,by+(ml.h/2)+1,Math.max(1,ml.btnW-48));X.restore();X.restore();
      }
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
 
