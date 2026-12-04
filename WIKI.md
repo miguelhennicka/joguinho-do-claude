@@ -2,7 +2,7 @@
 
 > Guia completo para conhecer a arena, sobreviver às ondas e entender os sistemas do jogo.
 >
-> **Versão documentada: v1.1.19.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e piso em pixel art.
+> **Versão documentada: v1.1.20.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e piso em pixel art.
 
 ## O mundo de ABYSFALL
 
@@ -160,7 +160,7 @@ O Arauto da Seca é um chefe especial de ondas avançadas. Sua primeira apariç�
 
 ## Modo Livre — Sem Ranking
 
-O Modo Livre é voltado a testar combinações sem afetar os recordes. A pontuação e a duração das partidas desse modo não são enviadas ao ranking mundial nem gravadas no ranking local.
+O Modo Livre é voltado a testar combinações sem afetar os recordes. A pontuação e a duração das partidas desse modo não são enviadas ao ranking mundial nem gravadas no ranking local. Ao entrar, o jogador escolhe a onda inicial entre 1 e 200. Partidas no Modo Livre não concedem nem registram fragmentos na conta.
 
 Durante a partida, pressione **T** para abrir o catálogo de habilidades. A simulação fica pausada enquanto o catálogo está aberto. Pesquise pelo nome ou descrição, use os filtros de categoria e selecione uma habilidade para adicioná-la. É possível repetir habilidades e experimentar combinações sem limite de acúmulo nesse modo.
 
@@ -203,7 +203,7 @@ As configurações são salvas no dispositivo.
 
 ## Direção artística
 
-A identidade visual de ABYSFALL usa pixel art com atmosfera celestial sombria. A arena combina céu noturno, lua, estrelas, ilhas suspensas, ruínas, cristais e planos de paralaxe. Personagens, inimigos e chefes usam silhuetas e paletas próprias, com contornos nítidos e detalhes em pixels. O movimento lateral do fundo do menu foi acelerado em 20%, e a tipografia recebeu brilho pulsante, contorno e sombra luminosa. Na partida, o cenário utiliza a imagem `324138.jpg`, com movimento lateral suave e escurecimento de 50%. Um piso rochoso em pixel art é desenhado na base da arena, alinhado ao plano de colisão do personagem, com blocos, fissuras e detalhes arcanos.
+A identidade visual de ABYSFALL usa pixel art com atmosfera celestial sombria. A arena combina céu noturno, lua, estrelas, ilhas suspensas, ruínas, cristais e planos de paralaxe. Personagens, inimigos e chefes usam silhuetas e paletas próprias, com contornos nítidos e detalhes em pixels. O movimento lateral do fundo do menu foi acelerado em 20%, e a tipografia recebeu brilho pulsante, contorno e sombra luminosa. Na partida, o cenário utiliza a imagem `324138.jpg`, elevada para deixar os prédios visíveis por inteiro, com movimento lateral suave e escurecimento de 50%. O piso rochoso usa blocos menores, bordas em degraus, fissuras quadradas e detalhes arcanos em pixel art, sem alterar a colisão.
 
 ---
 
