@@ -278,7 +278,7 @@ function toggleAbysAccessory(id){
 }
 function hasAbysRelic(id){return ABYS_PROFILE.owned.includes(id)}
 
-const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0});
+const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,golemPower:1,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0});
 
 
 CARDS.push(
@@ -319,7 +319,7 @@ function recalc(){
    if(cls==='assassin')S.spd*=1.08;
    if(cls==='ranger')S.projSpeed*=1.10;
    const relicBoost=(ids,stat,mult)=>{if(ids.some(id=>P.own[id]>0))S[stat]*=mult};
-   if(cls==='knight'){relicBoost(['knight_summon'],'golems',1.35);if(hasAbysRelic('relic_colossus')){S.golems*=1.2;S.hp*=1.06}if(hasAbysRelic('relic_iron')){S.thorns*=1.2;S.shield=Math.min(5,S.shield+1)}}
+   if(cls==='knight'){if(P.own.knight_summon>0)S.golemPower*=1.35;if(hasAbysRelic('relic_colossus')){S.golemPower*=1.2;S.hp*=1.06}if(hasAbysRelic('relic_iron')){S.thorns*=1.2;S.shield=Math.min(5,S.shield+1)}}
    if(cls==='mage'){if(hasAbysRelic('relic_arcane')){S.dmg*=1.08;S.projSpeed*=1.08}if(hasAbysRelic('relic_tome')){S.chain=Math.min(4,S.chain+1);S.rain=Math.min(2,S.rain+1)}}
    if(cls==='assassin'){if(hasAbysRelic('relic_shadow'))S.spd*=1.08;if(hasAbysRelic('relic_blade'))S.crit=Math.min(.65,S.crit+.06)}
    if(cls==='ranger'){if(hasAbysRelic('relic_aim'))S.crit=Math.min(.65,S.crit+.06);if(hasAbysRelic('relic_quiver')){S.pierce=Math.min(4,S.pierce+1);S.projSpeed*=1.08}}
@@ -328,7 +328,7 @@ function recalc(){
    if(equipped.includes('arcane_pendant'))S.cdr=Math.min(.6,S.cdr+.08);
    if(equipped.includes('shadow_boots'))S.spd*=1.06;
    if(equipped.includes('regen_relic'))S.regen+=.5;
-  S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.killHeal=clamp(S.killHeal,0,.09);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.familiars=clamp(S.familiars,0,3);S.wolves=clamp(S.wolves,0,2);S.golems=clamp(S.golems,0,2);S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2)}const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
+  S.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){S.rate=clamp(S.rate,1.5,7.5);S.shots=clamp(S.shots,1,5);S.spread=clamp(S.spread,.08,.32);S.pierce=clamp(S.pierce,0,4);S.bounce=clamp(S.bounce,0,3);S.crit=clamp(S.crit,.05,.65);S.cm=clamp(S.cm,1.5,4);S.cdr=clamp(S.cdr,0,.5);S.regen=clamp(S.regen,0,8);S.killHeal=clamp(S.killHeal,0,.09);S.drones=clamp(S.drones,0,3);S.orbs=clamp(S.orbs,0,4);S.familiars=clamp(S.familiars,0,3);S.wolves=clamp(S.wolves,0,2);S.golems=Math.floor(clamp(S.golems,0,2));S.chain=clamp(S.chain,0,4);S.fire=clamp(S.fire,0,3);S.ice=clamp(S.ice,0,3);S.poison=clamp(S.poison,0,3);S.rain=clamp(S.rain,0,2)}const old=P.max,old2=P2?P2.max:0;P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max);if(P2){P2.max=P.max;P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max);P2.own={...P.own};P2.syn=[...P.syn]}
 }
 function newRun(){
   freeMode=false;skillConsolePaused=false;closeSkillConsole();adminWaveMode=false;
@@ -571,7 +571,7 @@ function update(dt){
     p.golemHit=1;const target=p.golemTarget;
     if(target&&!target.dead){
       const dx=target.x-p.x,dy=target.y-(p.y-25),dist=Math.hypot(dx,dy)||1;
-      hurtE(target,S.dmg*3.9*S.drX);
+      hurtE(target,S.dmg*3.9*S.drX*(S.golemPower||1));
       if(!target.dead){target.y=clamp(target.y-58,42,GY-75);target.stun=Math.max(target.stun||0,.9)}
       FX.push({golemAirBurst:1,x:target.x,y:target.y-14,l:.62,life:.62});
       for(let shard=0;shard<8;shard++){const a=shard*Math.PI/4;FX.push({phantomShard:1,x:target.x+Math.cos(a)*8,y:target.y-14+Math.sin(a)*5,vx:Math.cos(a)*rnd(65,145),vy:-rnd(75,155),l:rnd(.28,.48),life:.48,c:shard%2?'#b9a58d':'#e9d7b8'})}
@@ -1058,6 +1058,55 @@ function drawBossArt(e){
   // Luzes de fase e pequenos pixels de vida; cada chefe conserva sua própria paleta.
   if(phase2){p(-2,-59,4,2,shine);p(-2,51,4,2,glow)}
   if(e.fl>0){X.globalAlpha=.8;p(-18,-25,7,4,shine);p(12,9,8,3,shine);X.globalAlpha=1}
+  X.restore();
+}
+
+function drawPixelGolem(x,y,phase,attackProgress=0,side=1,airborne=false){
+  const active=attackProgress>0,wind=active?clamp((.48-attackProgress)/.48,0,1):0;
+  const strike=active?clamp((attackProgress-.48)/.34,0,1):0;
+  const recoil=active?clamp((attackProgress-.82)/.18,0,1):0;
+  const bob=active?Math.round(-Math.sin(attackProgress*Math.PI)*3):Math.round(Math.sin(phase*1.7)*2);
+  const step=airborne?0:Math.round(Math.sin(phase*2.2)*2);
+  const P=(xx,yy,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(xx),Math.round(yy),Math.round(w),Math.round(h))};
+  X.save();X.translate(Math.round(x),Math.round(y+bob));X.scale(side,1);
+  // Sombra e aura rúnica em pixels.
+  P(-31,27,62,4,'#17151f');P(-24,25,48,2,'#393047');
+  if(active&&attackProgress>.78){P(27,-20,12,2,'#f1d69b');P(35,-16,3,8,'#fff0bf');P(27,-8,10,2,'#c8f5ff')}
+  // Pernas articuladas e botas de pedra.
+  P(-19,12,13,15,'#403a3d');P(7,12,13,15,'#403a3d');
+  P(-21,23,17,6,'#29272f');P(6+step,23,17,6,'#29272f');
+  P(-17,14,9,8,'#897966');P(9,14,9,8,'#897966');
+  // Tronco largo, placas sobrepostas e rachaduras.
+  P(-25,-13,50,31,'#302d35');P(-22,-17,44,31,'#756b60');
+  P(-18,-14,36,23,'#998875');P(-14,-10,28,17,'#b4a18a');
+  P(-24,-8,9,17,'#5c554f');P(15,-8,9,17,'#5c554f');
+  P(-7,-11,3,12,'#65594f');P(4,-4,3,9,'#65594f');
+  // Cabeça quadrada com chifres de basalto.
+  P(-17,-36,34,23,'#38343a');P(-14,-34,28,19,'#a08c75');
+  P(-19,-31,6,10,'#5b514b');P(13,-31,6,10,'#5b514b');
+  P(-13,-40,7,8,'#665d59');P(7,-40,7,8,'#665d59');
+  P(-10,-28,7,5,'#ffcb72');P(4,-28,7,5,'#ffcb72');
+  P(-8,-27,2,2,'#fff5d8');P(6,-27,2,2,'#fff5d8');
+  P(-5,-19,10,4,'#443d3e');P(-3,-18,6,2,'#d8c4a4');
+  // Núcleo rúnico no peito.
+  P(-7,-4,14,13,'#39343e');P(-4,-2,8,9,'#68cde0');
+  P(-2,0,4,5,'#d9fbff');P(-1,8,2,5,'#6a9eaa');
+  // Braço de apoio.
+  P(-29,-13,10,20,'#514b4b');P(-31,3,13,11,'#887765');P(-32,12,14,7,'#39343a');
+  // Braço de ataque: três poses discretas, desenhadas em blocos sem rotação vetorial.
+  if(wind>.05){
+    P(18,-17,10,13,'#514b4b');P(22,-29,11,15,'#887765');P(24,-36,14,11,'#b4a18a');P(28,-39,8,5,'#d0b99a');
+  }else if(strike>.05){
+    const reach=Math.round(strike*17);
+    P(18,-12,12,11,'#514b4b');P(27-reach*.25,-10,12+reach,10,'#887765');
+    P(36+reach,-13,17,17,'#a08c75');P(40+reach,-9,10,9,'#d1bda1');
+    P(48+reach,-15,5,4,'#e7d5b8');
+  }else{
+    P(18,-12,11,17,'#514b4b');P(23,1,13,12,'#887765');P(26,10,15,9,'#a08c75');
+  }
+  if(active&&attackProgress>.48){P(47,-17,4,4,'#fff0bf');P(53,-10,3,3,'#8cecff');}
+  // Pontos de luz e fragmentos no idle.
+  if(!active){const pulse=Math.sin(phase*3);if(pulse>.35){P(-34,-22,3,3,'#8cecff');P(32,-33,2,2,'#d9faff')}} 
   X.restore();
 }
 
@@ -1611,7 +1660,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.93';
+const GAME_VERSION='v1.0.94';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1681,39 +1730,13 @@ function draw(){
 
   // jogador: serafim com manto, asas e halo
   if(scene!='dead'&&!(p.inv>0&&Math.floor(tm*20)%2))drawHero(p);
-  // Golem guardião acompanha o jogador mantendo posição lateral fixa.
-  for(let i=0;i<S.golems;i++){
-    const slot=summonSidePosition(p,i,42,72),side=slot.side,gx=slot.x;
-    const phase=tm*5+i*1.7,active=p.golemSlam>0,progress=active?1-p.golemSlam/.86:0;
-    const wind=Math.max(0,Math.min(1,progress/.58)),impact=Math.max(0,Math.min(1,(progress-.58)/.42));
-    const bob=active?Math.sin(progress*Math.PI)*-5:Math.sin(phase)*2.8;
-    const airborne=p.y<GY-2,jumpTuck=airborne?Math.min(1,(GY-p.y)/65):0;
-    const lean=active?(wind*.22-impact*.42)*side:Math.sin(phase)*.035+(airborne?-p.vy*.00022:0);
-    const gy=p.y-22-(slot.rank%2)*13+bob;
-    X.save();X.translate(gx,gy);X.rotate(lean);X.shadowColor='#d9b58a';X.shadowBlur=12;
-    // Pernas animadas: passos suaves enquanto acompanha o jogador.
-    const stride=airborne||active?0:Math.sin(phase)*3.5;
-    X.fillStyle='#604b3b';X.fillRect(-10,-3-jumpTuck*5,8,10-jumpTuck*3+stride);X.fillRect(3,-3-jumpTuck*5,8,10-jumpTuck*3-stride);
-    X.fillStyle='#604b3b';X.fillRect(-13,-22,26,23);
-    X.fillStyle='#9a795b';X.fillRect(-11,-32,22,13);
-    X.fillStyle='#e5c18f';X.fillRect(-8,-38,16,10);
-    X.fillStyle='#fff0bf';X.fillRect(-5,-34,3,2);X.fillRect(2,-34,3,2);
-    // Braço livre balança; no ataque, o punho sobe e desce com força.
-    X.fillStyle='#80634d';X.fillRect(-18,-18,7,15+Math.sin(phase)*2);
-    X.save();X.translate(side*10,-23);
-    const punchAngle=active?(-1.45+wind*1.9+impact*1.25):Math.sin(phase)*.16;
-    X.rotate(punchAngle*side);
-    X.fillStyle='#9a795b';X.fillRect(-4,0,9,20);
-    X.fillStyle='#d9b58a';X.fillRect(-8,14,17,14);
-    X.restore();
-    if(active&&progress>.48){
-      X.globalAlpha=.35+.35*Math.sin(progress*18);X.strokeStyle='#e8c99d';X.lineWidth=4;
-      X.beginPath();X.arc(side*25,-4,27,Math.PI,Math.PI*1.8);X.stroke();
-    }
-    if(active&&progress>.78){
-      X.globalAlpha=.8;X.fillStyle='#e8c99d';X.beginPath();X.ellipse(side*22,1,14,5,0,0,Math.PI*2);X.fill();
-    }
-    X.restore();
+  // Golem guardião: sprite inteiramente em pixel art, com poses claras de idle e soco.
+  for(let i=0;i<Math.floor(S.golems);i++){
+    const slot=summonSidePosition(p,i,42,72),phase=tm*5+i*1.7;
+    const progress=p.golemSlam>0?clamp(1-p.golemSlam/.86,0,1):0;
+    const attack=p.golemSlam>0?progress:0;
+    const gy=p.y-22-(slot.rank%2)*13;
+    drawPixelGolem(slot.x,gy,phase,attack,slot.side,p.y<GY-2);
   }
   if(P2&&P2.hp>0&&!(P2.inv>0&&Math.floor(tm*20)%2))drawHero(P2);
   if(scene=='play'){const cx=p.x+(M.x-p.x)*SETTINGS.sensitivity,cy=(p.y-16)+(M.y-(p.y-16))*SETTINGS.sensitivity;X.strokeStyle='#f5f7ff';X.lineWidth=1.5;X.beginPath();X.moveTo(cx-10,cy);X.lineTo(cx-3,cy);X.moveTo(cx+3,cy);X.lineTo(cx+10,cy);X.moveTo(cx,cy-10);X.lineTo(cx,cy-3);X.moveTo(cx,cy+3);X.lineTo(cx,cy+10);X.stroke();X.fillStyle='#f5f7ff';X.fillRect(cx-1,cy-1,2,2)}
