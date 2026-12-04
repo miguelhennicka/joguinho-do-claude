@@ -1,6 +1,6 @@
 # ABYSFALL — Wiki oficial
 
- > Guia completo para conhecer a arena, sobreviver às ondas e entender os sistemas do jogo.
+> Guia completo para conhecer a arena, sobreviver às ondas e entender os sistemas do jogo.
 >
 > **Versão documentada: v1.1.18.** Atualizado com o novo cenário de partida, movimento lateral, escurecimento de 50% e piso em pixel art.
 
