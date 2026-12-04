@@ -261,6 +261,7 @@ const ABYS_CLASSES=[
  {id:'ranger',name:'Ranger',tag:'PRECISÃO',desc:'Alcance, projéteis e controle de área.',bonus:'Velocidade dos projéteis +10%',sigil:'R',color:'#9bd77d',price:900}
 ];
 const ABYS_ITEMS=[
+ {id:'reroll_token',tab:'Consumíveis',name:'Reroll de Cartas',desc:'Adiciona 1 reroll consumível para usar no menu de escolha de cartas durante uma partida.',price:50,kind:'consumable',sigil:'↻'},
  {id:'dash',tab:'Habilidades de Movimentação',name:'Dash Espectral',desc:'Habilidade inicial: atravessa inimigos, causa dano e concede proteção breve.',price:0,kind:'skill',sigil:'➤'},
  {id:'double_jump',tab:'Habilidades de Movimentação',name:'Salto Duplo',desc:'Permite um segundo salto no ar. Aperte pulo novamente enquanto estiver no alto.',price:900,kind:'skill',sigil:'⇧'},
  {id:'void_blink',tab:'Habilidades de Movimentação',name:'Passo Dimensional',desc:'Teleporte-se por uma grande distância e receba proteção breve. Recarga: 8 segundos.',price:2100,kind:'skill',sigil:'◇'},
@@ -302,7 +303,7 @@ const ABYS_ITEMS=[
 function loadAbysProfile(){
  let p;try{p=JSON.parse(localStorage.getItem(ABYS_PROFILE_KEY)||'null')}catch(e){}
  if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','dash'],selectedClass:'knight',equippedSkill:'',equippedMovementSkill:'dash',owned:[],accessories:[],equippedAccessories:[],skins:[],equippedSkin:'',effects:[],equippedEffects:[],purchases:[]};
- p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));p.lifeShards=Math.max(0,Math.min(5,Math.floor(Number(p.lifeShards)||0)));
+ p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));p.lifeShards=Math.max(0,Math.min(5,Math.floor(Number(p.lifeShards)||0)));p.rerollTokens=Math.max(0,Math.floor(Number(p.rerollTokens)||0));
  p.unlocked=Array.isArray(p.unlocked)?p.unlocked:['knight','dash'];p.unlocked=p.unlocked.filter(id=>id!=='blast');if(!p.unlocked.includes('dash'))p.unlocked.push('dash');
  p.owned=Array.isArray(p.owned)?p.owned:[];p.accessories=Array.isArray(p.accessories)?p.accessories:[];
  p.equippedAccessories=Array.isArray(p.equippedAccessories)?p.equippedAccessories:[];
@@ -331,7 +332,8 @@ function purchaseAbysItem(id){
  if(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId))return {ok:false,reason:'Desbloqueie a classe primeiro'};
  if(!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price)return {ok:false,reason:'Fragmentos insuficientes'};
  if(!isAbysAdmin())ABYS_PROFILE.fragments-=item.price;
- if(item.kind==='class')ABYS_PROFILE.unlocked.push(id);
+ if(item.kind==='consumable'&&id==='reroll_token')ABYS_PROFILE.rerollTokens=(ABYS_PROFILE.rerollTokens||0)+1;
+ else if(item.kind==='class')ABYS_PROFILE.unlocked.push(id);
  else if(item.kind==='skill')ABYS_PROFILE.unlocked.push(id);
  else if(item.kind==='accessory')ABYS_PROFILE.accessories.push(id);
  else if(item.kind==='skin')ABYS_PROFILE.skins.push(id);
@@ -921,7 +923,7 @@ function update(dt){
   EB=EB.filter(b=>!b.dead);if(EB.length>140)EB.splice(0,EB.length-140);
   // ondas
   spT-=dt;if(spT<=0&&Q.length&&E.length<(coopMode?68:28)){const q=Q.shift();mk(q.t,q.e,q.kind||1);spT=Math.max(.35,.95-wave*.018)}
-  if(!Q.length&&!E.length&&wt<0){scene='cards';syncMobileControlsVisibility();offer=roll(wave%10==0?4:3);offer2=coopMode?roll(wave%10==0?4:3,offer):[];rolls2=3;coopPicks={host:null,guest:null};if(!P.regenSealed)P.hp=Math.min(P.max,P.hp+P.max*.15);if(P2&&!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+P2.max*.15);B=[];EB=[]}
+  if(!Q.length&&!E.length&&wt<0){scene='cards';syncMobileControlsVisibility();offer=roll(wave%10==0?4:3);offer2=coopMode?roll(wave%10==0?4:3,offer):[];rolls2=3;coopPicks={host:null,guest:null};if(!P.regenSealed&&P.hp<P.max*.5)P.hp=P.max*.5;if(P2&&!P2.regenSealed&&P2.hp<P2.max*.5)P2.hp=P2.max*.5;B=[];EB=[]}
   // efeitos
   for(const f of FX){f.l-=dt;if(f.familiarSoul){
  const target=f.target;
@@ -1952,7 +1954,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.06';;
+const GAME_VERSION='v1.1.07';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2274,7 +2276,7 @@ else if(f.movementBurst){const p=clamp(1-f.l/f.life,0,1),fade=Math.max(0,1-p);X.
   if(scene==='play'){
     const walletX=W-18,walletY=91;
     X.save();X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(walletX-26,walletY);X.lineTo(walletX-19,walletY-9);X.lineTo(walletX-12,walletY);X.lineTo(walletX-19,walletY+9);X.closePath();X.fill();
-    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(ABYS_PROFILE.fragments)||0)).toLocaleString('pt-BR'))+' FRAGMENTOS',walletX,walletY+4);X.restore();
+    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(runFragments)||0)).toLocaleString('pt-BR'))+' FRAGMENTOS NA PARTIDA',walletX,walletY+4);X.restore();
   }
   // Dicas de controles removidas da tela durante a partida, mantendo os comandos funcionais.
   const boss=E.find(e=>e.t==='boss');
@@ -2352,8 +2354,8 @@ else if(f.movementBurst){const p=clamp(1-f.l/f.life,0,1),fade=Math.max(0,1-p);X.
       X.fillStyle=rc;X.fillRect(x+CW/2-17,y+CH-13,34,2);cardFitText('['+(i+1)+']',x+CW/2,y+CH-5,CW-30,8,rc,true);
       X.restore();
     });
-    const bx=W/2-140,by=H-150,localRolls=coopMode&&coopRole==='guest'?rolls2:rolls,canPay=isAbysAdmin()||ABYS_PROFILE.fragments>=50,canRoll=localRolls>0||canPay;X.fillStyle='#070d1d';X.fillRect(bx+4,by+4,280,38);X.fillStyle=canRoll?'#526b9a':'#343b50';X.fillRect(bx,by,280,38);X.fillStyle='#b9c9e9';X.fillRect(bx,by,280,3);X.fillRect(bx,by+35,280,3);cardFitText(localRolls>0?'ROLAR NOVAMENTE [R] · '+localRolls+' GRÁTIS':'ROLAR NOVAMENTE [R] · 50 FRAGMENTOS',W/2,by+25,260,11,canRoll?'#fff0c9':'#8a8495',true);
-    const fragmentBalance=isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(ABYS_PROFILE.fragments)||0)).toLocaleString('pt-BR');X.fillStyle='#171027';X.fillRect(W/2-112,H-101,224,25);X.fillStyle='#9b79c9';X.fillRect(W/2-112,H-101,3,25);X.fillRect(W/2+109,H-101,3,25);cardFitText('✦ SEU SALDO: '+fragmentBalance+' FRAGMENTOS',W/2,H-84,210,10,'#e4caff',true);
+    const bx=W/2-140,by=H-150,localRolls=coopMode&&coopRole==='guest'?rolls2:rolls,canPay=isAbysAdmin()||(ABYS_PROFILE.rerollTokens||0)>0,canRoll=localRolls>0||canPay;X.fillStyle='#070d1d';X.fillRect(bx+4,by+4,280,38);X.fillStyle=canRoll?'#526b9a':'#343b50';X.fillRect(bx,by,280,38);X.fillStyle='#b9c9e9';X.fillRect(bx,by,280,3);X.fillRect(bx,by+35,280,3);cardFitText(localRolls>0?'ROLAR NOVAMENTE [R] · '+localRolls+' GRÁTIS':'ROLAR NOVAMENTE [R] · '+(isAbysAdmin()?'∞':(ABYS_PROFILE.rerollTokens||0))+' TOKEN(S) DA LOJA',W/2,by+25,260,11,canRoll?'#fff0c9':'#8a8495',true);
+    const fragmentBalance=isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(runFragments)||0)).toLocaleString('pt-BR');X.fillStyle='#171027';X.fillRect(W/2-112,H-101,224,25);X.fillStyle='#9b79c9';X.fillRect(W/2-112,H-101,3,25);X.fillRect(W/2+109,H-101,3,25);cardFitText('✦ GANHOS NA PARTIDA: '+fragmentBalance, W/2,H-84,210,10,'#e4caff',true);
     const localBuild=coopMode&&coopRole==='guest'?P2:P,localStats=coopMode&&coopRole==='guest'?S2:S;T('DANO '+localStats.dmg.toFixed(0)+'  ·  CADÊNCIA '+localStats.rate.toFixed(1)+'/s  ·  TIROS '+localStats.shots+'  ·  CRÍTICO '+Math.round(localStats.crit*100)+'% ×'+localStats.cm.toFixed(1)+'  ·  VIDA '+localBuild.max,W/2,H-58,11,coopMode?(coopRole==='guest'?'#ff9ba0':'#9fc8ff'):'#d6e1f5','center','bold');const names=Object.keys(localBuild.own).map(id=>(CARDS.find(x=>x.id===id)?.n||id)+' ×'+localBuild.own[id]).join(' · ');if(names)wrap(names,40,H-34,W-80,15,11,coopMode?(coopRole==='guest'?'#ffb2b5':'#b7d6ff'):'#9eafd0');if(localBuild.syn.length)T('SINERGIAS: '+localBuild.syn.join('  |  '),W/2,H-12,11,'#ffe08b','center','bold');
   }
   if(scene=='pause'){
@@ -2366,9 +2368,9 @@ else if(f.movementBurst){const p=clamp(1-f.l/f.life,0,1),fade=Math.max(0,1-p);X.
   if(scene=='dead'){
     X.fillStyle='#000c';X.fillRect(0,0,W,H);T('O serafim caiu',W/2,130,44,'#ff7b8a','center','bold');
     T('Onda '+wave+' · '+kills+' abates · '+Math.floor(tm)+'s · '+score+' pontos',W/2,180,20,'#fff','center');
-    const fragmentBalance=isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(ABYS_PROFILE.fragments)||0)).toLocaleString('pt-BR');
+    const fragmentBalance=isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(runFragments)||0)).toLocaleString('pt-BR');
     X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(W/2-82,218);X.lineTo(W/2-74,208);X.lineTo(W/2-66,218);X.lineTo(W/2-74,228);X.closePath();X.fill();
-    T(fragmentBalance+' FRAGMENTOS',W/2+10,224,16,'#e4ccff','center','bold');
+    T(fragmentBalance+' FRAGMENTOS GANHOS NA PARTIDA',W/2+10,224,16,'#e4ccff','center','bold');
     if(freeMode){T('MODO LIVRE · ESTA PARTIDA NÃO ENTRA NO RANKING',W/2,260,13,'#bca5ff','center','bold')}else{T('Ranking local',W/2,260,16,'#ffd98a','center','bold');rank.forEach((r,i)=>T((i+1)+'. '+r.s+' pts (onda '+r.w+')',W/2,284+i*20,14,'#ddd','center'))}
     const buttonY=H-82,buttonW=Math.min(205,(W-42)/2);
     X.fillStyle='#303d70';panel(W/2-buttonW-8,buttonY,buttonW,48,9);X.fill();
@@ -2459,8 +2461,8 @@ cv.addEventListener('pointerdown',e=>{
   }
 });
 addEventListener('pointerup',()=>{M.down=false;if(coopMode&&coopRole==='guest')coopInput.fire=false});
-function payReroll(){if(isAbysAdmin())return true;if(ABYS_PROFILE.fragments<50)return false;ABYS_PROFILE.fragments-=50;ABYS_PROFILE.lastPurchase={item:'reroll',price:50,at:Date.now()};saveAbysProfile();return true}
-function reroll(){if(scene!=='cards')return;if(coopMode){if(coopRole==='guest'){if(coopPicks.guest!==null)return;coopSend({type:'reroll'});return}if(coopPicks.host!==null||coopPicks.guest!==null)return;if(rolls>0)rolls--;else if(!payReroll())return;offer=roll(offer.length,offer2);return}if(rolls>0){rolls--;offer=roll(offer.length)}else if(payReroll()){offer=roll(offer.length)}}
+function consumeReroll(){if(isAbysAdmin())return true;if((ABYS_PROFILE.rerollTokens||0)<=0)return false;ABYS_PROFILE.rerollTokens--;ABYS_PROFILE.lastPurchase={item:'reroll_token_used',at:Date.now()};saveAbysProfile();return true}
+function reroll(){if(scene!=='cards')return;if(coopMode){if(coopRole==='guest'){if(coopPicks.guest!==null)return;coopSend({type:'reroll'});return}if(coopPicks.host!==null||coopPicks.guest!==null)return;if(rolls>0)rolls--;else if(!consumeReroll())return;offer=roll(offer.length,offer2);return}if(rolls>0){rolls--;offer=roll(offer.length)}else if(consumeReroll()){offer=roll(offer.length)}}
 
 /* ===== Loja Abissal: interface responsiva e funcional ===== */
 /* Sprites próprios em pixel art 2D: cada ID possui silhueta e paleta específicas. */
@@ -2604,8 +2606,8 @@ function openAbysStore(tab='Classes'){
 function closeAbysStore(){const r=document.getElementById('abys-store');if(r)r.style.display='none'}
 function renderAbysStore(tab){
  const root=document.getElementById('abys-store');if(!root)return;
- const admin=isAbysAdmin();const skillTabs=['Habilidades de Dano','Habilidades de Movimentação'];if(!admin&&![...skillTabs,'Aprimoramentos'].includes(tab))tab='Habilidades de Dano';root._tab=tab;
- const tabs=admin?['Classes',...skillTabs,'Relíquias','Acessórios','Aprimoramentos','Skins','Efeitos']:[...skillTabs,'Aprimoramentos'];
+ const admin=isAbysAdmin();const skillTabs=['Habilidades de Dano','Habilidades de Movimentação'];if(!admin&&![...skillTabs,'Aprimoramentos','Consumíveis'].includes(tab))tab='Habilidades de Dano';root._tab=tab;
+ const tabs=admin?['Classes',...skillTabs,'Relíquias','Acessórios','Aprimoramentos','Consumíveis','Skins','Efeitos']:[...skillTabs,'Aprimoramentos','Consumíveis'];
  root.querySelector('.as-balance').textContent=isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR');
  const nav=root.querySelector('.as-tabs');nav.replaceChildren();
  tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='as-tab'+(t===tab?' active':'');b.dataset.tab=t;b.textContent=t;nav.appendChild(b)});
@@ -2631,13 +2633,17 @@ function renderAbysStore(tab){
  intro.textContent=tab==='Habilidades de Dano'?'Habilidades permanentes focadas em causar dano aos inimigos. Compre e equipe uma para ativá-la durante a partida.':tab==='Habilidades de Movimentação'?'Habilidades que ajudam a se deslocar, escapar de cercos e reposicionar seu personagem durante a partida.':tab==='Relíquias'?'Relíquias permanentes fortalecem cartas e atributos da classe correspondente.':tab==='Skins'?'Skins em pixel art: cada prévia mostra o mago completo com os detalhes integrados ao sprite. Equipe uma skin por vez.':tab==='Efeitos'?'Efeitos cosméticos em pixel art para caminhada, projéteis, impacto e dano recebido. Combine categorias diferentes.':tab==='Acessórios'?'Equipamentos permanentes que aprimoram atributos. Você pode manter até três acessórios equipados.':'Escolha uma classe, veja seus bônus e desbloqueie seu estilo de combate.';
  list.forEach(item=>{
   const card=document.createElement('article');card.className='as-card';
-  const owned=ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id);
+  const owned=item.kind==='consumable'?false:(ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id));
   const equipped=item.kind==='skill'&&(['dash','double_jump','void_blink','aether_burst'].includes(item.id)?ABYS_PROFILE.equippedMovementSkill===item.id:ABYS_PROFILE.equippedSkill===item.id);const effectOn=item.kind==='effect'&&ABYS_PROFILE.equippedEffects.includes(item.id);
   const accessoryOn=ABYS_PROFILE.equippedAccessories.includes(item.id);
   const className=item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.name||''):'Universal';
   setAbysCardArt(card,item.id,item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.color||'#9a77d7'):'#9a77d7');const info=document.createElement('div');info.innerHTML='<div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+(item.classId?'<br><b>Classe: '+className+'</b>':'')+'</div><div class="as-meta"><span>'+(owned?'ADQUIRIDO':(isAbysAdmin()?'∞ fragmentos':'✧ '+item.price+' fragmentos'))+'</span><span>'+(equipped?'EQUIPADO':accessoryOn||effectOn?'ATIVO':item.kind.toUpperCase())+'</span></div>';card.appendChild(info);
   const btn=document.createElement('button');btn.className='as-action';
-  if(item.kind==='skill'){
+  if(item.kind==='consumable'){
+   btn.textContent='COMPRAR · '+item.price;
+   btn.disabled=!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price;
+   btn.addEventListener('click',()=>{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Reroll comprado! Estoque: '+(ABYS_PROFILE.rerollTokens||0):r.reason;renderAbysStore(tab)});
+  }else if(item.kind==='skill'){
    btn.textContent=item.locked?'EM BREVE':equipped?'EQUIPADA':owned?'EQUIPAR':'COMPRAR';
    btn.disabled=item.locked||equipped;
    btn.addEventListener('click',()=>{if(owned){equipAbysSkill(item.id);root.querySelector('.as-status').textContent=item.name+' equipada! '+(item.id==='double_jump'?'Use o pulo duas vezes.':'Ative com Q durante a partida.')}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada!':r.reason;if(r.ok)equipAbysSkill(item.id)}renderAbysStore(tab)});
