@@ -298,7 +298,7 @@ const ABYS_ITEMS=[
 ];
 function loadAbysProfile(){
  let p;try{p=JSON.parse(localStorage.getItem(ABYS_PROFILE_KEY)||'null')}catch(e){}
- if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','dash'],selectedClass:'knight',equippedSkill:'dash',owned:[],accessories:[],equippedAccessories:[],skins:[],equippedSkin:'',effects:[],equippedEffects:[],purchases:[]};
+ if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','dash'],selectedClass:'knight',equippedSkill:'',equippedMovementSkill:'dash',owned:[],accessories:[],equippedAccessories:[],skins:[],equippedSkin:'',effects:[],equippedEffects:[],purchases:[]};
  p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));p.lifeShards=Math.max(0,Math.min(5,Math.floor(Number(p.lifeShards)||0)));
  p.unlocked=Array.isArray(p.unlocked)?p.unlocked:['knight','dash'];p.unlocked=p.unlocked.filter(id=>id!=='blast');if(!p.unlocked.includes('dash'))p.unlocked.push('dash');
  p.owned=Array.isArray(p.owned)?p.owned:[];p.accessories=Array.isArray(p.accessories)?p.accessories:[];
@@ -306,7 +306,9 @@ function loadAbysProfile(){
  p.skins=Array.isArray(p.skins)?p.skins:[];p.equippedSkin=p.skins.includes(p.equippedSkin)?p.equippedSkin:'';p.effects=Array.isArray(p.effects)?p.effects:[];p.equippedEffects=Array.isArray(p.equippedEffects)?p.equippedEffects.filter(id=>p.effects.includes(id)):[];
  p.purchases=Array.isArray(p.purchases)?p.purchases:[];
  if(!ABYS_CLASSES.some(x=>x.id===p.selectedClass&&p.unlocked.includes(x.id)))p.selectedClass='knight';
- if(!['dash','blast','chain','collapse','arsenal'].includes(p.equippedSkill)||!p.unlocked.includes(p.equippedSkill))p.equippedSkill='dash';
+ if(p.equippedSkill==='dash'){p.equippedMovementSkill='dash';p.equippedSkill=''}
+ if(!['dash'].includes(p.equippedMovementSkill)||!p.unlocked.includes(p.equippedMovementSkill))p.equippedMovementSkill='dash';
+ if(!['','blast','chain','collapse','arsenal'].includes(p.equippedSkill)||!p.unlocked.includes(p.equippedSkill))p.equippedSkill='';
  return p;
 }
 let ABYS_PROFILE=loadAbysProfile();
@@ -334,7 +336,7 @@ function purchaseAbysItem(id){
  else ABYS_PROFILE.owned.push(id);
  ABYS_PROFILE.purchases.push({id,price:item.price,at:Date.now()});saveAbysProfile();return {ok:true};
 }
-function equipAbysSkill(id){if(!['dash','blast','chain','collapse','arsenal'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
+function equipAbysSkill(id){if(!['dash','blast','chain','collapse','arsenal'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;if(id==='dash')ABYS_PROFILE.equippedMovementSkill=id;else ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
 function equipAbysEffect(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='effect')||!ABYS_PROFILE.effects.includes(id))return false;const a=ABYS_PROFILE.equippedEffects,i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);saveAbysProfile();return true}
 function equipAbysSkin(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='skin')||!ABYS_PROFILE.skins.includes(id))return false;ABYS_PROFILE.equippedSkin=ABYS_PROFILE.equippedSkin===id?'':id;saveAbysProfile();return true}
 function selectAbysClass(id){if(!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.selectedClass=id;saveAbysProfile();return true}
@@ -533,7 +535,8 @@ function performPhantomArsenal(player=P){
  for(let i=0;i<targets.length;i++)FX.push({phantomMissile:1,x:player.x+(i-1)*18,y:player.y-54,vx:0,vy:-1,target:targets[i],claimed,speed:700,turn:8.2,l:3.2,life:3.2,damage:S.dmg*1.65,blastRadius:235,trail:[]});
  snd(610,.24,'triangle',.06);snd(920,.12,'sine',.035);shake=Math.max(shake,4);return true;
 }
-function requestEquippedAbility(){if(scene!=='play')return false;if(coopMode)return requestSacredBlast();const skill=ABYS_PROFILE.equippedSkill;if(skill==='dash')return performEquippedDash(P);if(skill==='chain')return performChainBurst(P);if(skill==='collapse')return performAbyssCollapse(P);if(skill==='arsenal')return performPhantomArsenal(P);return requestSacredBlast();}
+function requestMovementAbility(){if(scene!=='play'||ABYS_PROFILE.equippedMovementSkill!=='dash')return false;if(coopMode&&coopRole==='guest'){coopInput.dash=1;return true}return performEquippedDash(P)}
+function requestEquippedAbility(){if(scene!=='play')return false;if(coopMode)return requestSacredBlast();const skill=ABYS_PROFILE.equippedSkill;if(skill==='chain')return performChainBurst(P);if(skill==='collapse')return performAbyssCollapse(P);if(skill==='arsenal')return performPhantomArsenal(P);return requestSacredBlast();}
 
 function performSacredBlast(player){
   if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
@@ -613,7 +616,7 @@ function update(dt){
     }
     return;
   }
-  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.cd-=dt;coopInput.dash=0;if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd*((P2.slowUntil||0)>tm?.6:1);if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;if(Math.abs(coopInput.aimX-P2.x)>12)P2.face=coopInput.aimX>=P2.x?1:-1;const staffAim=Math.atan2(coopInput.aimY-(P2.y-25),coopInput.aimX-P2.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=P2.x+P2.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=P2.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const a=Math.atan2(coopInput.aimY-muzzleY,coopInput.aimX-muzzleX);for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
+  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.abilityCooldown=Math.max(0,(P2.abilityCooldown||0)-dt);P2.cd-=dt;if(coopInput.dash){coopInput.dash=0;performEquippedDash(P2)}if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd*((P2.slowUntil||0)>tm?.6:1);if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;if(Math.abs(coopInput.aimX-P2.x)>12)P2.face=coopInput.aimX>=P2.x?1:-1;const staffAim=Math.atan2(coopInput.aimY-(P2.y-25),coopInput.aimX-P2.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=P2.x+P2.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=P2.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const a=Math.atan2(coopInput.aimY-muzzleY,coopInput.aimX-muzzleX);for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
   p.inv-=dt;p.blastCooldown-=dt;p.abilityCooldown=Math.max(0,(p.abilityCooldown||0)-dt);p.cd-=dt;act.dash=0;
   if(act.sacredBlast){act.sacredBlast=0;performSacredBlast(P)}
@@ -1919,7 +1922,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.156';;
+const GAME_VERSION='v1.0.157';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2239,7 +2242,7 @@ else if(f.playerDash){
     bar(16,50,220,12,hp2/hp2max,'#4daeff');
     T('P2  '+Math.ceil(hp2)+' / '+Math.ceil(hp2max),22,76,11,'#d7efff');
   }
-  const abilityNames={dash:'Dash Espectral',blast:'Explosão Sagrada',chain:'Corrente Elétrica',collapse:'Colapso Abissal',arsenal:'Mísseis Fantasma'};const abilityCd=ABYS_PROFILE.equippedSkill==='dash'?p.abilityCooldown:p.blastCooldown;T('E  '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Dash Espectral'),16,105,12,abilityCd>0?'#aaa':'#d9c7ff');if(abilityCd>0)T('Recarga: '+abilityCd.toFixed(1)+'s',16,124,10,'#aaa');
+  const abilityNames={blast:'Explosão Sagrada',chain:'Corrente Elétrica',collapse:'Colapso Abissal',arsenal:'Mísseis Fantasma'};const abilityCd=Math.max(0,p.blastCooldown||0),movementCd=Math.max(0,p.abilityCooldown||0);T('E  '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Explosão Sagrada'),16,105,12,abilityCd>0?'#aaa':'#d9c7ff');T('Recarga: '+(abilityCd>0?abilityCd.toFixed(1)+'s':'PRONTA'),16,124,10,abilityCd>0?'#aaa':'#a8d9b0');T('CAPSLOCK  Dash Espectral',16,145,11,movementCd>0?'#aaa':'#d9c7ff');T('Recarga: '+(movementCd>0?movementCd.toFixed(1)+'s':'PRONTA'),16,162,10,movementCd>0?'#aaa':'#a8d9b0');
   T('Onda '+wave,W-16,28,20,'#fff','right','bold');
   T('Pontos '+score,W-16,50,14,'#ddd','right');
   T('Abates '+kills,W-16,68,12,'#bbb','right');
@@ -2596,7 +2599,7 @@ function renderAbysStore(tab){
  list.forEach(item=>{
   const card=document.createElement('article');card.className='as-card';
   const owned=ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id);
-  const equipped=item.kind==='skill'&&ABYS_PROFILE.equippedSkill===item.id;const effectOn=item.kind==='effect'&&ABYS_PROFILE.equippedEffects.includes(item.id);
+  const equipped=item.kind==='skill'&&(item.id==='dash'?ABYS_PROFILE.equippedMovementSkill===item.id:ABYS_PROFILE.equippedSkill===item.id);const effectOn=item.kind==='effect'&&ABYS_PROFILE.equippedEffects.includes(item.id);
   const accessoryOn=ABYS_PROFILE.equippedAccessories.includes(item.id);
   const className=item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.name||''):'Universal';
   setAbysCardArt(card,item.id,item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.color||'#9a77d7'):'#9a77d7');const info=document.createElement('div');info.innerHTML='<div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+(item.classId?'<br><b>Classe: '+className+'</b>':'')+'</div><div class="as-meta"><span>'+(owned?'ADQUIRIDO':(isAbysAdmin()?'∞ fragmentos':'✧ '+item.price+' fragmentos'))+'</span><span>'+(equipped?'EQUIPADO':accessoryOn||effectOn?'ATIVO':item.kind.toUpperCase())+'</span></div>';card.appendChild(info);
@@ -2604,7 +2607,7 @@ function renderAbysStore(tab){
   if(item.kind==='skill'){
    btn.textContent=item.locked?'EM BREVE':equipped?'EQUIPADA':owned?'EQUIPAR':'COMPRAR';
    btn.disabled=item.locked||equipped;
-   btn.addEventListener('click',()=>{if(owned){equipAbysSkill(item.id);root.querySelector('.as-status').textContent=item.name+' equipada na tecla E.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada!':r.reason;if(r.ok)equipAbysSkill(item.id)}renderAbysStore(tab)});
+   btn.addEventListener('click',()=>{if(owned){equipAbysSkill(item.id);root.querySelector('.as-status').textContent=item.name+' equipada na tecla '+(item.id==='dash'?'CAPSLOCK':'E')+'.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Compra realizada!':r.reason;if(r.ok)equipAbysSkill(item.id)}renderAbysStore(tab)});
   }else if(item.kind==='accessory'){
    btn.textContent=accessoryOn?'DESEQUIPAR':owned?'EQUIPAR':'COMPRAR';btn.disabled=!owned&&!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price;
    btn.addEventListener('click',()=>{if(owned){const ok=toggleAbysAccessory(item.id);root.querySelector('.as-status').textContent=ok?(accessoryOn?'Acessório removido.':'Acessório equipado.'):'Você já está usando três acessórios.'}else{const r=purchaseAbysItem(item.id);root.querySelector('.as-status').textContent=r.ok?'Acessório adquirido!':r.reason}renderAbysStore(tab)});
@@ -2652,6 +2655,7 @@ function closeSkillConsole(){const root=document.getElementById('abys-skill-cons
 
 addEventListener('keydown',e=>{
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#abys-skill-console'))return;
+  if(e.code==='CapsLock'&&!e.repeat){e.preventDefault();requestMovementAbility();return}
   const k=e.key.toLowerCase();keys[k]=true;
   if(k==='t'&&(scene==='play'||scene==='dead')&&freeMode){e.preventDefault();openSkillConsole();return}
   if(k==='escape'&&document.getElementById('abys-skill-console')?.style.display==='flex'){closeSkillConsole();return}
