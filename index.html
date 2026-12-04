@@ -451,6 +451,7 @@ function hurt(d,target=P){
 }
 function die(){
   if(adminWaveMode){P.hp=P.max;return}
+  try{localStorage.removeItem('abys_saved_run')}catch(e){}
   scene='dead';deadT=.6;syncMobileControlsVisibility();
   if(!freeMode){rank.push({s:score,w:wave});if(window.ultFirebaseSaveRun)window.ultFirebaseSaveRun(score,Math.floor(runTime),wave);rank.sort((a,b)=>b.s-a.s);rank=rank.slice(0,5);try{localStorage.setItem('ult_rank',JSON.stringify(rank))}catch(e){}}
 }
