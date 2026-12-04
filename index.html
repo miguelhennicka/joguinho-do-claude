@@ -184,7 +184,7 @@ if(mobileControls){
   el.addEventListener('lostpointercapture',()=>releaseMobile(el));
  });
 }
-let adminWaveMode=false,adminCardPage=0;let AC;let coopMode=false,coopRole='',coopPeer=null,coopConn=null,coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,blastSeq:0,blastPending:0},coopLastSend=0,coopLastSnap=0,coopSnapshotSeq=0,coopLastAppliedSeq=0,P2=null,coopPicks={host:null,guest:null},coopInterpFrom=null,coopInterpTo=null,coopInterpStart=0,coopInterpDuration=50,coopGuestTargetP2=null,coopPickSentAt=0,coopGuestReady=false,coopHandshake=false,coopLastHeartbeat=0,coopLastPong=0,coopInputSeq=0,coopLastHostInputSeq=0,coopConnectTimer=null,coopSessionToken='';const SETTINGS={volume:.65,sensitivity:1,screenShake:true,particles:true,damageNumbers:true,showHints:true};try{const saved=JSON.parse(localStorage.getItem('ult_settings')||'{}');SETTINGS.volume=clamp(saved.volume??.65,0,1);SETTINGS.sensitivity=clamp(saved.sensitivity??1,.5,2);for(const k of ['screenShake','particles','damageNumbers','showHints'])SETTINGS[k]=saved[k]??true}catch(e){}function saveSettings(){try{localStorage.setItem('ult_settings',JSON.stringify(SETTINGS))}catch(e){}}function resetSettings(){SETTINGS.volume=.65;SETTINGS.sensitivity=1;SETTINGS.screenShake=true;SETTINGS.particles=true;SETTINGS.damageNumbers=true;SETTINGS.showHints=true;saveSettings()}function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v*SETTINGS.volume;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let adminWaveMode=false,adminCardPage=0;let AC;let coopMode=false,coopRole='',coopPeer=null,coopConn=null,coopInput={keys:{},fire:false,aimX:W/2,aimY:200,dash:0,blastSeq:0,blastPending:0},coopLastSend=0,coopLastSnap=0,coopSnapshotSeq=0,coopLastAppliedSeq=0,coopPendingSnapshot=null,coopNetworkTimer=null,gameRafId=null,P2=null,coopPicks={host:null,guest:null},coopInterpFrom=null,coopInterpTo=null,coopInterpStart=0,coopInterpDuration=50,coopGuestTargetP2=null,coopPickSentAt=0,coopGuestReady=false,coopHandshake=false,coopLastHeartbeat=0,coopLastPong=0,coopInputSeq=0,coopLastHostInputSeq=0,coopConnectTimer=null,coopSessionToken='',coopPendingStatus='',coopPendingReady=false,coopPendingPong=null,coopPendingDisconnect=false;const SETTINGS={volume:.65,sensitivity:1,screenShake:true,particles:true,damageNumbers:true,showHints:true};try{const saved=JSON.parse(localStorage.getItem('ult_settings')||'{}');SETTINGS.volume=clamp(saved.volume??.65,0,1);SETTINGS.sensitivity=clamp(saved.sensitivity??1,.5,2);for(const k of ['screenShake','particles','damageNumbers','showHints'])SETTINGS[k]=saved[k]??true}catch(e){}function saveSettings(){try{localStorage.setItem('ult_settings',JSON.stringify(SETTINGS))}catch(e){}}function resetSettings(){SETTINGS.volume=.65;SETTINGS.sensitivity=1;SETTINGS.screenShake=true;SETTINGS.particles=true;SETTINGS.damageNumbers=true;SETTINGS.showHints=true;saveSettings()}function snd(f,d=.06,t='square',v=.02){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v*SETTINGS.volume;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 // ===== Cartas (orientadas a dados) =====
 const RAR=[['Comum','#9aa0b4',60],['Rara','#4aa3ff',36.4],['Épica','#b36bff',13],['Lendária','#ffb23e',2]];
@@ -1834,7 +1834,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.132';
+const GAME_VERSION='v1.0.133';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2530,14 +2530,63 @@ function coopStartHost(){if(!coopMode||coopRole!=='host'||!coopConn?.open||!coop
 async function coopCreate(){const button=document.getElementById('coop-create');if(button)button.disabled=true;coopStatus('Carregando serviço de conexão...');try{const Peer=await coopLoadPeer();coopReset();coopMode=true;coopRole='host';coopSessionToken=coopMakeCode()+Date.now().toString(36);const code=coopMakeCode();coopPeer=new Peer('ultserafim-'+code.toLowerCase());const peer=coopPeer;coopStatus('Criando sala...');coopConnectTimer=setTimeout(()=>{if(coopPeer===peer&&!coopConn){coopStatus('Não foi possível criar a sala. Tente novamente.');coopReset()}},20000);peer.on('open',()=>{if(coopPeer!==peer)return;coopClearConnectTimer();coopStatus('Sala criada. Código: '+code+' — aguardando o outro jogador.');const b=document.getElementById('coop-create');if(b){b.disabled=true;b.textContent='AGUARDANDO JOGADOR'}});peer.on('connection',conn=>{if(coopPeer!==peer||coopConn){conn.close();return}coopConn=conn;coopGuestReady=false;conn.on('open',()=>{if(coopConn!==conn)return;coopLastHeartbeat=performance.now();coopLastPong=coopLastHeartbeat;coopStatus('Jogador conectado. Sincronizando...')});conn.on('data',coopHostMessage);conn.on('error',e=>{console.warn('ABYSFALL coop connection:',e);coopHandleDisconnect('Falha na conexão com o convidado.')});conn.on('close',()=>{if(coopConn===conn)coopHandleDisconnect('O outro jogador desconectou. Você pode continuar no modo solo.')})});peer.on('error',e=>{console.warn('ABYSFALL coop peer:',e);coopStatus('Erro na sala: '+(e.type||'falha de conexão'));if(e.type==='unavailable-id'||e.type==='network'||e.type==='server-error')coopReset()})}catch(e){console.error(e);coopStatus(e.message||'Não foi possível criar a sala.');coopReset()}finally{const b=document.getElementById('coop-create');if(b)b.disabled=false}}
 async function coopJoin(code){if(!/^[A-Z0-9]{6}$/.test(code)){coopStatus('Digite um código válido de 6 caracteres.');return}const join=document.getElementById('coop-join');if(join)join.disabled=true;coopStatus('Conectando à sala...');try{const Peer=await coopLoadPeer();coopReset();coopMode=true;coopRole='guest';coopSessionToken=coopMakeCode()+Date.now().toString(36);coopPeer=new Peer();const peer=coopPeer;coopConnectTimer=setTimeout(()=>{if(coopPeer===peer&&!coopConn?.open){coopStatus('Tempo de conexão esgotado. Confira o código e tente novamente.');coopReset()}},20000);peer.on('open',()=>{if(coopPeer!==peer)return;coopConn=peer.connect('ultserafim-'+code.toLowerCase(),{reliable:true});const conn=coopConn;conn.on('open',()=>{if(coopConn!==conn)return;coopClearConnectTimer();coopLastHeartbeat=performance.now();coopLastPong=coopLastHeartbeat;coopStatus('Conectado. Sincronizando com o anfitrião...');const line=document.querySelector('#coop-panel .coop-line');if(line)line.style.display='none';const b=document.getElementById('coop-create');if(b)b.style.display='none';if(join)join.style.display='none';coopSend({type:'hello',protocol:2,client:coopSessionToken})});conn.on('data',coopGuestMessage);conn.on('error',e=>{console.warn('ABYSFALL coop connection:',e);coopHandleDisconnect('Falha ao comunicar com o anfitrião.')});conn.on('close',()=>{if(coopConn===conn)coopHandleDisconnect('O anfitrião encerrou a conexão.')})});peer.on('error',e=>{console.warn('ABYSFALL coop peer:',e);coopStatus('Não foi possível entrar: '+(e.type||'falha de conexão'));if(e.type==='peer-unavailable')coopReset()})}catch(e){console.error(e);coopStatus(e.message||'Não foi possível entrar na sala.');coopReset()}finally{if(join)join.disabled=false}}
 function coopHostMessage(m){if(!m||typeof m!=='object'||!coopMode||coopRole!=='host')return;if(m.type==='hello'){if(m.protocol!==2||coopGuestReady){coopSend({type:'reject',reason:'Sala incompatível ou ocupada.'});return}coopHandshake=true;coopSend({type:'welcome',protocol:2,session:coopSessionToken});return}if(m.type==='ready'&&coopHandshake){coopGuestReady=true;coopLastHeartbeat=performance.now();coopLastPong=coopLastHeartbeat;coopStatus('Jogador conectado e sincronizado. Clique em INICIAR PARTIDA.');const b=document.getElementById('coop-create');if(b){b.disabled=false;b.textContent='INICIAR PARTIDA';b.onclick=coopStartHost}return}if(m.type==='ping'){coopSend({type:'pong',at:m.at});return}if(m.type==='pong'){coopLastPong=performance.now();return}if(m.type==='input'){if(!coopGuestReady||!Number.isSafeInteger(m.seq)||m.seq<=coopLastHostInputSeq)return;coopLastHostInputSeq=m.seq;const k=m.keys&&typeof m.keys==='object'?m.keys:{};const seq=Number.isSafeInteger(m.blastSeq)?m.blastSeq:0;coopInput.keys={a:!!k.a,d:!!k.d,w:!!k.w,' ':!!k[' '],arrowleft:!!k.arrowleft,arrowright:!!k.arrowright,arrowup:!!k.arrowup};coopInput.fire=!!m.fire;coopInput.aimX=Number.isFinite(m.aimX)?clamp(m.aimX,0,W):W/2;coopInput.aimY=Number.isFinite(m.aimY)?clamp(m.aimY,0,H):200;coopInput.dash=!!m.dash;if(seq>coopLastBlastSeq){coopLastBlastSeq=seq;coopInput.blastPending=1}return}if(m.type==='requestStart'&&scene==='menu'&&coopGuestReady){coopStartHost();return}if(m.type==='reroll'&&scene==='cards'&&coopPicks.guest===null&&rolls2>0){rolls2--;offer2=roll(offer2.length,offer);return}if(m.type==='pick'&&scene==='cards'&&typeof m.cardId==='string'&&offer2.some(cd=>cd.id===m.cardId)&&coopPicks.guest===null){coopPicks={...coopPicks,guest:m.cardId};coopTryFinishPicks()}}
-function coopGuestMessage(m){if(!m||typeof m!=='object'||!coopMode||coopRole!=='guest')return;if(m.type==='reject'){coopHandleDisconnect(m.reason||'A sala recusou a conexão.');return}if(m.type==='welcome'&&m.protocol===2){coopHandshake=true;coopLastHeartbeat=performance.now();coopLastPong=coopLastHeartbeat;coopSend({type:'ready',client:coopSessionToken});coopStatus('Conexão estabelecida. Aguardando o anfitrião iniciar...');return}if(m.type==='ping'){coopSend({type:'pong',at:m.at});return}if(m.type==='pong'){coopLastPong=performance.now();return}if(m.type==='start'){if(!coopHandshake)return;coopStatus('Partida iniciando...');return}if(m.type==='snapshot'){if(!coopHandshake||!Number.isSafeInteger(m.seq)||m.seq<=coopLastAppliedSeq||!m.P||typeof m.P!=='object'||!Array.isArray(m.E)||!Array.isArray(m.B)||!Array.isArray(m.EB)||!Number.isFinite(m.wave)||!Number.isFinite(m.score))return;coopInterpFrom={P:P?{x:P.x,y:P.y}:null,P2:P2?{x:P2.x,y:P2.y}:null};coopLastAppliedSeq=m.seq;const previousGuestP2=P2;P={...m.P};if(coopRole==='guest'&&coopInterpFrom.P){P.x=coopInterpFrom.P.x;P.y=coopInterpFrom.P.y}P2=m.P2&&typeof m.P2==='object'?{...m.P2}:null;if(P2){S2=calculatePlayerStats(P2);if(coopRole==='guest'&&previousGuestP2){P2.x=previousGuestP2.x;P2.y=previousGuestP2.y;coopGuestTargetP2={x:m.P2.x,y:m.P2.y}}}E=m.E.map(e=>({...e}));B=m.B.map(b=>({...b,h:new Set(),_sx:b.x,_sy:b.y}));EB=m.EB.map(b=>({...b,_sx:b.x,_sy:b.y}));coopInterpTo={P:{x:P.x,y:P.y},P2:P2?{x:P2.x,y:P2.y}:null};coopInterpStart=performance.now();wave=m.wave;score=m.score;kills=m.kills;tm=m.tm;runTime=m.runTime;wt=m.wt;offer=Array.isArray(m.offer2)?m.offer2.map(data=>CARDS.find(card=>card.id===data.id)).filter(Boolean):[];offer2=Array.isArray(m.offer2)?m.offer2.map(data=>CARDS.find(card=>card.id===data.id)).filter(Boolean):[];rolls=Number.isFinite(m.rolls)?m.rolls:0;rolls2=Number.isFinite(m.rolls2)?m.rolls2:0;coopPicks=m.coopPicks&&typeof m.coopPicks==='object'?{host:m.coopPicks.host??null,guest:m.coopPicks.guest??null}:{host:null,guest:null};if(coopPicks.guest!==null)coopPickSentAt=Infinity;scene=m.scene||'play';if(scene!=='menu')coopHide()}}
+function coopGuestMessage(m){
+ if(!m||typeof m!=='object'||!coopMode||coopRole!=='guest')return;
+ if(m.type==='reject'){coopPendingStatus=m.reason||'A sala recusou a conexão.';coopPendingDisconnect=true;return}
+ if(m.type==='welcome'&&m.protocol===2){coopHandshake=true;coopLastHeartbeat=performance.now();coopLastPong=coopLastHeartbeat;coopPendingReady=true;coopPendingStatus='Conexão estabelecida. Aguardando o anfitrião iniciar...';return}
+ if(m.type==='ping'){coopPendingPong=m.at;return}
+ if(m.type==='pong'){coopLastPong=performance.now();return}
+ if(m.type==='start'){if(coopHandshake)coopPendingStatus='Partida iniciando...';return}
+ if(m.type==='snapshot'){
+  if(!coopHandshake||!Number.isSafeInteger(m.seq)||m.seq<=coopLastAppliedSeq||!m.P||typeof m.P!=='object'||!Array.isArray(m.E)||!Array.isArray(m.B)||!Array.isArray(m.EB)||!Number.isFinite(m.wave)||!Number.isFinite(m.score))return;
+  coopLastAppliedSeq=m.seq;coopPendingSnapshot=m;
+ }
+}
+function coopApplyPendingSnapshot(){
+ const m=coopPendingSnapshot;if(!m)return;coopPendingSnapshot=null;
+ coopInterpFrom={P:P?{x:P.x,y:P.y}:null,P2:P2?{x:P2.x,y:P2.y}:null};
+ const previousGuestP2=P2;P={...m.P};
+ if(coopInterpFrom.P){P.x=coopInterpFrom.P.x;P.y=coopInterpFrom.P.y}
+ P2=m.P2&&typeof m.P2==='object'?{...m.P2}:null;
+ if(P2){S2=calculatePlayerStats(P2);if(previousGuestP2){P2.x=previousGuestP2.x;P2.y=previousGuestP2.y;coopGuestTargetP2={x:m.P2.x,y:m.P2.y}}}
+ E=m.E.map(e=>({...e}));B=m.B.map(b=>({...b,h:new Set(),_sx:b.x,_sy:b.y}));EB=m.EB.map(b=>({...b,_sx:b.x,_sy:b.y}));
+ coopInterpTo={P:{x:P.x,y:P.y},P2:P2?{x:P2.x,y:P2.y}:null};coopInterpStart=performance.now();
+ wave=m.wave;score=m.score;kills=m.kills;tm=m.tm;runTime=m.runTime;wt=m.wt;
+ offer=Array.isArray(m.offer2)?m.offer2.map(data=>CARDS.find(card=>card.id===data.id)).filter(Boolean):[];
+ offer2=Array.isArray(m.offer2)?m.offer2.map(data=>CARDS.find(card=>card.id===data.id)).filter(Boolean):[];
+ rolls=Number.isFinite(m.rolls)?m.rolls:0;rolls2=Number.isFinite(m.rolls2)?m.rolls2:0;
+ coopPicks=m.coopPicks&&typeof m.coopPicks==='object'?{host:m.coopPicks.host??null,guest:m.coopPicks.guest??null}:{host:null,guest:null};
+ if(coopPicks.guest!==null)coopPickSentAt=Infinity;scene=m.scene||'play';if(scene!=='menu')coopHide();
+}
 window.openUltCoop=coopUI;
 const coopCss=document.createElement('style');coopCss.textContent='#coop-panel{display:none;position:fixed;inset:0;z-index:10000;background:#05050aee;align-items:center;justify-content:center;color:#eee;font:14px system-ui}#coop-panel section{position:relative;width:min(440px,92vw);padding:28px;background:#11121c;border:1px solid #655c49;border-radius:12px;text-align:center}#coop-panel h2{letter-spacing:2px}#coop-panel button{background:#090a10;color:#eee;border:1px solid #82765c;border-radius:7px;padding:12px 18px;cursor:pointer}#coop-panel #coop-create{width:100%;margin:12px 0}.coop-line{display:flex;gap:8px}#coop-code{min-width:0;flex:1;background:#090a10;color:#fff;border:1px solid #555;padding:12px;border-radius:7px;text-transform:uppercase}#coop-close{position:absolute;right:10px;top:10px;padding:4px 10px!important}#coop-status{min-height:42px;color:#c9c1ae;margin-top:12px}';document.head.append(coopCss);
 
+let coopNetworkClock=0;
+if(coopNetworkTimer!==null)clearInterval(coopNetworkTimer);
+coopNetworkTimer=setInterval(()=>{
+ const now=performance.now();
+ if(coopMode&&coopConn&&coopConn.open){
+  if(now-coopLastHeartbeat>2000){coopLastHeartbeat=now;coopSend({type:'ping',at:now})}
+  if(now-coopLastPong>10000)coopPendingDisconnect=true;
+ }
+ if(coopPendingPong!==null){const at=coopPendingPong;coopPendingPong=null;coopSend({type:'pong',at})}
+ if(coopPendingReady){coopPendingReady=false;coopSend({type:'ready',client:coopSessionToken})}
+ if(coopPendingStatus){coopStatus(coopPendingStatus);coopPendingStatus=''}
+ if(coopPendingDisconnect){coopPendingDisconnect=false;coopHandleDisconnect('Conexão encerrada ou sem resposta do outro jogador.')}
+ if(coopMode&&coopRole==='guest'&&coopHandshake&&coopConn&&coopConn.open){
+  const k=keys;coopInput.keys={a:!!k.a,d:!!k.d,w:!!k.w,' ':!!k[' '],arrowleft:!!k.arrowleft,arrowright:!!k.arrowright,arrowup:!!k.arrowup};
+  coopInput.fire=!!M.down;
+  coopSend({type:'input',seq:++coopInputSeq,keys:coopInput.keys,fire:coopInput.fire,aimX:coopInput.aimX,aimY:coopInput.aimY,dash:coopInput.dash,blastSeq:coopInput.blastSeq});coopInput.dash=0;
+  if(coopPicks.guest!==null&&now-coopPickSentAt>250){coopPickSentAt=now;coopSend({type:'pick',cardId:coopPicks.guest})}
+ }
+ if(coopMode&&coopRole==='host'&&coopGuestReady&&coopConn&&coopConn.open&&scene!=='menu'&&P){
+  coopSend({type:'snapshot',seq:++coopSnapshotSeq,scene,wave,score,kills,tm,P:{...P},P2:P2?{...P2}:null,E:E.map(e=>({...e})),B:B.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,l:b.l,cr:b.cr,sp:b.sp})),EB:EB.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,c:b.c,r:b.r,type:b.type})),offer:offer.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),offer2:offer2.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),rolls,rolls2,runTime,wt,coopPicks:{...coopPicks}});
+ }
+},50);
 let last=performance.now(),lastDraw=0,acc=0;
 function loop(t){
   if(mobileControls){const mobilePlay=scene==='play';mobileControls.style.visibility=mobilePlay?'visible':'hidden';mobileControls.style.pointerEvents=mobilePlay?'auto':'none'}
-  if(coopMode&&coopConn&&coopConn.open){if(t-coopLastHeartbeat>2000){coopLastHeartbeat=t;coopSend({type:'ping',at:t})}if(t-coopLastPong>10000)coopHandleDisconnect('Conexão perdida: não houve resposta da outra sessão.')}if(coopMode&&coopRole==='guest'&&coopHandshake&&coopConn&&coopConn.open&&t-coopLastSend>=50){coopLastSend=t;coopInput.keys={a:!!keys.a,d:!!keys.d,w:!!keys.w,' ':!!keys[' '],arrowleft:!!keys.arrowleft,arrowright:!!keys.arrowright,arrowup:!!keys.arrowup};coopInput.fire=!!M.down;coopSend({type:'input',seq:++coopInputSeq,keys:coopInput.keys,fire:coopInput.fire,aimX:coopInput.aimX,aimY:coopInput.aimY,dash:coopInput.dash,blastSeq:coopInput.blastSeq});coopInput.dash=0}if(coopMode&&coopRole==='guest'&&coopConn&&coopConn.open&&coopPicks.guest!==null&&t-coopPickSentAt>250){coopPickSentAt=t;coopSend({type:'pick',cardId:coopPicks.guest})}if(coopMode&&coopRole==='host'&&coopGuestReady&&coopConn&&coopConn.open&&t-coopLastSnap>=50&&scene!=='menu'&&P){coopLastSnap=t;coopSend({type:'snapshot',seq:++coopSnapshotSeq,scene,wave,score,kills,tm,P:{...P},P2:P2?{...P2}:null,E:E.map(e=>({...e})),B:B.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,l:b.l,cr:b.cr,sp:b.sp})),EB:EB.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,c:b.c,r:b.r,type:b.type})),offer:offer.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),offer2:offer2.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),rolls,rolls2,runTime,wt,coopPicks:{...coopPicks}})}
+  if(coopMode&&coopRole==='guest')coopApplyPendingSnapshot();
   acc+=Math.min(.1,(t-last)/1000);last=t;
   while(acc>=1/60){if(!skillConsolePaused){if(scene=='play')update(1/60);if(scene=='dead')deadT-=1/60}acc-=1/60}
   if(coopMode&&coopRole==='guest'&&coopInterpTo&&P){
@@ -2550,9 +2599,10 @@ function loop(t){
     }
   }
   try{draw()}catch(err){console.error('Erro ao desenhar ABYSFALL:',err);if(coopMode&&coopRole==='guest'&&!P){scene='menu';coopHide()}}lastDraw=t;
-  requestAnimationFrame(loop);
+  gameRafId=requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+function startGameLoop(){if(gameRafId!==null)return;last=performance.now();gameRafId=requestAnimationFrame(loop)}
+startGameLoop();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,reload,browserLocalPersistence,setPersistence} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -2585,9 +2635,9 @@ const syncAccountBar=()=>{
  accountBar.style.display=auth.currentUser&&inMenu&&hasName?'flex':'none';
  authEntry.style.display=!auth.currentUser&&inMenu?'block':'none';
  versionTag.style.display=inMenu?'block':'none';
- requestAnimationFrame(syncAccountBar);
 };
 setAccountName('');syncAccountBar();
+setInterval(syncAccountBar,250);
 gate.hidden=true;
 const $=id=>panel.querySelector('#'+id),msg=t=>$('ur-message').textContent=t,$g=id=>gate.querySelector('#'+id);
 window.openUltRank=()=>{panel.classList.add('open');loadRanking()};$('ur-close').onclick=()=>panel.classList.remove('open');
