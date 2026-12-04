@@ -546,11 +546,13 @@ function update(dt){
     if(fired)p.familiarAttackT=.42;
   }
   p.wolfT=(p.wolfT||0)-dt;
+  p.wolfAttackT=Math.max(0,(p.wolfAttackT||0)-dt);
   if(S.wolves&&p.wolfT<=0){
     p.wolfT=2.8;
     const targets=E.filter(e=>!e.dead&&!e.stun&&Math.hypot(e.x-p.x,e.y-(p.y-20))<560)
       .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
-    targets.forEach((target,i)=>{
+    if(targets.length)p.wolfAttackT=.52;
+    targets.slice(0,S.wolves).forEach((target,i)=>{
       const wolfIndex=i%S.wolves,slot=summonSidePosition(p,wolfIndex,38,62);
       const sx=slot.x,sy=slot.y-25+Math.sin(tm*5+wolfIndex)*3;
       B.push({x:sx,y:sy,vx:0,vy:0,d:S.dmg*.95*S.drX,pi:0,bn:0,l:2.4,h:new Set(),cr:false,soul:1,target,speed:410});
@@ -594,7 +596,7 @@ function update(dt){
     if(b.bn>0&&(b.x<0||b.x>W||b.y>GY)){if(b.x<0||b.x>W){b.vx*=-1;b.x=clamp(b.x,0,W)}else{b.vy*=-1;b.y=GY}b.bn--;b.h.clear()}
     else if(b.x<-20||b.x>W+20||b.y>GY+5||b.y<-60)b.dead=1;
     if(b.l<=0)b.dead=1;
-    if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){hurtE(e,b.d,false,false);e.stun=Math.max(e.stun||0,1);ring(e.x,e.y,34,'#8df5ff');fx(e.x,e.y,'#8df5ff',10,90)}else hitE(e,b);FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8df5ff':'#8deaff',style:ABYS_PROFILE.equippedEffects.includes('impact_ring')?'ring':ABYS_PROFILE.equippedEffects.includes('impact_spark')?'spark':'burst'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
+    if(!b.dead)for(const e of E)if(!e.dead&&!b.h.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){b.h.add(e);if(b.soul){hurtE(e,b.d,false,false);if(!e.dead){e.stun=Math.max(e.stun||0,1.15);e.stunFlash=.65;FX.push({wolfStun:1,x:e.x,y:e.y-20,l:.72,life:.72});ring(e.x,e.y,48,'#8df5ff');fx(e.x,e.y,'#8df5ff',16,135);for(let k=0;k<6;k++){const a=k*Math.PI/3;FX.push({phantomShard:1,x:e.x,y:e.y-12,vx:Math.cos(a)*rnd(45,105),vy:Math.sin(a)*rnd(45,90)-35,l:.38,life:.38,c:'#8df5ff'})}}}else hitE(e,b);FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8df5ff':'#8deaff',style:ABYS_PROFILE.equippedEffects.includes('impact_ring')?'ring':ABYS_PROFILE.equippedEffects.includes('impact_spark')?'spark':'burst'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
   }
   B=B.filter(b=>!b.dead);
   // inimigos
@@ -1016,6 +1018,44 @@ function drawBossArt(e){
   X.restore();
 }
 
+function drawSpectralWolf(x,y,phase,attack=0,side=1){
+ X.save();X.translate(Math.round(x),Math.round(y));X.scale(side,1);X.imageSmoothingEnabled=false;
+ const px=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(a),Math.round(b),Math.max(1,w),Math.max(1,h))};
+ const bob=Math.round(Math.sin(phase*1.4)*1.5),stride=Math.sin(phase*3.2)*2.5;
+ const lunge=Math.round(attack*7),snarl=attack>.12;
+ const ink='#111827',deep='#202b43',mid='#354963',light='#526d89',silver='#91a9bd',ice='#8df5ff',white='#e6fbff';
+ // Cauda longa em camadas, com ponta espectral.
+ px(-31-lunge,-12+bob,9,6,ink);px(-39-lunge,-18+bob,11,7,deep);px(-46-lunge,-24+bob,10,7,mid);
+ px(-45-lunge,-26+bob,5,3,ice);px(-38-lunge,-17+bob,7,3,silver);
+ // Tronco musculoso e placas de pelo.
+ px(-23-lunge,-16+bob,34,19,ink);px(-19-lunge,-20+bob,27,17,deep);
+ px(-16-lunge,-18+bob,21,9,mid);px(-12-lunge,-14+bob,16,5,light);
+ px(-19-lunge,-5+bob,23,7,deep);px(-11-lunge,-3+bob,13,4,silver);
+ // Pernas em pose variável; durante ataque se inclinam para frente.
+ px(-17-lunge,-1+bob+Math.round(stride),7,12,ink);px(-15-lunge,8+bob+Math.round(stride),9,4,light);
+ px(2-lunge,-1+bob-Math.round(stride),7,12,ink);px(1-lunge,8+bob-Math.round(stride),10,4,light);
+ px(-18-lunge,10+bob+Math.round(stride),5,2,ice);px(4-lunge,10+bob-Math.round(stride),5,2,ice);
+ // Pescoço e cabeça alongada de lobo, com focinho.
+ px(5-lunge,-24+bob,18,17,ink);px(9-lunge,-28+bob,17,17,deep);
+ px(13-lunge,-25+bob,13,10,mid);px(19-lunge,-20+bob,13,8,light);
+ px(27-lunge,-18+bob,9,6,deep);px(31-lunge,-16+bob,5,4,silver);
+ // Orelhas pontudas e sobrancelhas.
+ px(8-lunge,-39+bob,7,14,ink);px(10-lunge,-36+bob,3,8,light);
+ px(20-lunge,-38+bob,7,13,ink);px(22-lunge,-35+bob,3,7,light);
+ px(13-lunge,-27+bob,9,3,silver);px(23-lunge,-24+bob,7,3,mid);
+ // Olho espectral, nariz e presas.
+ px(19-lunge,-23+bob,5,4,ice);px(20-lunge,-22+bob,2,2,white);
+ px(32-lunge,-17+bob,4,3,ink);px(34-lunge,-16+bob,2,2,'#d8f8ff');
+ px(23-lunge,-11+bob,3,5,white);px(28-lunge,-11+bob,3,5,white);
+ // Cristais e marcas rúnicas na pelagem.
+ px(-8-lunge,-11+bob,8,3,ice);px(-5-lunge,-15+bob,3,4,white);
+ px(1-lunge,-9+bob,5,3,silver);px(-23-lunge,-21+bob,5,3,silver);
+ // Idle: respiração e orelhas; ataque: salto e mordida com brilho frontal.
+ if(snarl){px(28-lunge,-7+bob,12,3,white);px(35-lunge,-10+bob,4,5,ice);px(37-lunge,-14+bob,5,3,white);px(31-lunge,-27+bob,12,3,ice)}
+ else{px(29-lunge,-10+bob,6,2,white)}
+ X.globalAlpha=.55;px(12-lunge,-43+bob,2,5,ice);px(23-lunge,-42+bob,2,4,ice);X.globalAlpha=1;
+ X.restore();
+}
 function drawEnemy(e){
   const boss=e.t==='boss',hunter=e.t==='hunter',artillery=e.t==='artillery',shooter=e.t==='shooter',u=1;
   const palette=boss?[
@@ -1117,6 +1157,12 @@ function drawEnemy(e){
   // Pequenos reflexos acompanham a animação sem cobrir o sprite.
   if(moving){pxRect(-2,-24,4,1,shine,u);pxRect(-18,8,3,1,glow,u);pxRect(15,8,3,1,glow,u)}
   if(hurt){X.globalAlpha=.9;pxRect(-10,-18,4,4,shine,u);pxRect(6,-18,4,4,shine,u)}
+  if(e.stun>0){
+    const pulse=.65+.35*Math.sin(tm*22),spin=tm*5+(e.ph||0);
+    X.globalAlpha=.9*pulse;X.fillStyle='#8df5ff';
+    for(let k=0;k<3;k++){const a=spin+k*Math.PI*2/3,sx=Math.round(Math.cos(a)*19),sy=-30+Math.round(Math.sin(a)*7);X.fillRect(sx-3,sy-3,6,6);X.fillStyle='#eaffff';X.fillRect(sx-1,sy-1,2,2);X.fillStyle='#8df5ff'}
+    X.fillRect(-2,-39,4,8);X.fillRect(-6,-35,12,3);X.globalAlpha=1;
+  }
   // Luz de recorte e reflexos em clusters pequenos; a silhueta continua legível.
   const rim=Math.max(1,Math.round((e.r||18)/28));
   X.globalAlpha=.82;
@@ -1522,7 +1568,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.88';
+const GAME_VERSION='v1.0.89';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1585,26 +1631,9 @@ function draw(){
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
   for(let i=0;i<S.familiars;i++){const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12,attack=clamp((p.familiarAttackT||0)/.42,0,1);drawFamiliarBat(fx,fy,tm+i*1.7,attack,Math.cos(an)>=0?1:-1,1.35)}
   for(let i=0;i<S.wolves;i++){
-    const slot=summonSidePosition(p,i,38,62),side=slot.side,wx=slot.x,phase=tm*5+i*1.8;
-    const wy=slot.y+Math.sin(phase)*2.2,step=Math.sin(phase)*2.5;
-    X.save();X.translate(wx,wy);X.scale(side,1);X.shadowColor='#15131f';X.shadowBlur=9;
-    // Cauda em blocos, corpo e patas em pixel art.
-    X.fillStyle='#242333';X.fillRect(-20,-13,7,5);X.fillRect(-25,-18,7,6);X.fillRect(-29,-22,6,6);
-    X.fillStyle='#343447';X.fillRect(-15,-17,27,13);X.fillRect(-11,-22,20,7);
-    X.fillStyle='#4c4d64';X.fillRect(-10,-19,17,5);X.fillRect(-3,-24,10,5);
-    X.fillStyle='#242333';X.fillRect(-12,-7,5,9+step);X.fillRect(6,-7,5,9-step);
-    X.fillStyle='#414258';X.fillRect(-14,0,8,3);X.fillRect(5,0,8,3);
-    // Pescoço e cabeça angular com orelhas pontudas.
-    X.fillStyle='#343447';X.fillRect(7,-23,12,10);X.fillRect(12,-28,5,8);
-    X.fillStyle='#55566e';X.fillRect(14,-25,10,8);X.fillRect(20,-22,7,5);
-    X.fillStyle='#242333';X.fillRect(12,-32,5,8);X.fillRect(20,-30,5,7);
-    X.fillStyle='#9da3bb';X.fillRect(14,-30,2,4);X.fillRect(22,-28,2,3);
-    X.fillStyle='#8df5ff';X.fillRect(21,-24,3,2);
-    X.fillStyle='#b7faff';X.fillRect(23,-24,1,1);
-    X.fillStyle='#17151f';X.fillRect(26,-20,3,2);
-    X.fillStyle='#7deaff';X.fillRect(-2,-15,7,3);X.fillRect(0,-18,3,3);
-    X.fillStyle='#d4e8f4';X.fillRect(-7,-11,5,3);X.fillRect(9,-14,4,3);
-    X.restore();
+    const slot=summonSidePosition(p,i,38,62),phase=tm*4.2+i*1.8;
+    const attack=clamp((p.wolfAttackT||0)/.52,0,1);
+    drawSpectralWolf(slot.x,slot.y+Math.sin(phase)*1.5,phase,attack,slot.side);
   }
 
   // jogador: serafim com manto, asas e halo
@@ -1659,6 +1688,13 @@ function draw(){
     }    else if(f.golemAirBurst){const p=clamp(1-f.l/f.life,0,1),r=10+p*42,fade=1-p;X.save();X.translate(Math.round(f.x/4)*4,Math.round(f.y/4)*4);X.imageSmoothingEnabled=false;
       X.globalAlpha=fade;X.fillStyle='#4b4038';X.fillRect(-r*.55,-r*.35,r*1.1,r*.7);X.fillStyle='#a58b70';X.fillRect(-r*.38,-r*.24,r*.76,r*.48);X.fillStyle='#f0d7a8';X.fillRect(-r*.2,-r*.13,r*.4,r*.26);
       for(let k=0;k<10;k++){const a=k*Math.PI/5,dist=r*(.8+(k%3)*.12),xx=Math.round(Math.cos(a)*dist/4)*4,yy=Math.round(Math.sin(a)*dist/4)*4;X.fillStyle=k%2?'#d7c2a3':'#8b7762';X.fillRect(xx-3,yy-3,6,6)}X.restore()}
+    else if(f.wolfStun){
+      const p=clamp(1-f.l/f.life,0,1),fade=Math.sin(Math.PI*p),spin=tm*8;
+      X.save();X.translate(Math.round(f.x/3)*3,Math.round(f.y/3)*3);X.globalAlpha=fade;X.imageSmoothingEnabled=false;
+      X.strokeStyle='#8df5ff';X.lineWidth=3;X.setLineDash([5,4]);X.beginPath();X.arc(0,0,10+p*27,0,Math.PI*2);X.stroke();X.setLineDash([]);
+      for(let k=0;k<3;k++){const a=spin+k*Math.PI*2/3,rr=18+p*8,xx=Math.round(Math.cos(a)*rr/3)*3,yy=Math.round(Math.sin(a)*rr/3)*3;X.fillStyle='#8df5ff';X.fillRect(xx-4,yy-7,8,14);X.fillStyle='#f0ffff';X.fillRect(xx-1,yy-3,3,6)}
+      X.fillStyle='#d9fbff';X.fillRect(-3,-3,6,6);X.restore();
+    }
     else if(f.phantomShard){X.save();X.globalAlpha=clamp(f.l/(f.life||.42),0,1);X.fillStyle=f.c||'#a978ed';const px=Math.round(f.x/3)*3,py=Math.round(f.y/3)*3;X.fillRect(px-3,py-3,6,6);X.fillStyle='#f4ffff';X.fillRect(px-1,py-1,2,2);X.restore()}
     else if(f.golemImpact){
       const p=clamp(1-f.l/f.life,0,1),ease=1-Math.pow(1-p,2),fade=1-p,snap=v=>Math.round(v/5)*5;
