@@ -2007,7 +2007,7 @@ function drawPixelFloor(){
   }
   X.globalAlpha=1;
 }
-const GAME_VERSION='v1.1.21';;
+const GAME_VERSION='v1.1.22';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2325,13 +2325,14 @@ else if(f.movementBurst){const p=clamp(1-f.l/f.life,0,1),fade=Math.max(0,1-p);X.
     T('P2  '+Math.ceil(hp2)+' / '+Math.ceil(hp2max),22,76,11,'#d7efff');
   }
   const abilityNames={blast:'Explosão Sagrada',chain:'Corrente Elétrica',collapse:'Colapso Abissal',arsenal:'Mísseis Fantasma'};const abilityCd=Math.max(0,p.blastCooldown||0),movementCd=Math.max(0,p.abilityCooldown||0);T(CONTROL_BINDINGS.skill.toUpperCase()+'  '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Explosão Sagrada'),16,105,12,abilityCd>0?'#aaa':'#d9c7ff');T('Recarga: '+(abilityCd>0?abilityCd.toFixed(1)+'s':'PRONTA'),16,124,10,abilityCd>0?'#aaa':'#a8d9b0');const movementNames={dash:'Dash Espectral',double_jump:'Salto Duplo',void_blink:'Passo Dimensional',aether_burst:'Asas do Éter'},flightLeft=Math.max(0,p.flightTime||0);T(CONTROL_BINDINGS.movement.toUpperCase()+'  '+(movementNames[ABYS_PROFILE.equippedMovementSkill]||'Dash Espectral'),16,145,11,movementCd>0?'#aaa':'#d9c7ff');T(flightLeft>0?'VOANDO: '+flightLeft.toFixed(1)+'s':'Recarga: '+(movementCd>0?movementCd.toFixed(1)+'s':'PRONTA'),16,162,10,flightLeft>0?'#8ceaff':movementCd>0?'#aaa':'#a8d9b0');
+  // Linhas do HUD direito com espaçamento vertical uniforme.
   T('Onda '+wave,W-16,28,20,'#fff','right','bold');
   T('Pontos '+score,W-16,50,14,'#ddd','right');
-  T('Abates '+kills,W-16,68,12,'#bbb','right');
+  T('Abates '+kills,W-16,72,12,'#bbb','right');
   if(scene==='play'){
-    const walletX=W-18,walletY=91;
+    const walletX=W-18,walletY=98;
     X.save();X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(walletX-26,walletY);X.lineTo(walletX-19,walletY-9);X.lineTo(walletX-12,walletY);X.lineTo(walletX-19,walletY+9);X.closePath();X.fill();
-    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(runFragments)||0)).toLocaleString('pt-BR'))+' FRAGMENTOS NA PARTIDA',walletX,walletY+4);X.restore();
+    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(runFragments)||0)).toLocaleString('pt-BR'))+' FRAGMENTOS',walletX,walletY+4);X.restore();
   }
   // Dicas de controles removidas da tela durante a partida, mantendo os comandos funcionais.
   const boss=E.find(e=>e.t==='boss');
