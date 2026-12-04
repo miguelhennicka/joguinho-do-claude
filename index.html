@@ -609,27 +609,27 @@ function update(dt){
   if(coopMode&&coopRole==='guest'){
     // Predição local: o convidado move seu próprio mago sem esperar a rede.
     if(P2&&P2.hp>0){
-      const k=keys||{},ax=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0);
+      const k=keys||{},frozen=(P2.freezeUntil||0)>tm,ax=frozen?0:(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0);
       if(ax)P2.face=ax;
-      const flying=(P2.flightTime||0)>0;if(flying)P2.flightTime=Math.max(0,P2.flightTime-dt);const jump=!flying&&(k.w||k[' ']||k.arrowup),ground=P2.y>=GY;
+      const flying=(P2.flightTime||0)>0;if(flying)P2.flightTime=Math.max(0,P2.flightTime-dt);const jump=!frozen&&!flying&&(k.w||k[' ']||k.arrowup),ground=P2.y>=GY;
       P2.vx=ax*S2.spd*((P2.slowUntil||0)>tm?.6:1);
       const jp=jump&&!P2.jumpHeld;if(ground)P2.jumpCount=0;const mj=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jp&&(ground||(P2.jumpCount||0)<mj)){P2.vy=-430;P2.jumpCount=ground?1:(P2.jumpCount||1)+1;if(!ground&&P2.jumpCount===2)FX.push({movementBurst:1,x:P2.x,y:P2.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}P2.jumpHeld=jump;
-      if(flying){const vertical=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);P2.vy=vertical*210}else P2.vy+=900*dt;
-      P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;
+      if(frozen){P2.vx=0;P2.vy=0}else if(flying){const vertical=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);P2.vy=vertical*210}else P2.vy+=900*dt;
+      if(!frozen){P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;}
       if(flying)P2.y=clamp(P2.y,45,GY-55);else{if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}}
       P2.cd=Math.max(0,P2.cd-dt);P2.inv=Math.max(0,P2.inv-dt);
     }
     return;
   }
-  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.abilityCooldown=Math.max(0,(P2.abilityCooldown||0)-dt);P2.cd-=dt;if(coopInput.dash){coopInput.dash=0;const ms=ABYS_PROFILE.equippedMovementSkill;if(ms==='void_blink')performVoidBlink(P2);else if(ms==='aether_burst')performAetherBurst(P2);else if(ms==='dash')performEquippedDash(P2)}if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const flying2=(P2.flightTime||0)>0;if(flying2)P2.flightTime=Math.max(0,P2.flightTime-dt);const jump2=P2.hp>0&&!flying2&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd*((P2.slowUntil||0)>tm?.6:1);const jp2=jump2&&!P2.jumpHeld;if(ground2)P2.jumpCount=0;const mj2=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jp2&&(ground2||(P2.jumpCount||0)<mj2)){P2.vy=-430;P2.jumpCount=ground2?1:(P2.jumpCount||1)+1;if(!ground2&&P2.jumpCount===2)FX.push({movementBurst:1,x:P2.x,y:P2.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}P2.jumpHeld=jump2;if(flying2){const vertical2=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);P2.vy=vertical2*210}else P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(flying2)P2.y=clamp(P2.y,45,GY-55);else{if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;if(Math.abs(coopInput.aimX-P2.x)>12)P2.face=coopInput.aimX>=P2.x?1:-1;const staffAim=Math.atan2(coopInput.aimY-(P2.y-25),coopInput.aimX-P2.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=P2.x+P2.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=P2.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const a=Math.atan2(coopInput.aimY-muzzleY,coopInput.aimX-muzzleX);for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
-  const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
+  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},frozen2=(P2.freezeUntil||0)>tm,ax2=P2.hp>0&&!frozen2?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.abilityCooldown=Math.max(0,(P2.abilityCooldown||0)-dt);P2.cd-=dt;if(coopInput.dash){coopInput.dash=0;const ms=ABYS_PROFILE.equippedMovementSkill;if(ms==='void_blink')performVoidBlink(P2);else if(ms==='aether_burst')performAetherBurst(P2);else if(ms==='dash')performEquippedDash(P2)}if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const flying2=(P2.flightTime||0)>0;if(flying2)P2.flightTime=Math.max(0,P2.flightTime-dt);const jump2=P2.hp>0&&!frozen2&&!flying2&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=frozen2?0:ax2*S.spd*((P2.slowUntil||0)>tm?.6:1);const jp2=jump2&&!P2.jumpHeld;if(ground2)P2.jumpCount=0;const mj2=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jp2&&(ground2||(P2.jumpCount||0)<mj2)){P2.vy=-430;P2.jumpCount=ground2?1:(P2.jumpCount||1)+1;if(!ground2&&P2.jumpCount===2)FX.push({movementBurst:1,x:P2.x,y:P2.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}P2.jumpHeld=jump2;if(frozen2){P2.vx=0;P2.vy=0}else if(flying2){const vertical2=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);P2.vy=vertical2*210}else P2.vy+=900*dt;if(!frozen2){P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;}if(flying2)P2.y=clamp(P2.y,45,GY-55);else{if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;if(Math.abs(coopInput.aimX-P2.x)>12)P2.face=coopInput.aimX>=P2.x?1:-1;const staffAim=Math.atan2(coopInput.aimY-(P2.y-25),coopInput.aimX-P2.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=P2.x+P2.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=P2.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const a=Math.atan2(coopInput.aimY-muzzleY,coopInput.aimX-muzzleX);for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
+  const frozen=(p.freezeUntil||0)>tm,ax=frozen?0:(P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0);if(ax)p.face=ax;
   p.inv-=dt;p.blastCooldown-=dt;p.abilityCooldown=Math.max(0,(p.abilityCooldown||0)-dt);p.cd-=dt;act.dash=0;
   if(act.sacredBlast){act.sacredBlast=0;performSacredBlast(P)}
-  const flying=(p.flightTime||0)>0;if(flying)p.flightTime=Math.max(0,p.flightTime-dt);const jump=P.hp>0&&!flying&&(keys.w||keys[' ']||keys.arrowup),gr=p.y>=GY;
-  p.vx=ax*S.spd*((p.slowUntil||0)>tm?.6:1);
+  const flying=(p.flightTime||0)>0;if(flying)p.flightTime=Math.max(0,p.flightTime-dt);const jump=P.hp>0&&!frozen&&!flying&&(keys.w||keys[' ']||keys.arrowup),gr=p.y>=GY;
+  p.vx=frozen?0:ax*S.spd*((p.slowUntil||0)>tm?.6:1);
   if(ABYS_PROFILE.equippedEffects.some(id=>['trail_void','walk_stars','walk_arcane'].includes(id))&&Math.abs(p.vx)>25&&Math.random()<dt*20){const wid=ABYS_PROFILE.equippedEffects.includes('walk_stars')?'walk_stars':ABYS_PROFILE.equippedEffects.includes('walk_arcane')?'walk_arcane':'trail_void';FX.push({x:p.x-rnd(5,13),y:p.y-rnd(1,5),vx:-p.vx*.07,vy:rnd(-22,-8),l:.38,c:wid==='walk_stars'?'#ffe6a1':wid==='walk_arcane'?'#76dfff':'#a987ed',star:wid==='walk_stars',pixel:1})}
-  const jumpPressed=jump&&!p.jumpHeld;if(!flying){if(gr)p.jumpCount=0;const maxJumps=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jumpPressed&&(gr||(p.jumpCount||0)<maxJumps)){p.vy=-430;p.jumpCount=gr?1:(p.jumpCount||1)+1;if(!gr&&p.jumpCount===2)FX.push({movementBurst:1,x:p.x,y:p.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}p.vy+=900*dt}else{const vertical=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);p.vy=vertical*210}p.jumpHeld=jump;
-  p.x=clamp(p.x+p.vx*dt,52,W-52);p.y+=p.vy*dt;if(flying)p.y=clamp(p.y,45,GY-55);else{if(p.y>=GY){p.y=GY;p.vy=0}if(p.y<30){p.y=30;p.vy=0}}
+  const jumpPressed=jump&&!p.jumpHeld;if(frozen){p.vx=0;p.vy=0}else if(!flying){if(gr)p.jumpCount=0;const maxJumps=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jumpPressed&&(gr||(p.jumpCount||0)<maxJumps)){p.vy=-430;p.jumpCount=gr?1:(p.jumpCount||1)+1;if(!gr&&p.jumpCount===2)FX.push({movementBurst:1,x:p.x,y:p.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}p.vy+=900*dt}else{const vertical=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);p.vy=vertical*210}p.jumpHeld=jump;
+  if(!frozen){p.x=clamp(p.x+p.vx*dt,52,W-52);p.y+=p.vy*dt;}if(flying)p.y=clamp(p.y,45,GY-55);else{if(p.y>=GY){p.y=GY;p.vy=0}if(p.y<30){p.y=30;p.vy=0}}
   if(!p.regenSealed)p.hp=Math.min(p.max,p.hp+S.regen*dt);
   // tiro
   if(M.down&&p.hp>0&&p.cd<=0){
@@ -786,9 +786,22 @@ function update(dt){
           e.y+=(132+Math.sin(tm*1.1)*26-e.y)*dt;
           if(e.cdA<=0){const baseN=ph2?17:11,n=Math.max(1,Math.round(baseN*.7)),spread=ph2?.14:.19;for(let i=0;i<n;i++)eshot(e,a0+(i-(n-1)/2)*spread,ph2?285:250);if(ph2)for(let i=0;i<Math.max(1,Math.round(5*.7));i++)eshot(e,a0+(i-(Math.max(1,Math.round(5*.7))-1)/2)*.42,190);e.cdA=ph2?1.65:2.35;if(wave===5&&!ph2){e.round5NormalCount=(e.round5NormalCount||0)+1;if(e.round5NormalCount%3===0){e.round5BurstLeft=3;e.round5BurstTimer=.18}}}
         }else if(e.bossKind===2){
-          // Oráculo: anéis giratórios que fecham o espaço.
+          // Oráculo de Gelo: anel de lentidão seguido por três estilhaços congelantes.
           e.x+=(W/2+Math.sin(tm*.35)*190-e.x)*dt;e.y+=(115+Math.sin(tm*.9)*22-e.y)*dt;
-          if(e.cdA<=0){const n=ph2?22:16,offset=tm*(ph2?1.25:.8);for(let i=0;i<n;i++)eshot(e,offset+i*6.283/n,ph2?275:235);if(ph2)for(let i=0;i<8;i++)eshot(e,a0+i*6.283/8,155);e.cdA=ph2?2.15:2.8}
+          if((e.iceVolleyLeft||0)>0){
+            e.iceVolleyTimer=(e.iceVolleyTimer||0)-dt*sl;
+            if(e.iceVolleyTimer<=0){
+              const target=getTargetPlayer(e)||p,aim=Math.atan2(target.y-16-e.y,target.x-e.x),spread=(e.iceVolleyLeft-2)*.055;
+              const angle=aim+spread,speed=ph2?245:220;
+              EB.push({x:e.x,y:e.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,d:(e.dmg||20)*1.25,r:9,c:'#c9f5ff',type:2,freezeOnHit:1,life:4});
+              e.iceVolleyLeft--;e.iceVolleyTimer=.48;
+            }
+          }
+          if(e.cdA<=0&&(e.iceVolleyLeft||0)<=0){
+            const n=ph2?22:16,offset=tm*(ph2?1.25:.8),speed=ph2?275:235;
+            for(let i=0;i<n;i++){const a=offset+i*6.283/n;EB.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,d:e.dmg||18,r:7,c:'#72dff5',type:2,slowOnHit:1,life:3.5})}
+            e.iceVolleyLeft=3;e.iceVolleyTimer=.42;e.cdA=ph2?3.1:3.8;
+          }
         }else if(e.bossKind===3){
           // Titã do Impacto: comportamento clássico. Patrulha de um lado para o outro
           // e golpeia verticalmente o chão; nunca calcula posição do jogador para se mover.
@@ -897,7 +910,8 @@ function update(dt){
     for(const hitTarget of getActiveCoopPlayers()){
       if(Math.hypot(b.x-hitTarget.x,b.y-(hitTarget.y-16))>=b.r+12)continue;
       b.dead=1;FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.c||'#ff5b70'});
-      if(b.heavy){hitTarget.slowUntil=Math.max(hitTarget.slowUntil||0,tm+2);ring(hitTarget.x,hitTarget.y-18,48,'#8deaff');FX.push({x:hitTarget.x,y:hitTarget.y-24,l:.55,life:.55,c:'#8deaff',r:20,ring:1});snd(185,.12,'triangle',.025)}
+      if(b.heavy||b.slowOnHit){hitTarget.slowUntil=Math.max(hitTarget.slowUntil||0,tm+(b.heavy?2:2.2));ring(hitTarget.x,hitTarget.y-18,48,'#8deaff');FX.push({x:hitTarget.x,y:hitTarget.y-24,l:.55,life:.55,c:'#8deaff',r:20,ring:1});snd(185,.12,'triangle',.025)}
+      if(b.freezeOnHit){hitTarget.freezeUntil=Math.max(hitTarget.freezeUntil||0,tm+1.5);ring(hitTarget.x,hitTarget.y-20,58,'#d8f8ff');FX.push({x:hitTarget.x,y:hitTarget.y-28,l:.8,life:.8,c:'#bcefff',r:28,ring:1});TX.push({x:hitTarget.x,y:hitTarget.y-66,t:1.2,s:'CONGELADO',c:'#bcefff'});snd(145,.2,'triangle',.035)}
       const oldHp=hitTarget.hp;hurt(b.d||18,hitTarget);
       if(b.sealRegen&&hitTarget.hp<oldHp){hitTarget.regenSealed=1;ring(hitTarget.x,hitTarget.y-20,62,'#8d55b8');FX.push({x:hitTarget.x,y:hitTarget.y-28,l:.7,c:'#24152f',r:25,ring:1});TX.push({x:hitTarget.x,y:hitTarget.y-62,t:1.4,s:'REGENERAÇÃO BLOQUEADA',c:'#c49bff'})}
       break;
@@ -1938,7 +1952,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.05';;
+const GAME_VERSION='v1.1.06';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
