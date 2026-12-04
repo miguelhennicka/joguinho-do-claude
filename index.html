@@ -96,22 +96,43 @@ function tintMageRobe(img,frames,color){
 function projectileShade(hex,factor){const raw=String(hex||'#79dfff').replace('#',''),full=raw.length===3?raw.split('').map(v=>v+v).join(''):raw,n=parseInt(full.slice(0,6),16)||0x79dfff;const r=Math.max(0,Math.min(255,Math.round((n>>16)*factor))),g=Math.max(0,Math.min(255,Math.round(((n>>8)&255)*factor))),b=Math.max(0,Math.min(255,Math.round((n&255)*factor)));return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')}
 function drawPixelMap(map,palette,scale=3,angle=0){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));const h=map.length,w=Math.max(...map.map(row=>row.length)),ox=-Math.floor(w/2),oy=-Math.floor(h/2);for(let y=0;y<h;y++)for(let x=0;x<map[y].length;x++){const color=palette[map[y][x]];if(color){X.fillStyle=color;X.fillRect((ox+x)*scale,(oy+y)*scale,scale,scale)}}X.restore()}
 function drawMageProjectile(color,angle,critical=false){
- X.save();X.rotate(angle);const pulse=1+Math.sin(tm*8)*.06;
- X.globalAlpha=.22;X.fillStyle=color;X.beginPath();X.ellipse(-9,0,15*pulse,7*pulse,0,0,Math.PI*2);X.fill();
- const g=X.createRadialGradient(2,-2,1,0,0,8);g.addColorStop(0,critical?'#fff8cf':'#fff');g.addColorStop(.35,color);g.addColorStop(1,projectileShade(color,.35));
- X.globalAlpha=1;X.fillStyle=g;X.beginPath();X.ellipse(0,0,7*pulse,5*pulse,0,0,Math.PI*2);X.fill();
- X.fillStyle='#fff';X.beginPath();X.arc(2,-2,1.8,0,Math.PI*2);X.fill();
- X.globalAlpha=.7;X.fillStyle=color;X.beginPath();X.arc(-11,-4,2,0,Math.PI*2);X.arc(-15,3,1.4,0,Math.PI*2);X.fill();
- if(critical){X.strokeStyle='#fff1a8';X.lineWidth=1.5;X.beginPath();X.arc(0,0,11,0,Math.PI*2);X.stroke()}X.restore();
+ X.save();X.rotate(angle);
+ // Novo projétil arcano em pixel art: núcleo facetado, ponta de energia e rastro curto.
+ const glow=projectileShade(color,.55),bright=projectileShade(color,1.35),pulse=1+Math.sin(tm*9)*.045;
+ X.globalAlpha=.24;X.fillStyle=color;X.fillRect(-15,-3,12,6);X.fillRect(-11,-5,7,10);
+ X.globalAlpha=1;X.fillStyle=glow;X.fillRect(-7,-5,13,10);X.fillRect(-3,-7,9,14);
+ X.fillStyle=color;X.fillRect(-5,-4,12,8);X.fillRect(-1,-6,8,12);
+ X.fillStyle=critical?'#fff2bd':'#efffff';X.fillRect(2,-3,5,6);X.fillRect(5,-1,3,2);
+ X.fillStyle=bright;X.fillRect(-8,-2,3,4);X.fillRect(9,-2,4,4);
+ X.globalAlpha=.75;X.fillStyle='#fff';X.fillRect(-12,-5,2,2);X.fillRect(-10,5,2,2);
+ if(critical){X.strokeStyle='#fff1a8';X.lineWidth=1.4;X.strokeRect(-8,-8,19,16)}
+ X.globalAlpha=pulse;X.fillStyle=color;X.fillRect(-1,-1,5,2);
+ X.restore();
 }
 function drawEnemyProjectile(color,size,angle,kind='orb'){
- X.save();X.rotate(angle);const r=Math.max(5,Math.min(10,size*.34)),pulse=1+Math.sin(tm*7+size)*.045;
- X.globalAlpha=.2;X.fillStyle=color;X.beginPath();X.ellipse(-r*.8,0,r*1.7,r*.75,0,0,Math.PI*2);X.fill();
- if(kind==='flame'){X.fillStyle=color;X.beginPath();X.moveTo(-r*1.5,0);X.quadraticCurveTo(-r*.6,-r*1.2,r*.45,-r*.72);X.quadraticCurveTo(r*1.7,0,r*.45,r*.72);X.quadraticCurveTo(-r*.6,r*1.2,-r*1.5,0);X.fill();X.fillStyle='#fff0b0';X.beginPath();X.ellipse(r*.25,0,r*.65,r*.32,0,0,Math.PI*2);X.fill()}
- else if(kind==='shard'){X.fillStyle=projectileShade(color,.38);X.beginPath();X.moveTo(-r*1.1,0);X.lineTo(-r*.25,-r);X.lineTo(r*1.2,-r*.25);X.lineTo(r*.5,r*.9);X.closePath();X.fill();X.fillStyle=color;X.beginPath();X.moveTo(-r*.45,0);X.lineTo(0,-r*.65);X.lineTo(r*.8,-r*.12);X.lineTo(r*.3,r*.55);X.closePath();X.fill();X.strokeStyle=projectileShade(color,1.4);X.lineWidth=1.2;X.beginPath();X.moveTo(-r*.1,-r*.55);X.lineTo(r*.45,r*.15);X.stroke()}
- else if(kind==='wave'){X.strokeStyle=projectileShade(color,.45);X.lineWidth=3;X.beginPath();X.moveTo(-r*1.5,0);X.quadraticCurveTo(-r*.5,-r*1.1,r*.1,0);X.quadraticCurveTo(r*.8,r*1.1,r*1.6,0);X.stroke();X.strokeStyle=color;X.lineWidth=1.5;X.beginPath();X.moveTo(-r,0);X.quadraticCurveTo(-r*.25,-r*.6,r*.2,0);X.quadraticCurveTo(r*.7,r*.6,r*1.2,0);X.stroke()}
- else{const g=X.createRadialGradient(-2,-2,1,0,0,r*1.2);g.addColorStop(0,'#fff');g.addColorStop(.25,color);g.addColorStop(1,projectileShade(color,.25));X.fillStyle=g;X.beginPath();X.arc(0,0,r*pulse,0,Math.PI*2);X.fill();X.strokeStyle=projectileShade(color,1.35);X.lineWidth=1.3;X.beginPath();X.arc(0,0,r*pulse+1.5,.3,Math.PI*1.75);X.stroke()}
- X.globalAlpha=.8;X.fillStyle='#fff';X.beginPath();X.arc(r*.25,-r*.25,Math.max(1,r*.16),0,Math.PI*2);X.fill();X.restore();
+ X.save();X.rotate(angle);
+ // Projéteis inimigos redesenhados com silhuetas geométricas distintas por classe.
+ const r=Math.max(4,Math.min(8,size*.27)),shade=projectileShade(color,.38),bright=projectileShade(color,1.35);
+ X.globalAlpha=.2;X.fillStyle=color;X.fillRect(-r*2,-r*.35,r*2,r*.7);
+ if(kind==='flame'){
+   X.fillStyle=shade;X.fillRect(-r,-r*.8,r*2,r*1.6);X.fillRect(-r*1.5,-r*.45,r*1.2,r*.9);
+   X.fillStyle=color;X.fillRect(-r*.4,-r*.65,r*1.6,r*1.3);X.fillRect(r*.6,-r*.35,r*.8,r*.7);
+   X.fillStyle='#fff0b0';X.fillRect(r*.25,-r*.25,r*.7,r*.5);
+ }else if(kind==='shard'){
+   X.fillStyle=shade;X.beginPath();X.moveTo(-r*1.25,0);X.lineTo(-r*.2,-r*1.25);X.lineTo(r*1.35,-r*.2);X.lineTo(r*.35,r*1.2);X.closePath();X.fill();
+   X.fillStyle=color;X.beginPath();X.moveTo(-r*.65,0);X.lineTo(-r*.05,-r*.75);X.lineTo(r*.8,-r*.1);X.lineTo(r*.15,r*.7);X.closePath();X.fill();
+   X.fillStyle=bright;X.fillRect(r*.15,-r*.55,Math.max(1,r*.22),r*.8);
+ }else if(kind==='wave'){
+   X.fillStyle=shade;X.fillRect(-r*1.5,-r*.25,r*3,r*.5);X.fillRect(-r,-r*.7,r*2,r*1.4);
+   X.fillStyle=color;X.fillRect(-r,-r*.16,r*2,r*.32);X.fillRect(-r*.35,-r*.55,r*.7,r*1.1);
+   X.fillStyle='#fff';X.fillRect(r*.35,-r*.12,r*.35,r*.24);
+ }else{
+   X.fillStyle=shade;X.fillRect(-r,-r,r*2,r*2);X.fillRect(-r*.65,-r*1.25,r*1.3,r*2.5);
+   X.fillStyle=color;X.fillRect(-r*.65,-r*.65,r*1.3,r*1.3);
+   X.fillStyle=bright;X.fillRect(-r*.25,-r*.55,r*.65,r*.65);
+   X.fillStyle='#fff';X.fillRect(r*.2,-r*.2,Math.max(1,r*.22),Math.max(1,r*.22));
+ }
+ X.restore();
 }
 function drawFamiliarBat(x,y,phase,attack=0,face=1,scale=1){
  X.save();X.translate(Math.round(x),Math.round(y));X.scale(face*scale,scale);
@@ -1859,7 +1880,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.135';
+const GAME_VERSION='v1.0.136';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1909,13 +1930,13 @@ function draw(){
   for(const e of E)drawEnemy(e);
   // Projéteis: magia do jogador e ataques inimigos têm linguagens visuais distintas.
   for(const b of B){
-    X.save();X.translate(b.x,b.y);
+    X.save();X.translate(b.x,b.y);X.scale(.7,.7);
     if(b.soul){const orb=b.soulTwin?'#83efff':'#cbb5ff';X.globalAlpha=.3;X.fillStyle=orb;X.beginPath();X.ellipse(-5,2,11,7,0,0,Math.PI*2);X.fill();X.globalAlpha=.94;X.fillStyle='#263b58';X.beginPath();X.arc(0,0,b.soulTwin?5:6,0,Math.PI*2);X.fill();X.fillStyle=orb;X.beginPath();X.arc(1,-2,2,0,Math.PI*2);X.fill();X.fillStyle='#f2ffff';X.fillRect(-1,-3,2,2)}
     else{const ve=b.visualEffect||'',col=ve==='shot_electric'?'#82eaff':ve==='shot_shadow'?'#9b55d7':ve==='shot_arcane'?'#8fdcff':b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr||b.storeEffect?13:8;drawMageProjectile(col,Math.atan2(b.vy,b.vx),b.cr);if(ve==='shot_electric'){X.strokeStyle='#d8fbff';X.lineWidth=1.5;X.beginPath();X.moveTo(-10,-4);X.lineTo(-4,2);X.lineTo(0,-5);X.lineTo(6,3);X.stroke()}X.globalAlpha=.7;X.fillStyle='#fff';X.fillRect(-13,-5,2,2);X.fillRect(-8,6,2,2)}
     X.restore();
   }X.shadowBlur=0;
   for(const b of EB){
-    X.save();X.translate(b.x,b.y);
+    X.save();X.translate(b.x,b.y);X.scale(.7,.7);
     if(b.homing){
       // Esfera de fogo sombrio: núcleo negro, borda violeta e partículas que escapam para trás.
       const a=Math.atan2(b.vy,b.vx);X.rotate(a);
@@ -1941,7 +1962,7 @@ function draw(){
    // aliados invocados
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
-  for(let i=0;i<S.familiars;i++){const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12,attack=clamp((p.familiarAttackT||0)/.42,0,1);drawFamiliarBat(fx,fy,tm+i*1.7,attack,Math.cos(an)>=0?1:-1,1.35)}
+  for(let i=0;i<S.familiars;i++){const an=tm*1.2+i*6.283/S.familiars,fx=p.x+Math.cos(an)*38,fy=p.y-82+Math.sin(an)*12,attack=clamp((p.familiarAttackT||0)/.42,0,1);drawFamiliarBat(fx,fy,tm+i*1.7,attack,Math.cos(an)>=0?1:-1,.95)}
   for(let i=0;i<S.wolves;i++){
     const slot=summonSidePosition(p,i,38,62),phase=tm*4.2+i*1.8;
     const attack=clamp((p.wolfAttackT||0)/.52,0,1);
@@ -2128,6 +2149,14 @@ else if(f.playerDash){
   T('Onda '+wave,W-16,28,20,'#fff','right','bold');
   T('Pontos '+score,W-16,50,14,'#ddd','right');
   T('Abates '+kills,W-16,68,12,'#bbb','right');
+  if(scene==='play'){
+    const walletW=132,walletH=30,walletX=W-148,walletY=82;
+    X.save();X.fillStyle='#171327dd';panel(walletX,walletY,walletW,walletH,7);X.fill();
+    X.strokeStyle='#9b79c8';X.lineWidth=1;panel(walletX,walletY,walletW,walletH,7);X.stroke();
+    X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(walletX+13,walletY+15);X.lineTo(walletX+19,walletY+7);X.lineTo(walletX+25,walletY+15);X.lineTo(walletX+19,walletY+23);X.closePath();X.fill();
+    T('FRAGMENTOS',walletX+34,walletY+11,8,'#bca8d8','left','bold');
+    T(isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR'),walletX+walletW-9,walletY+23,12,'#f0ddff','right','bold');X.restore();
+  }
   if(scene==='play'&&SETTINGS.showHints)T('ESC: pausar  •  E: '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Dash Espectral'),W/2,H-12,11,'#c5c2da','center');
   const boss=E.find(e=>e.t==='boss');
   if(boss){
