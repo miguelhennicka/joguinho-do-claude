@@ -524,6 +524,24 @@ function separateCoopPlayers(a,b){
     b.x-=dir*moveB;
   }
 }
+// [AI TARGETING] Seleção segura e dinâmica entre todos os jogadores vivos.
+function getActiveCoopPlayers(){
+  const active=[];
+  if(P&&Number(P.hp)>0&&!P.isDead)active.push(P);
+  if(P2&&Number(P2.hp)>0&&!P2.isDead)active.push(P2);
+  return active;
+}
+function getClosestAlivePlayer(x,y){
+  const active=getActiveCoopPlayers();if(!active.length)return null;
+  let closest=null,best=Infinity;
+  for(const candidate of active){const distance=Math.hypot(candidate.x-x,candidate.y-y);if(distance<best){best=distance;closest=candidate}}
+  return closest;
+}
+function getTargetPlayer(enemy){
+  const active=getActiveCoopPlayers();if(!active.length)return null;
+  if(enemy&&enemy.t==='boss'&&active.length>1)return active[Math.floor(tm/2)%active.length]||getClosestAlivePlayer(enemy.x,enemy.y);
+  return getClosestAlivePlayer(enemy?enemy.x:W/2,enemy?enemy.y:GY);
+}
 function update(dt){
   const p=P;
   if(mobileFireHeld&&P&&scene==='play'&&P.hp>0){const target=nearest(P.x,P.y,2000);if(target){M.x=target.x;M.y=target.y;if(coopMode&&coopRole==='guest'){coopInput.aimX=target.x;coopInput.aimY=target.y}}}
@@ -664,7 +682,7 @@ function update(dt){
     if(e.dead)continue;
     if(e.stun>0){e.stun=Math.max(0,e.stun-dt);continue;}
      if(e.t==='boss'&&e.hp<=e.mhp*.5&&!e.guardHalfSpawned){e.guardHalfSpawned=1;spawnBossGuards(e,5)}
-     const target=P2&&P2.hp>0&&Math.hypot(P2.x-e.x,P2.y-e.y)<Math.hypot(p.x-e.x,p.y-e.y)?P2:p;const dx=target.x-e.x,dy=target.y-16-e.y,d=Math.hypot(dx,dy)||1,v=e.sp*sl*dt;
+     const target=getTargetPlayer(e)||p;const dx=target.x-e.x,dy=target.y-16-e.y,d=Math.hypot(dx,dy)||1,v=e.sp*sl*dt;
     switch(e.t){
       case 'flyer':if(e.guardShot){
         // Guardiões convocados pelos bosses ficam no alto e atacam à distância.
@@ -676,7 +694,7 @@ function update(dt){
         if(e.cdA<=0){eshot(e,Math.atan2(dy,dx),175);e.cdA=rnd(coopMode?2.15:2.35,coopMode?2.65:2.9)}
       }else{e.x+=dx/d*v;e.y+=dy/d*v}break;
       case 'shooter':{const ds=Math.abs(dx);e.x+=(ds>340?1:ds<240?-1:0)*Math.sign(dx)*v;e.y+=(200+Math.sin(tm+e.ph)*50-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.5;if(e.cdA<=0){eshot(e,Math.atan2(dy,dx));e.cdA=2.2}break}
-      case 'hunter':{e.x+=(Math.sin(tm*1.5+e.ph)*.7+Math.sign(dx)*.25)*v;e.y+=(clamp(p.y-115+Math.sin(tm*2+e.ph)*65,75,GY-100)-e.y)*dt*1.25;e.cdA-=dt*sl;e.tele=e.cdA<.8;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*205,vy:Math.sin(a)*205,d:16,r:7,c:'#65e7ff',homing:1,turn:1.25});e.cdA=rnd(coopMode?2.15:2.5,coopMode?2.7:3.1)}break}
+      case 'hunter':{e.x+=(Math.sin(tm*1.5+e.ph)*.7+Math.sign(dx)*.25)*v;e.y+=(clamp(target.y-115+Math.sin(tm*2+e.ph)*65,75,GY-100)-e.y)*dt*1.25;e.cdA-=dt*sl;e.tele=e.cdA<.8;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*205,vy:Math.sin(a)*205,d:16,r:7,c:'#65e7ff',homing:1,turn:1.25});e.cdA=rnd(coopMode?2.15:2.5,coopMode?2.7:3.1)}break}
       case 'artillery':{e.x+=(Math.abs(dx)>410?Math.sign(dx):Math.abs(dx)<300?-Math.sign(dx):0)*v;e.y+=(145+Math.sin(tm*.8+e.ph)*55-e.y)*dt;e.cdA-=dt*sl;e.tele=e.cdA<.9;if(e.cdA<=0){const a=Math.atan2(dy,dx);EB.push({x:e.x,y:e.y,vx:Math.cos(a)*175,vy:Math.sin(a)*175,d:20,r:14,c:'#d18cff',heavy:1});e.cdA=rnd(coopMode?2.6:3,coopMode?3.1:3.6)}break}
       case 'boss':{
         const ph2=e.hp<=e.mhp*.5;
@@ -804,7 +822,7 @@ function update(dt){
   for(const b of EB){
     if(b.delay>0){b.delay=Math.max(0,b.delay-dt);continue}
     const prevX=b.x;
-    if(b.homing){const enemyTarget=P2&&P2.hp>0&&Math.hypot(P2.x-b.x,P2.y-b.y)<Math.hypot(p.x-b.x,p.y-b.y)?P2:p;const target=Math.atan2(enemyTarget.y-16-b.y,enemyTarget.x-b.x),current=Math.atan2(b.vy,b.vx);let diff=Math.atan2(Math.sin(target-current),Math.cos(target-current));const a=current+clamp(diff,-b.turn*dt,b.turn*dt),speed=205;b.vx=Math.cos(a)*speed;b.vy=Math.sin(a)*speed}
+    if(b.homing){const enemyTarget=getClosestAlivePlayer(b.x,b.y)||p;const target=Math.atan2(enemyTarget.y-16-b.y,enemyTarget.x-b.x),current=Math.atan2(b.vy,b.vx);let diff=Math.atan2(Math.sin(target-current),Math.cos(target-current));const a=current+clamp(diff,-b.turn*dt,b.turn*dt),speed=205;b.vx=Math.cos(a)*speed;b.vy=Math.sin(a)*speed}
     b.x+=b.vx*dt;b.y+=b.vy*dt;
     if(b.groundWave){
       const targets=[p,...(P2&&P2.hp>0?[P2]:[])];
@@ -817,8 +835,14 @@ function update(dt){
       if(b.x<-30||b.x>W+30)b.dead=1;
       continue;
     }
-    const hitTarget=P2&&P2.hp>0&&Math.hypot(b.x-P2.x,b.y-(P2.y-16))<Math.hypot(b.x-p.x,b.y-(p.y-16))?P2:p;
-    if(Math.hypot(b.x-hitTarget.x,b.y-(hitTarget.y-16))<b.r+12){b.dead=1;FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.c||'#ff5b70'});const oldHp=hitTarget.hp;hurt(b.d||18,hitTarget);if(b.sealRegen&&hitTarget.hp<oldHp){hitTarget.regenSealed=1;ring(hitTarget.x,hitTarget.y-20,62,'#8d55b8');FX.push({x:hitTarget.x,y:hitTarget.y-28,l:.7,c:'#24152f',r:25,ring:1});TX.push({x:hitTarget.x,y:hitTarget.y-62,t:1.4,s:'REGENERAÇÃO BLOQUEADA',c:'#c49bff'})}}
+    // Projéteis inimigos testam colisão contra todos os jogadores vivos.
+    for(const hitTarget of getActiveCoopPlayers()){
+      if(Math.hypot(b.x-hitTarget.x,b.y-(hitTarget.y-16))>=b.r+12)continue;
+      b.dead=1;FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.c||'#ff5b70'});
+      const oldHp=hitTarget.hp;hurt(b.d||18,hitTarget);
+      if(b.sealRegen&&hitTarget.hp<oldHp){hitTarget.regenSealed=1;ring(hitTarget.x,hitTarget.y-20,62,'#8d55b8');FX.push({x:hitTarget.x,y:hitTarget.y-28,l:.7,c:'#24152f',r:25,ring:1});TX.push({x:hitTarget.x,y:hitTarget.y-62,t:1.4,s:'REGENERAÇÃO BLOQUEADA',c:'#c49bff'})}
+      break;
+    }
     if(b.x<-30||b.x>W+30||b.y>GY+20||b.y<-50)b.dead=1;
   }
   EB=EB.filter(b=>!b.dead);if(EB.length>140)EB.splice(0,EB.length-140);
@@ -1834,7 +1858,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.134';
+const GAME_VERSION='v1.0.135';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2552,6 +2576,10 @@ function coopUpdateOffer(target,incoming){
 }
 function coopApplyPendingSnapshot(){
  const m=coopPendingSnapshot;if(!m)return;coopPendingSnapshot=null;
+ // [HOST AUTHORITY] O Guest usa os mesmos limites lógicos enviados pelo Host.
+ if(Number.isFinite(m.worldWidth)&&m.worldWidth>200)W=m.worldWidth;
+ if(Number.isFinite(m.worldHeight)&&m.worldHeight>200)H=m.worldHeight;
+ if(Number.isFinite(m.groundY)&&m.groundY>100)GY=m.groundY;
  const remotePX=m.P.x,remotePY=m.P.y,remoteP2X=m.P2&&Number.isFinite(m.P2.x)?m.P2.x:NaN,remoteP2Y=m.P2&&Number.isFinite(m.P2.y)?m.P2.y:NaN;
  const oldPX=P?P.x:NaN,oldPY=P?P.y:NaN,oldP2X=P2?P2.x:NaN,oldP2Y=P2?P2.y:NaN;
  P=m.P;
@@ -2592,7 +2620,7 @@ coopNetworkTimer=setInterval(()=>{
   if(coopPicks.guest!==null&&now-coopPickSentAt>250){coopPickSentAt=now;coopSend({type:'pick',cardId:coopPicks.guest})}
  }
  if(coopMode&&coopRole==='host'&&coopGuestReady&&coopConn&&coopConn.open&&scene!=='menu'&&P){
-  coopSend({type:'snapshot',seq:++coopSnapshotSeq,scene,wave,score,kills,tm,P:{...P},P2:P2?{...P2}:null,E:E.map(e=>({...e})),B:B.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,l:b.l,cr:b.cr,sp:b.sp})),EB:EB.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,c:b.c,r:b.r,type:b.type})),offer:offer.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),offer2:offer2.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),rolls,rolls2,runTime,wt,coopPicks:{...coopPicks}});
+  coopSend({type:'snapshot',seq:++coopSnapshotSeq,scene,worldWidth:Math.round(W),worldHeight:Math.round(H),groundY:Math.round(GY),wave,score,kills,tm,P:{...P},P2:P2?{...P2}:null,E:E.map(e=>({...e})),B:B.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,d:b.d,l:b.l,cr:b.cr,sp:b.sp,pi:b.pi,bn:b.bn,visualEffect:b.visualEffect,storeEffect:b.storeEffect,soul:b.soul,critical:b.critical})),EB:EB.filter(b=>b.x>-40&&b.x<W+40&&b.y>-40&&b.y<H+40).slice(-120).map(b=>({...b})),offer:offer.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),offer2:offer2.map(cd=>({id:cd.id,n:cd.n,r:cd.r,t:cd.t,d:cd.d})),rolls,rolls2,runTime,wt,coopPicks:{...coopPicks}});
  }
 },50);
 let last=performance.now(),lastDraw=0,acc=0;
@@ -2602,7 +2630,9 @@ function loop(t){
   if(coopMode&&coopRole==='host'&&coopPendingStart){coopPendingStart=false;coopStartHost()}
   if(coopMode&&coopRole==='host'&&coopPendingRestart&&scene==='dead'){coopPendingRestart=false;newRun()}
   acc+=Math.min(.1,(t-last)/1000);last=t;
-  while(acc>=1/60){if(!skillConsolePaused){if(scene=='play')update(1/60);if(scene=='dead')deadT-=1/60}acc-=1/60}
+  // [HOST AUTHORITY] Só o Host executa física, IA, colisões, spawns e simulação.
+  // [GUEST RENDER & INPUT] O Guest aplica snapshots, interpola e desenha; não executa update().
+  while(acc>=1/60){if(!skillConsolePaused&&!(coopMode&&coopRole==='guest')){if(scene=='play')update(1/60);if(scene=='dead')deadT-=1/60}acc-=1/60}
   if(coopMode&&coopRole==='guest'&&P){
     const alpha=1-Math.exp(-Math.max(0,(t-coopInterpStart))/75),blend=Math.min(.35,alpha);
     if(Number.isFinite(coopInterpTargetX)){P.x+=(coopInterpTargetX-P.x)*blend;P.y+=(coopInterpTargetY-P.y)*blend}
