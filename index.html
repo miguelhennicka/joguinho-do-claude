@@ -2046,7 +2046,7 @@ function drawPixelFloor(){
   }
   X.restore();
 }
-const GAME_VERSION='v1.1.39';;let noticeMessage='';
+const GAME_VERSION='v1.1.40';;let noticeMessage='';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -3014,18 +3014,24 @@ function firebaseErrorMessage(error){
  return messages[code]||('Falha no Firebase'+(code?' ('+code+')':'')+': '+String(error?.message||'erro desconhecido'));
 }
 async function waitFirebase(){
- // Não deixa a persistência travada impedir o login: após 4 s, tenta autenticar mesmo assim.
- await Promise.race([authReady,new Promise(resolve=>setTimeout(resolve,4000))]);
+ // A persistência pode demorar em alguns navegadores; não bloqueia a tentativa de login.
+ await Promise.race([authReady,new Promise(resolve=>setTimeout(resolve,2500))]);
+}
+function withAuthTimeout(promise,label='O Firebase demorou para responder'){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+'. Confira a conexão e tente novamente.')),15000)})]).finally(()=>clearTimeout(timer));
 }
 window.openUltRank=()=>{panel.classList.add('open');loadRanking()};$('ur-close').onclick=()=>panel.classList.remove('open');
 authEntry.addEventListener('click',()=>{gate.hidden=false;$g('alg-message').textContent='Entre ou crie sua conta para salvar seu progresso.'});
-$g('alg-google').onclick=async()=>{const b=$g('alg-google');b.disabled=true;$g('alg-message').textContent='Conectando ao Firebase...';try{await waitFirebase();await signInWithPopup(auth,new GoogleAuthProvider());gate.hidden=true;$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
-$g('alg-login').onclick=async()=>{const email=$g('alg-email').value.trim(),pass=$g('alg-pass').value;if(!email||!pass){$g('alg-message').textContent='Informe seu e-mail e sua senha.';return}const b=$g('alg-login');b.disabled=true;$g('alg-message').textContent='Verificando sua conta...';try{await waitFirebase();await signInWithEmailAndPassword(auth,email,pass);gate.hidden=true;$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
-$g('alg-register').onclick=async()=>{const name=$g('alg-name').value.trim(),email=$g('alg-email').value.trim(),pass=$g('alg-pass').value;if(!name||!email||!pass){$g('alg-message').textContent='Preencha nome, e-mail e senha para criar a conta.';return}const b=$g('alg-register');b.disabled=true;$g('alg-message').textContent='Criando sua conta...';try{await waitFirebase();const cred=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,'rankings',cred.user.uid),{uid:cred.user.uid,name,username:name,updatedAt:serverTimestamp()},{merge:true});await reload(cred.user);setAccountName(name);gate.hidden=true;$g('alg-message').textContent='Conta criada!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
+$g('alg-google').onclick=async()=>{const b=$g('alg-google');b.disabled=true;$g('alg-message').textContent='Conectando ao Firebase...';try{await waitFirebase();await withAuthTimeout(signInWithPopup(auth,new GoogleAuthProvider()),'O login do Google não respondeu em 15 segundos.');gate.hidden=true;$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
+$g('alg-login').onclick=async()=>{const email=$g('alg-email').value.trim(),pass=$g('alg-pass').value;if(!email||!pass){$g('alg-message').textContent='Informe seu e-mail e sua senha.';return}const b=$g('alg-login');b.disabled=true;$g('alg-message').textContent='Conectando e verificando sua conta...';try{await waitFirebase();await withAuthTimeout(signInWithEmailAndPassword(auth,email,pass),'O Firebase não respondeu ao pedido de login em 15 segundos.');gate.hidden=true;$g('alg-message').textContent='Login realizado!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
+$g('alg-register').onclick=async()=>{const name=$g('alg-name').value.trim(),email=$g('alg-email').value.trim(),pass=$g('alg-pass').value;if(!name||!email||!pass){$g('alg-message').textContent='Preencha nome, e-mail e senha para criar a conta.';return}const b=$g('alg-register');b.disabled=true;$g('alg-message').textContent='Criando sua conta...';try{await waitFirebase();const cred=await withAuthTimeout(createUserWithEmailAndPassword(auth,email,pass),'O Firebase não respondeu à criação da conta em 15 segundos.');await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,'rankings',cred.user.uid),{uid:cred.user.uid,name,username:name,updatedAt:serverTimestamp()},{merge:true});await reload(cred.user);setAccountName(name);gate.hidden=true;$g('alg-message').textContent='Conta criada!'}catch(e){$g('alg-message').textContent=firebaseErrorMessage(e)}finally{b.disabled=false}};
 
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadRanking(){$('ur-list').textContent='Carregando...';try{const q=query(collection(db,'rankings'),orderBy('score','desc'),limit(50)),snap=await getDocs(q);if(snap.empty){$('ur-list').textContent='Ainda não há pontuações.';return}$('ur-list').innerHTML=snap.docs.map((d,i)=>{const v=d.data(),a=v.photoURL?'<img src="'+esc(v.photoURL)+'" alt="">':'<span class="ur-avatar">✦</span>';const sec=v.bestRunSeconds||0,round=v.bestRunWave||v.wave||0;return '<div class="ur-entry"><b>#'+(i+1)+'</b>'+a+'<div><b>'+esc(v.name||'Jogador')+'</b><div class="ur-sub">'+Math.floor(sec/60)+' min '+sec%60+' s na melhor partida · chegou à onda '+round+'</div></div><div class="ur-score">'+(v.score||0).toLocaleString('pt-BR')+' pts</div></div>'}).join('')}catch(e){$('ur-list').textContent='Não foi possível carregar. Confira as regras do Firestore.';console.error(e)}}
+const authStartupTimer=setTimeout(()=>{if(gate.hidden===false&&$g('alg-message').textContent==='Verificando sua sessão...')$g('alg-message').textContent='A verificação da sessão está demorando. Você ainda pode tentar entrar; se não responder, confira a conexão com o Firebase.'},8000);
 onAuthStateChanged(auth,async u=>{
+ clearTimeout(authStartupTimer);
  // Mantém a tela de conta aberta para quem não está autenticado e libera quem já entrou.
  gate.hidden=true;
  $g('alg-message').textContent=u?'Sessão reconhecida.':'Você pode jogar sem entrar; faça login para sincronizar seu progresso.';
