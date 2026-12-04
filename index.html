@@ -1990,16 +1990,16 @@ function draw(){
       const a=Math.atan2(b.vy,b.vx);X.rotate(a);
       for(let i=0;i<(LOW_POWER_MODE?4:9);i++){
         const k=i/9,drift=Math.sin(tm*8+i*2.4)*3,back=-10-k*15;
-        X.globalAlpha=(.48-k*.035)*(.72+.28*Math.sin(tm*10+i));
+        X.globalAlpha=(.76-k*.035)*(.78+.22*Math.sin(tm*10+i));
         X.fillStyle=i%3===0?'#9a78bd':i%2?'#51445f':'#17131f';
         X.fillRect(back+drift,-5+Math.cos(tm*7+i*1.7)*7,3+(i%3),3+(i%2)*2);
       }
       X.globalAlpha=1;X.shadowColor='#9a65c8';X.shadowBlur=15;
       X.fillStyle='#08070d';X.beginPath();X.arc(0,0,10,0,Math.PI*2);X.fill();
-      X.shadowBlur=0;X.fillStyle='#21182d';X.beginPath();X.arc(1,-1,7,0,Math.PI*2);X.fill();
-      X.fillStyle='#08070d';X.beginPath();X.arc(2,1,4,0,Math.PI*2);X.fill();
+      X.shadowBlur=0;X.fillStyle='#49345f';X.beginPath();X.arc(1,-1,7,0,Math.PI*2);X.fill();
+      X.fillStyle='#21142f';X.beginPath();X.arc(2,1,4,0,Math.PI*2);X.fill();
       X.fillStyle='#b58bdc';X.fillRect(-4,-5,3,2);X.fillRect(4,3,2,2);
-      X.globalAlpha=.8;X.fillStyle='#b58bdc';X.fillRect(-13,-2,3,3);X.fillRect(-18,5,2,2);
+      X.globalAlpha=1;X.fillStyle='#d0a8f5';X.fillRect(-13,-2,3,3);X.fillRect(-18,5,2,2);
     }else{
       const col=b.c||'#ff4d4d',size=b.heavy?28:b.type?22:18,kind=b.flame?'flame':b.groundWave?'wave':b.sealRegen?'orb':([1,2,4,6].includes(b.type)?'shard':'orb');
       X.shadowColor=col;X.shadowBlur=8;drawEnemyProjectile(col,size,Math.atan2(b.vy,b.vx),kind);
