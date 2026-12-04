@@ -2552,16 +2552,17 @@ function coopUpdateOffer(target,incoming){
 }
 function coopApplyPendingSnapshot(){
  const m=coopPendingSnapshot;if(!m)return;coopPendingSnapshot=null;
+ const remotePX=m.P.x,remotePY=m.P.y,remoteP2X=m.P2&&Number.isFinite(m.P2.x)?m.P2.x:NaN,remoteP2Y=m.P2&&Number.isFinite(m.P2.y)?m.P2.y:NaN;
  const oldPX=P?P.x:NaN,oldPY=P?P.y:NaN,oldP2X=P2?P2.x:NaN,oldP2Y=P2?P2.y:NaN;
  P=m.P;
  if(Number.isFinite(oldPX)){P.x=oldPX;P.y=oldPY}
  P2=m.P2&&typeof m.P2==='object'?m.P2:null;
  if(P2){
-  if(Number.isFinite(oldP2X)){P2.x=oldP2X;P2.y=oldP2Y;coopGuestTargetP2X=m.P2.x;coopGuestTargetP2Y=m.P2.y;coopGuestHasTargetP2=true}
+  if(Number.isFinite(oldP2X)){P2.x=oldP2X;P2.y=oldP2Y;coopGuestTargetP2X=remoteP2X;coopGuestTargetP2Y=remoteP2Y;coopGuestHasTargetP2=true}
   if(!coopGuestStatsReady||(coopLastSnapshotScene==='cards'&&m.scene!=='cards')){S2=calculatePlayerStats(P2);coopGuestStatsReady=true}
  }else coopGuestHasTargetP2=false;
  E=m.E;B=m.B;EB=m.EB;
- coopInterpTargetX=m.P.x;coopInterpTargetY=m.P.y;coopInterpStart=performance.now();
+ coopInterpTargetX=remotePX;coopInterpTargetY=remotePY;coopInterpStart=performance.now();
  wave=m.wave;score=m.score;kills=m.kills;tm=m.tm;runTime=m.runTime;wt=m.wt;
  coopUpdateOffer(offer,m.offer2);coopUpdateOffer(offer2,m.offer2);
  rolls=Number.isFinite(m.rolls)?m.rolls:0;rolls2=Number.isFinite(m.rolls2)?m.rolls2:0;
