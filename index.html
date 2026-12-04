@@ -387,6 +387,9 @@ function newRun(){
 }
 function next(){
   if(wave>0)addFragments(30,'onda '+wave);
+  // Toda nova onda começa com a habilidade equipada pronta para uso.
+  if(P){P.abilityCooldown=0;P.blastCooldown=0}
+  if(P2){P2.abilityCooldown=0;P2.blastCooldown=0}
    wave++;wt=2;const av=['flyer'];if(wave>=2)av.push('shooter');if(wave>=12)av.push('artillery');
   const boss=wave%5==0;let n=boss?0:Math.min(82,Math.floor((5+wave*1.8)*.8)*(coopMode?2.3:1));if(wave<=10&&!boss)n=Math.ceil(n*1.2);Q=[];
   for(let i=0;i<n;i++)Q.push({t:av[Math.floor(Math.random()*av.length)]});
@@ -1916,7 +1919,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.149';;
+const GAME_VERSION='v1.0.150';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2803,6 +2806,18 @@ onAuthStateChanged(auth,async u=>{
   return;
  }
  accountProfileUid=u.uid;
+ // Compensação única de 1.000 fragmentos para a conta indicada.
+ if(String(u.email||'').trim().toLowerCase()==='vinicius_a_tomaz@estudante.sesisenai.org.br'){
+  try{
+   const giftRef=doc(db,'rankings',u.uid),giftSnap=await getDoc(giftRef),giftData=giftSnap.exists()?(giftSnap.data()||{}):{};
+   if(!giftData.fragmentGiftV150){
+    await setDoc(giftRef,{uid:u.uid,fragmentGiftV150:{amount:1000,at:serverTimestamp(),reason:'compensacao'}},{merge:true});
+    ABYS_PROFILE.fragments+=1000;ABYS_PROFILE.lastReward={amount:1000,reason:'compensacao de suporte',at:Date.now()};saveAbysProfile();
+    const store=document.getElementById('abys-store');if(store&&store.style.display!=='none')renderAbysStore(store._tab||'Habilidades');
+    console.info('Compensação de 1.000 fragmentos aplicada localmente para a conta autorizada.');
+   }
+  }catch(e){console.warn('Não foi possível aplicar a compensação de fragmentos:',e)}
+ }
  let savedName='';
  try{
   const profileSnap=await getDoc(doc(db,'rankings',u.uid));
