@@ -1473,7 +1473,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.68';
+const GAME_VERSION='v1.0.69';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1743,28 +1743,39 @@ function draw(){
     X.restore();return;
   }
   if(scene=='cards'){
-    X.fillStyle='#000a';X.fillRect(0,0,W,H);
-    T('Onda '+(wave)+' vencida! Escolha uma carta',W/2,60,28,'#ffd98a','center','bold');if(coopMode){const mine=coopRole==='host'?coopPicks.host:coopPicks.guest,other=coopRole==='host'?coopPicks.guest:coopPicks.host;T(mine!==null?'Você já escolheu. Aguardando o outro jogador...':other!==null?'O outro jogador já escolheu. Agora é sua vez!':'Cada jogador deve escolher uma carta.',W/2,84,13,'#c9c1df','center');}
+    X.fillStyle='#050817eF';X.fillRect(0,0,W,H);
+    // Moldura da tela de escolha com acabamento de blocos.
+    X.fillStyle='#090f22';X.fillRect(W/2-360,24,720,54);X.fillStyle='#40547f';X.fillRect(W/2-360,24,720,4);X.fillRect(W/2-360,74,720,4);X.fillRect(W/2-360,28,4,46);X.fillRect(W/2+356,28,4,46);
+    T('ONDA '+wave+' CONCLUÍDA  //  ESCOLHA UMA CARTA',W/2,58,22,'#ffe3a0','center','bold');
+    if(coopMode){const mine=coopRole==='host'?coopPicks.host:coopPicks.guest,other=coopRole==='host'?coopPicks.guest:coopPicks.host;T(mine!==null?'VOCÊ JÁ ESCOLHEU · AGUARDANDO O OUTRO JOGADOR':other!==null?'O OUTRO JOGADOR JÁ ESCOLHEU · SUA VEZ':'CADA JOGADOR DEVE ESCOLHER UMA CARTA',W/2,96,11,'#c9d7f2','center','bold')}
     offer.forEach((cd,i)=>{
-      const x=cardX(i),hov=M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH,y=hov?100:110,rc=RAR[cd.r][1];
-      const cg=X.createLinearGradient(x,y,x,y+CH);cg.addColorStop(0,'#282342');cg.addColorStop(.55,'#19182e');cg.addColorStop(1,'#0d1222');
-      X.fillStyle=cg;panel(x,y,CW,CH,16);X.fill();
-      X.save();X.shadowColor=rc;X.shadowBlur=hov?18:7;X.strokeStyle=rc;X.lineWidth=hov?3:2;panel(x,y,CW,CH,16);X.stroke();X.restore();
-      X.fillStyle=rc;panel(x+12,y+10,CW-24,24,7);X.fill();
-      T(RAR[cd.r][0].toUpperCase(),x+CW/2,y+26,11,'#171526','center','bold');
+      const x=cardX(i),hov=M.x>x&&M.x<x+CW&&M.y>105&&M.y<105+CH,y=hov?102:110,rc=RAR[cd.r][1];
+      // Cartão pixel art: sombra em degraus, moldura recortada e fundo sólido.
+      X.fillStyle='#030611';X.fillRect(x+7,y+7,CW,CH);X.fillStyle='#0a1022';X.fillRect(x+3,y+3,CW,CH);
+      X.fillStyle='#263653';X.fillRect(x,y,CW,CH);X.fillStyle='#101a31';X.fillRect(x+4,y+4,CW-8,CH-8);
+      X.fillStyle=rc;X.fillRect(x+4,y+4,CW-8,5);X.fillRect(x+4,y+4,5,CH-8);X.fillRect(x+CW-9,y+4,5,CH-8);X.fillRect(x+4,y+CH-9,CW-8,5);
+      // Cantos recortados e pequenos rebites quadrados.
+      X.fillStyle='#050a18';X.fillRect(x,y,8,8);X.fillRect(x+CW-8,y,8,8);X.fillRect(x,y+CH-8,8,8);X.fillRect(x+CW-8,y+CH-8,8,8);
+      X.fillStyle=rc;X.fillRect(x+10,y+12,5,5);X.fillRect(x+CW-15,y+12,5,5);X.fillRect(x+10,y+CH-17,5,5);X.fillRect(x+CW-15,y+CH-17,5,5);
+      if(hov){X.fillStyle='#fff0b8';X.fillRect(x+12,y+10,CW-24,2);X.fillRect(x+12,y+CH-12,CW-24,2)}
+      // Faixa superior de raridade em estilo HUD pixelado.
+      X.fillStyle='#080d1b';X.fillRect(x+16,y+14,CW-32,23);X.fillStyle=rc;X.fillRect(x+18,y+16,CW-36,19);
+      T(RAR[cd.r][0].toUpperCase(),x+CW/2,y+30,10,'#101426','center','bold');
       drawCardArt(cd,x,y,CW);
-      cardFitText(cd.n,x+CW/2,y+157,CW-36,13,'#fff',true);
-      cardFitText(cd.t.join(' · '),x+CW/2,y+178,CW-36,8,'#aeb5d0');
-      cardWrapFit(cd.d,x+CW/2,y+190,CW-36,12,9,'#e8e4f4',2);
-      X.fillStyle='#ffffff12';panel(x+12,y+CH-54,CW-24,28,7);X.fill();
-      cardFitText('Possui ×'+(P.own[cd.id]||0),x+CW/2,y+CH-36,CW-36,9,'#c6c9df',true);
-      cardFitText('['+(i+1)+']',x+CW/2,y+CH-12,CW-36,9,rc,true);
+      X.fillStyle='#080d1b';X.fillRect(x+13,y+139,CW-26,2);X.fillStyle=rc;X.fillRect(x+13,y+139,Math.max(24,(CW-26)*(cd.r===3?1:cd.r===2?.78:cd.r===1?.55:.32)),2);
+      cardFitText(cd.n,x+CW/2,y+158,CW-30,13,'#fff0c9',true);
+      cardFitText(cd.t.join(' · '),x+CW/2,y+178,CW-30,8,'#a9c6e8');
+      cardWrapFit(cd.d,x+CW/2,y+192,CW-34,12,9,'#e3eafa',2);
+      // Barra inferior separada para quantidade já adquirida e tecla.
+      X.fillStyle='#080d1b';X.fillRect(x+13,y+CH-48,CW-26,30);X.fillStyle='#344a70';X.fillRect(x+13,y+CH-48,CW-26,2);
+      cardFitText('POSSUI ×'+(P.own[cd.id]||0),x+CW/2,y+CH-29,CW-34,9,'#c7d9f5',true);
+      X.fillStyle=rc;X.fillRect(x+CW/2-17,y+CH-13,34,2);cardFitText('['+(i+1)+']',x+CW/2,y+CH-5,CW-30,8,rc,true);
     });
-    const bx=W/2-140,by=H-150;X.fillStyle=rolls>0?'#33406b':'#333';RR(bx,by,280,38);X.fill();cardFitText('Rolar de novo (R) · '+rolls,W/2,by+25,260,12,'#fff',true);
-    T('Dano '+S.dmg.toFixed(0)+' · Cadência '+S.rate.toFixed(1)+'/s · Tiros '+S.shots+' · Crítico '+Math.round(S.crit*100)+'% ×'+S.cm.toFixed(1)+' · Vida '+P.max,W/2,H-58,14,'#ddd','center');
+    const bx=W/2-140,by=H-150;X.fillStyle='#070d1d';X.fillRect(bx+4,by+4,280,38);X.fillStyle=rolls>0?'#526b9a':'#343b50';X.fillRect(bx,by,280,38);X.fillStyle='#b9c9e9';X.fillRect(bx,by,280,3);X.fillRect(bx,by+35,280,3);cardFitText('ROLAR NOVAMENTE [R] · '+rolls,W/2,by+25,260,11,'#fff0c9',true);
+    T('DANO '+S.dmg.toFixed(0)+'  ·  CADÊNCIA '+S.rate.toFixed(1)+'/s  ·  TIROS '+S.shots+'  ·  CRÍTICO '+Math.round(S.crit*100)+'% ×'+S.cm.toFixed(1)+'  ·  VIDA '+P.max,W/2,H-58,11,'#d6e1f5','center','bold');
     const names=Object.keys(P.own).map(id=>CARDS.find(x=>x.id==id).n+' ×'+P.own[id]).join(' · ');
-    if(names)wrap(names,40,H-34,W-80,16,12,'#9aa0b4');
-    if(P.syn.length)T('Sinergias: '+P.syn.join('  |  '),W/2,H-12,12,'#ffd34d','center');
+    if(names)wrap(names,40,H-34,W-80,15,11,'#9eafd0');
+    if(P.syn.length)T('SINERGIAS: '+P.syn.join('  |  '),W/2,H-12,11,'#ffe08b','center','bold');
   }
   if(scene=='pause'){
     X.fillStyle='#000c';X.fillRect(0,0,W,H);
