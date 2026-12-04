@@ -327,7 +327,7 @@ function addFragments(amount,reason='partida'){
 }
 function purchaseAbysItem(id){
  const item=ABYS_ITEMS.find(x=>x.id===id);if(!item||item.locked)return {ok:false,reason:'Indisponível'};
- if(!isAbysAdmin()&&!String(item.tab||'').startsWith('Habilidades'))return {ok:false,reason:'Esta área é exclusiva do administrador.'};
+ if(!isAbysAdmin()&&!String(item.tab||'').startsWith('Habilidades')&&item.tab!=='Consumíveis')return {ok:false,reason:'Esta área é exclusiva do administrador.'};
  if(ABYS_PROFILE.unlocked.includes(id)||ABYS_PROFILE.owned.includes(id)||ABYS_PROFILE.accessories.includes(id)||ABYS_PROFILE.skins.includes(id)||ABYS_PROFILE.effects.includes(id))return {ok:false,reason:'Já adquirido'};
  if(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId))return {ok:false,reason:'Desbloqueie a classe primeiro'};
  if(!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price)return {ok:false,reason:'Fragmentos insuficientes'};
@@ -923,7 +923,7 @@ function update(dt){
   EB=EB.filter(b=>!b.dead);if(EB.length>140)EB.splice(0,EB.length-140);
   // ondas
   spT-=dt;if(spT<=0&&Q.length&&E.length<(coopMode?68:28)){const q=Q.shift();mk(q.t,q.e,q.kind||1);spT=Math.max(.35,.95-wave*.018)}
-  if(!Q.length&&!E.length&&wt<0){scene='cards';syncMobileControlsVisibility();offer=roll(wave%10==0?4:3);offer2=coopMode?roll(wave%10==0?4:3,offer):[];rolls2=3;coopPicks={host:null,guest:null};if(!P.regenSealed&&P.hp<P.max*.5)P.hp=P.max*.5;if(P2&&!P2.regenSealed&&P2.hp<P2.max*.5)P2.hp=P2.max*.5;B=[];EB=[]}
+  if(!Q.length&&!E.length&&wt<0){scene='cards';syncMobileControlsVisibility();offer=roll(wave%10==0?4:3);offer2=coopMode?roll(wave%10==0?4:3,offer):[];rolls2=3;coopPicks={host:null,guest:null};if(P.hp<P.max*.5)P.hp=P.max*.5;if(P2&&P2.hp<P2.max*.5)P2.hp=P2.max*.5;B=[];EB=[]}
   // efeitos
   for(const f of FX){f.l-=dt;if(f.familiarSoul){
  const target=f.target;
