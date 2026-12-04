@@ -1919,7 +1919,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.154';;
+const GAME_VERSION='v1.0.155';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2296,6 +2296,7 @@ else if(f.playerDash){
       X.restore();
     });
     const bx=W/2-140,by=H-150,localRolls=coopMode&&coopRole==='guest'?rolls2:rolls,canPay=isAbysAdmin()||ABYS_PROFILE.fragments>=50,canRoll=localRolls>0||canPay;X.fillStyle='#070d1d';X.fillRect(bx+4,by+4,280,38);X.fillStyle=canRoll?'#526b9a':'#343b50';X.fillRect(bx,by,280,38);X.fillStyle='#b9c9e9';X.fillRect(bx,by,280,3);X.fillRect(bx,by+35,280,3);cardFitText(localRolls>0?'ROLAR NOVAMENTE [R] · '+localRolls+' GRÁTIS':'ROLAR NOVAMENTE [R] · 50 FRAGMENTOS',W/2,by+25,260,11,canRoll?'#fff0c9':'#8a8495',true);
+    const fragmentBalance=isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(ABYS_PROFILE.fragments)||0)).toLocaleString('pt-BR');X.fillStyle='#171027';X.fillRect(W/2-112,H-101,224,25);X.fillStyle='#9b79c9';X.fillRect(W/2-112,H-101,3,25);X.fillRect(W/2+109,H-101,3,25);cardFitText('✦ SEU SALDO: '+fragmentBalance+' FRAGMENTOS',W/2,H-84,210,10,'#e4caff',true);
     const localBuild=coopMode&&coopRole==='guest'?P2:P,localStats=coopMode&&coopRole==='guest'?S2:S;T('DANO '+localStats.dmg.toFixed(0)+'  ·  CADÊNCIA '+localStats.rate.toFixed(1)+'/s  ·  TIROS '+localStats.shots+'  ·  CRÍTICO '+Math.round(localStats.crit*100)+'% ×'+localStats.cm.toFixed(1)+'  ·  VIDA '+localBuild.max,W/2,H-58,11,coopMode?(coopRole==='guest'?'#ff9ba0':'#9fc8ff'):'#d6e1f5','center','bold');const names=Object.keys(localBuild.own).map(id=>(CARDS.find(x=>x.id===id)?.n||id)+' ×'+localBuild.own[id]).join(' · ');if(names)wrap(names,40,H-34,W-80,15,11,coopMode?(coopRole==='guest'?'#ffb2b5':'#b7d6ff'):'#9eafd0');if(localBuild.syn.length)T('SINERGIAS: '+localBuild.syn.join('  |  '),W/2,H-12,11,'#ffe08b','center','bold');
   }
   if(scene=='pause'){
