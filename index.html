@@ -570,11 +570,17 @@ function update(dt){
   if(S.golems&&p.golemSlam>0&&p.golemSlam<=.12&&!p.golemHit){
     p.golemHit=1;const target=p.golemTarget;
     if(target&&!target.dead){
-      const dx=target.x-p.x,dy=target.y-(p.y-25),dist=Math.hypot(dx,dy)||1;
-      hurtE(target,S.dmg*3.9*S.drX*(S.golemPower||1));
-      if(!target.dead){target.y=clamp(target.y-58,42,GY-75);target.stun=Math.max(target.stun||0,.9)}
-      FX.push({golemAirBurst:1,x:target.x,y:target.y-14,l:.62,life:.62});
-      for(let shard=0;shard<8;shard++){const a=shard*Math.PI/4;FX.push({phantomShard:1,x:target.x+Math.cos(a)*8,y:target.y-14+Math.sin(a)*5,vx:Math.cos(a)*rnd(65,145),vy:-rnd(75,155),l:rnd(.28,.48),life:.48,c:shard%2?'#b9a58d':'#e9d7b8'})}
+      const impactX=target.x,impactY=target.y-14,areaRadius=92;
+      // O primeiro inimigo atingido recebe 15 de dano; os inimigos próximos
+      // também recebem o mesmo dano da explosão em área.
+      const hitTargets=E.filter(e=>!e.dead&&Math.hypot(e.x-impactX,e.y-target.y)<=areaRadius);
+      for(const enemy of hitTargets){
+        hurtE(enemy,15);
+        if(!enemy.dead){enemy.y=clamp(enemy.y-42,42,GY-75);enemy.stun=Math.max(enemy.stun||0,.65)}
+      }
+      ring(impactX,impactY,areaRadius,'#d9b58a');
+      FX.push({golemAirBurst:1,x:impactX,y:impactY,l:.62,life:.62});
+      for(let shard=0;shard<8;shard++){const a=shard*Math.PI/4;FX.push({phantomShard:1,x:impactX+Math.cos(a)*8,y:impactY+Math.sin(a)*5,vx:Math.cos(a)*rnd(65,145),vy:-rnd(75,155),l:rnd(.28,.48),life:.48,c:shard%2?'#b9a58d':'#e9d7b8'})}
       shake=Math.max(shake,13);snd(72,.28,'sawtooth',.07);snd(118,.18,'square',.045);
     }
     p.golemTarget=null;
@@ -1470,7 +1476,8 @@ function drawCardArt(cd,x,y,w){
       P(-25,-7+bob,5,5,cyan);P(21,-27+bob,4,4,white);P(27,-2+bob,3,3,cyan);
       break;
     }
-    case 'golem': { // novo guardião de pedra — idle pixel art animado
+    case 'golem': { // guardião de pedra compacto, flutuante e em pixel art
+      X.save();X.scale(.72,.72);
       const bob=Math.round(Math.sin(tm*2.8)*2),breath=Math.sin(tm*1.7),blink=(Math.sin(tm*1.15+1.4)>.985);
       const stone='#786b60',stoneHi='#b6a18a',stoneMid='#95816d',stoneDark='#302b31',rune='#8cecff';
       P(-25,-17+bob,50,38,stoneDark);P(-21,-25+bob,42,42,stone);P(-16,-31+bob,32,12,stoneHi);
@@ -1486,7 +1493,7 @@ function drawCardArt(cd,x,y,w){
       // Pequenas partículas rúnicas flutuam em volta durante o repouso.
       const runeY=Math.round(Math.sin(tm*3.4)*4);
       P(-34,-26+bob+runeY,4,4,rune);P(31,-7+bob-runeY,3,3,'#d6faff');
-      P(-30,1+bob-runeY,2,2,'#fff0bf');break;
+      P(-30,1+bob-runeY,2,2,'#fff0bf');X.restore();break;
     }
     case 'ls': // coração drenando energia
       P(-18,-18,13,9,'#b73e61');P(5,-18,13,9,'#b73e61');P(-24,-9,48,21,'#d94d6e');P(-17,12,34,8,dark);P(-9,20,18,5,dark);P(-5,-7,10,18,'#ffb0bd');P(20,-24,9,16,gold);break;
@@ -1664,7 +1671,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.95';
+const GAME_VERSION='v1.0.96';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1739,8 +1746,11 @@ function draw(){
     const slot=summonSidePosition(p,i,42,72),phase=tm*5+i*1.7;
     const progress=p.golemSlam>0?clamp(1-p.golemSlam/.86,0,1):0;
     const attack=p.golemSlam>0?progress:0;
-    const gy=p.y-22-(slot.rank%2)*13;
+    const hover=Math.sin(tm*3.1+i*1.6)*5;
+    const gy=p.y-64-(slot.rank%2)*8+hover;
+    X.save();X.translate(slot.x,gy);X.scale(.72,.72);X.translate(-slot.x,-gy);
     drawPixelGolem(slot.x,gy,phase,attack,slot.side,p.y<GY-2);
+    X.restore();
   }
   if(P2&&P2.hp>0&&!(P2.inv>0&&Math.floor(tm*20)%2))drawHero(P2);
   if(scene=='play'){const cx=p.x+(M.x-p.x)*SETTINGS.sensitivity,cy=(p.y-16)+(M.y-(p.y-16))*SETTINGS.sensitivity;X.strokeStyle='#f5f7ff';X.lineWidth=1.5;X.beginPath();X.moveTo(cx-10,cy);X.lineTo(cx-3,cy);X.moveTo(cx+3,cy);X.lineTo(cx+10,cy);X.moveTo(cx,cy-10);X.lineTo(cx,cy-3);X.moveTo(cx,cy+3);X.lineTo(cx,cy+10);X.stroke();X.fillStyle='#f5f7ff';X.fillRect(cx-1,cy-1,2,2)}
