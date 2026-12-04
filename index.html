@@ -712,13 +712,18 @@ function update(dt){
   // efeitos
   for(const f of FX){f.l-=dt;if(f.phantomMissile){
  const target=f.target;if(!target||target.dead){f.l=0;continue}
- const dx=target.x-f.x,dy=(target.y-18)-f.y,d=Math.hypot(dx,dy)||1,current=Math.atan2(f.vy,f.vx),desired=Math.atan2(dy,dx);
+ const tx=Number(target.x),ty=Number(target.y)-18;
+ if(!Number.isFinite(tx)||!Number.isFinite(ty)||!Number.isFinite(f.x)||!Number.isFinite(f.y)||!Number.isFinite(f.speed)){f.l=0;continue}
+ const dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy),current=Math.atan2(f.vy||-1,f.vx||0),desired=Math.atan2(dy,dx);
  const diff=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),angle=current+clamp(diff,-(f.turn||7.5)*dt,(f.turn||7.5)*dt);
- f.vx=Math.cos(angle)*f.speed;f.vy=Math.sin(angle)*f.speed;f.x+=f.vx*dt;f.y+=f.vy*dt;
+ f.vx=Math.cos(angle)*f.speed;f.vy=Math.sin(angle)*f.speed;
+ const travel=Math.max(0,f.speed*dt);f.x+=f.vx*dt;f.y+=f.vy*dt;
  f.trail=f.trail||[];f.trail.push({x:f.x,y:f.y});if(f.trail.length>9)f.trail.shift();
- if(d<22||step>=d-.01){
-  const ix=target.x,iy=target.y-18,claimed=f.claimed||[];f.l=0;
-  const victims=E.filter(e=>!e.dead&&!claimed.includes(e)&&Math.hypot(e.x-ix,e.y-iy)<=f.blastRadius).sort((a,b)=>Math.hypot(a.x-ix,a.y-iy)-Math.hypot(b.x-ix,b.y-iy)).slice(0,2);
+ const remaining=Math.hypot(tx-f.x,ty-f.y);
+ if(d<=22||remaining<=Math.max(22,travel*.35)){
+  const ix=tx,iy=ty,claimed=f.claimed||[];f.l=0;
+  const blastRadius=Number.isFinite(f.blastRadius)?f.blastRadius:220;
+  const victims=E.filter(e=>!e.dead&&!claimed.includes(e)&&Math.hypot(e.x-ix,e.y-iy)<=blastRadius).sort((a,b)=>Math.hypot(a.x-ix,a.y-iy)-Math.hypot(b.x-ix,b.y-iy)).slice(0,2);
   if(!victims.includes(target)&&!target.dead&&!claimed.includes(target))victims.unshift(target);
   for(const victim of victims.slice(0,2)){claimed.push(victim);hurtE(victim,f.damage*(victim===target?1:.9));/* A explosão pixelada central já cobre o impacto em área. */}
   FX.push({phantomExplosion:1,x:ix,y:iy,l:.42,life:.42,r:8,maxR:108});snd(170,.12,'sawtooth',.045);shake=Math.max(shake,8);
@@ -1436,7 +1441,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.83';
+const GAME_VERSION='v1.0.84';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
