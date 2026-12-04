@@ -2,7 +2,7 @@
 
 > Guia completo para conhecer a arena, sobreviver às ondas e entender os sistemas do jogo.
 >
-> **Versão documentada: v1.1.18.** Atualizado com o novo cenário de partida, movimento lateral, escurecimento de 50% e piso em pixel art.
+> **Versão documentada: v1.1.19.** Atualizado com o novo cenário de partida, movimento lateral 20% mais rápido, escurecimento de 50% e piso em pixel art.
 
 ## O mundo de ABYSFALL
 
