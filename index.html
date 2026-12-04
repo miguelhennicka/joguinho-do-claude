@@ -1769,7 +1769,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.108';
+const GAME_VERSION='v1.0.109';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2098,8 +2098,19 @@ else if(f.playerDash){
   if(scene=='dead'){
     X.fillStyle='#000c';X.fillRect(0,0,W,H);T('O serafim caiu',W/2,130,44,'#ff7b8a','center','bold');
     T('Onda '+wave+' · '+kills+' abates · '+Math.floor(tm)+'s · '+score+' pontos',W/2,180,20,'#fff','center');
-    if(freeMode){T('MODO LIVRE · ESTA PARTIDA NÃO ENTRA NO RANKING',W/2,230,13,'#bca5ff','center','bold')}else{T('Ranking local',W/2,230,16,'#ffd98a','center','bold');rank.forEach((r,i)=>T((i+1)+'. '+r.s+' pts (onda '+r.w+')',W/2,256+i*22,15,'#ddd','center'))}
-    if(deadT<=0)T('Clique ou Enter para tentar de novo',W/2,420,20,'#fff','center','bold');
+    const fragmentBalance=isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR');
+    X.fillStyle='#211a36';panel(W/2-190,198,380,38,8);X.fill();
+    X.strokeStyle='#9872c8';X.lineWidth=1;panel(W/2-190,198,380,38,8);X.stroke();
+    T('FRAGMENTOS DISPONÍVEIS NA LOJA: '+fragmentBalance,W/2,222,14,'#d8b7ff','center','bold');
+    if(freeMode){T('MODO LIVRE · ESTA PARTIDA NÃO ENTRA NO RANKING',W/2,260,13,'#bca5ff','center','bold')}else{T('Ranking local',W/2,260,16,'#ffd98a','center','bold');rank.forEach((r,i)=>T((i+1)+'. '+r.s+' pts (onda '+r.w+')',W/2,284+i*20,14,'#ddd','center'))}
+    const buttonY=H-82,buttonW=Math.min(205,(W-42)/2);
+    X.fillStyle='#303d70';panel(W/2-buttonW-8,buttonY,buttonW,48,9);X.fill();
+    X.strokeStyle='#8299d5';X.lineWidth=2;panel(W/2-buttonW-8,buttonY,buttonW,48,9);X.stroke();
+    T('TENTAR NOVAMENTE',W/2-buttonW/2-8,buttonY+29,Math.min(13,buttonW/15),'#fff','center','bold');
+    X.fillStyle='#292735';panel(W/2+8,buttonY,buttonW,48,9);X.fill();
+    X.strokeStyle='#8a829f';panel(W/2+8,buttonY,buttonW,48,9);X.stroke();
+    T('VOLTAR AO MENU',W/2+buttonW/2+8,buttonY+29,Math.min(13,buttonW/15),'#e8e7f4','center','bold');
+    if(deadT>0)T('Aguarde...',W/2,H-18,10,'#aaa','center');
   }
   X.restore();
 }
@@ -2159,7 +2170,17 @@ cv.addEventListener('pointerdown',e=>{
     for(let i=0;i<items.length;i++){const col=i%cols,row=Math.floor(i/cols),x=left+col*(cardW+gap),y=top+row*(cardH+12);if(M.x>=x&&M.x<=x+cardW&&M.y>=y&&M.y<=y+cardH){const chosen=items[i];newRun();adminWaveMode=true;P.own[chosen.id]=1;recalc();P.hp=P.max;P.inv=0;M.down=false;return}}
     M.down=false;return;
   }
-  if(scene=='menu'){const ml=menuLayout(),idx=ml.ys.findIndex(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h);if(idx===0){newRun();return}if(idx===1){newRun();freeMode=true;return}if(idx===2){window.openUltRank?.();M.down=false;return}if(idx===3){scene='options';M.down=false;return}if(idx===4){window.openUltCoop?.();M.down=false;return}if(idx===5){window.open('wiki.html','_blank','noopener');M.down=false;return}if(idx===6){openAbysStore('Classes');M.down=false;return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){openAdminCards()}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2-35&&M.y<=H/2+15){scene='play'}else if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2+27&&M.y<=H/2+85){if(coopMode)coopReset();scene='menu'}M.down=false;return}else if(scene=='dead'&&deadT<=0)newRun();
+  if(scene=='menu'){const ml=menuLayout(),idx=ml.ys.findIndex(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h);if(idx===0){newRun();return}if(idx===1){newRun();freeMode=true;return}if(idx===2){window.openUltRank?.();M.down=false;return}if(idx===3){scene='options';M.down=false;return}if(idx===4){window.openUltCoop?.();M.down=false;return}if(idx===5){window.open('wiki.html','_blank','noopener');M.down=false;return}if(idx===6){openAbysStore('Classes');M.down=false;return}M.down=false;return}else if(scene=='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}else if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}else if(M.y>315&&M.y<349){if(M.x<W/2)SETTINGS.screenShake=!SETTINGS.screenShake;else SETTINGS.particles=!SETTINGS.particles;saveSettings()}else if(M.y>355&&M.y<389){if(M.x<W/2)SETTINGS.damageNumbers=!SETTINGS.damageNumbers;else SETTINGS.showHints=!SETTINGS.showHints;saveSettings()}else if(M.y>405&&M.y<439){if(M.x<W/2){if(!document.fullscreenElement)cv.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}else resetSettings()}else if(M.y>449&&M.y<483){if(M.x<W/2&&window.ultIsAdmin){openAdminCards()}else if(M.x>=W/2)scene='menu'}M.down=false;return}else if(scene=='pause'){if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2-35&&M.y<=H/2+15){scene='play'}else if(M.x>=W/2-145&&M.x<=W/2+145&&M.y>=H/2+27&&M.y<=H/2+85){if(coopMode)coopReset();scene='menu'}M.down=false;return}else if(scene=='dead'){
+    const buttonY=H-82,buttonW=Math.min(205,(W-42)/2);
+    if(M.y>=buttonY&&M.y<=buttonY+48&&M.x>=W/2+8&&M.x<=W/2+8+buttonW){
+      if(coopMode)coopReset();scene='menu';M.down=false;return;
+    }
+    if(M.y>=buttonY&&M.y<=buttonY+48&&M.x>=W/2-buttonW-8&&M.x<=W/2-8){
+      if(deadT<=0)newRun();M.down=false;return;
+    }
+    if(deadT<=0)newRun();
+    M.down=false;return;
+  }
   else if(scene=='cards'){
     offer.forEach((cd,i)=>{const x=cardX(i);if(M.x>x&&M.x<x+CW&&M.y>110&&M.y<110+CH)pick(i)});
     if(M.x>W/2-140&&M.x<W/2+140&&M.y>H-150&&M.y<H-112)reroll();
