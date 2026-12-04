@@ -382,8 +382,8 @@ function hurtE(e,d,dot,cr){
       // Reaproveita números próximos e limita a quantidade para evitar texto acumulado no piso.
       const px=e.x,py=Math.max(58,Math.min(GY-105,e.y-e.r-42));
       const nearby=TX.find(t=>Math.hypot(t.x-px,t.y-py)<34);
-      if(nearby){nearby.s=Math.round((Number(nearby.s)||0)+d);nearby.t=.48;nearby.y=Math.max(48,py-8)}
-      else{if(TX.length>=14)TX.shift();TX.push({x:px+rnd(-5,5),y:py,t:.48,s:Math.round(d),c:cr})}
+      if(nearby){nearby.s=Math.round((Number(nearby.s)||0)+d);nearby.t=.72;nearby.life=.72;nearby.vy=-rnd(34,52);nearby.pop=1}
+      else{if(TX.length>=14)TX.shift();TX.push({x:px+rnd(-7,7),y:py,t:.72,life:.72,vy:-rnd(48,72),vx:rnd(-13,13),pop:1,s:Math.round(d),c:!!cr})}
     }
     e.fl=.08
   }
@@ -882,7 +882,7 @@ function update(dt){
  }
 }else if(f.vortex){const suction=Math.max(0,Math.min(1,(f.l-.28)/.72));if(suction>0){for(const e of E){if(e.dead)continue;const dx=f.x-e.x,dy=f.y-e.y,d=Math.hypot(dx,dy)||1;if(d<f.radius){const pull=(260+Math.min(420,(f.radius-d)*.9))*dt*suction;e.x=clamp(e.x+dx/d*pull,24,W-24);e.y=clamp(e.y+dy/d*pull,35,GY-10)}}}else if(!f.burstDone){f.burstDone=true;for(const e of E){if(e.dead)continue;const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1;if(d>f.radius)continue;hurtE(e,40);if(e.dead)continue;const kick=105+Math.min(95,(f.radius-d)*.18);e.x=clamp(f.x+dx/d*kick,24,W-24);e.y=clamp(f.y+dy/d*kick*.72,35,GY-10);e.stun=Math.max(e.stun||0,.5)}snd(170,.42,'sawtooth',.08);shake=Math.max(shake,22)}}if(f.ring){f.r+=(f.mr-f.r)*dt*14}else if(f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=240*dt}
     else if(!f.ln&&!f.impact&&!f.bossBurst&&!f.vortex&&!f.playerDash&&!f.phantomMissile&&!f.phantomMiniMissile&&!f.familiarSoul&&!f.phantomExplosion&&!f.golemImpact&&!f.golemAirBurst&&!f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);
-  for(const t of TX){t.t-=dt;t.y-=30*dt}TX=TX.filter(t=>t.t>0);if(scene!=='play')TX.length=0;
+  for(const t of TX){t.t-=dt;t.x+=(t.vx||0)*dt;t.y+=(t.vy||-36)*dt;t.vy=Math.min(0,(t.vy||-36)+72*dt);t.pop=Math.max(0,(t.pop||0)-dt*5)}TX=TX.filter(t=>t.t>0);if(scene!=='play')TX.length=0;
 }
 
 // ===== Desenho =====
@@ -1769,7 +1769,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.110';
+const GAME_VERSION='v1.0.111';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1826,7 +1826,30 @@ function draw(){
     else{const ve=b.visualEffect||'',col=ve==='shot_electric'?'#82eaff':ve==='shot_shadow'?'#9b55d7':ve==='shot_arcane'?'#8fdcff':b.cr?'#ffd34d':b.sp?'#c9a6ff':'#79dfff';X.shadowColor=col;X.shadowBlur=b.cr||b.storeEffect?13:8;drawMageProjectile(col,Math.atan2(b.vy,b.vx),b.cr);if(ve==='shot_electric'){X.strokeStyle='#d8fbff';X.lineWidth=1.5;X.beginPath();X.moveTo(-10,-4);X.lineTo(-4,2);X.lineTo(0,-5);X.lineTo(6,3);X.stroke()}X.globalAlpha=.7;X.fillStyle='#fff';X.fillRect(-13,-5,2,2);X.fillRect(-8,6,2,2)}
     X.restore();
   }X.shadowBlur=0;
-  for(const b of EB){const col=b.c||'#ff4d4d',size=b.heavy?28:b.type?22:18,kind=b.flame?'flame':b.groundWave?'wave':b.sealRegen?'orb':([1,2,4,6].includes(b.type)?'shard':'orb');X.save();X.translate(b.x,b.y);X.shadowColor=col;X.shadowBlur=8;drawEnemyProjectile(col,size,Math.atan2(b.vy,b.vx),kind);X.globalAlpha=.55;X.fillStyle=projectileShade(col,.7);X.beginPath();X.arc(-8,3,2,0,Math.PI*2);X.fill();X.restore()}X.shadowBlur=0
+  for(const b of EB){
+    X.save();X.translate(b.x,b.y);
+    if(b.homing){
+      // Esfera de fogo sombrio: núcleo negro, borda violeta e partículas que escapam para trás.
+      const a=Math.atan2(b.vy,b.vx);X.rotate(a);
+      for(let i=0;i<9;i++){
+        const k=i/9,drift=Math.sin(tm*8+i*2.4)*3,back=-10-k*15;
+        X.globalAlpha=(.48-k*.035)*(.72+.28*Math.sin(tm*10+i));
+        X.fillStyle=i%3===0?'#9a78bd':i%2?'#51445f':'#17131f';
+        X.fillRect(back+drift,-5+Math.cos(tm*7+i*1.7)*7,3+(i%3),3+(i%2)*2);
+      }
+      X.globalAlpha=1;X.shadowColor='#9a65c8';X.shadowBlur=15;
+      X.fillStyle='#08070d';X.beginPath();X.arc(0,0,10,0,Math.PI*2);X.fill();
+      X.shadowBlur=0;X.fillStyle='#21182d';X.beginPath();X.arc(1,-1,7,0,Math.PI*2);X.fill();
+      X.fillStyle='#08070d';X.beginPath();X.arc(2,1,4,0,Math.PI*2);X.fill();
+      X.fillStyle='#b58bdc';X.fillRect(-4,-5,3,2);X.fillRect(4,3,2,2);
+      X.globalAlpha=.8;X.fillStyle='#b58bdc';X.fillRect(-13,-2,3,3);X.fillRect(-18,5,2,2);
+    }else{
+      const col=b.c||'#ff4d4d',size=b.heavy?28:b.type?22:18,kind=b.flame?'flame':b.groundWave?'wave':b.sealRegen?'orb':([1,2,4,6].includes(b.type)?'shard':'orb');
+      X.shadowColor=col;X.shadowBlur=8;drawEnemyProjectile(col,size,Math.atan2(b.vy,b.vx),kind);
+      X.globalAlpha=.55;X.fillStyle=projectileShade(col,.7);X.beginPath();X.arc(-8,3,2,0,Math.PI*2);X.fill();
+    }
+    X.restore();
+  }X.shadowBlur=0
    // aliados invocados
   for(let i=0;i<S.drones;i++){const an=tm*1.5+i*6.283/S.drones;X.fillStyle='#9fe3ff';X.fillRect(p.x+Math.cos(an)*50-5,p.y-60+Math.sin(an)*18-5,10,10)}
   for(let i=0;i<S.orbs;i++){const an=tm*3+i*6.283/S.orbs;X.fillStyle='#fff4b0';X.beginPath();X.arc(p.x+Math.cos(an)*65,p.y-16+Math.sin(an)*65,9,0,7);X.fill()}
@@ -1990,7 +2013,20 @@ else if(f.playerDash){
     else if(f.ln){X.strokeStyle=f.c||'#e8f4ff';X.lineWidth=2;X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.x2,f.y2);X.stroke()}
     else{X.globalAlpha=clamp(f.l*2,0,1);X.fillStyle=f.c;if(f.star){X.fillRect(Math.round(f.x),Math.round(f.y)-3,3,9);X.fillRect(Math.round(f.x)-3,Math.round(f.y),9,3)}else X.fillRect(f.x,f.y,f.pixel?2:3,f.pixel?2:3);X.globalAlpha=1}
   }
-  if(scene==='play'){for(const t of TX){X.save();X.globalAlpha=clamp(t.t/.18,0,1);T(t.s,t.x,Math.max(58,Math.min(GY-105,t.y)),t.c?18:13,t.c?'#ffd34d':'#fff','center','bold');X.restore()}}
+  if(scene==='play'){for(const t of TX){
+    X.save();
+    const life=clamp(t.t/(t.life||.72),0,1),fade=Math.min(1,life*2.8),pop=1+(t.pop||0)*.22;
+    X.globalAlpha=fade;X.translate(t.x,Math.max(58,Math.min(GY-105,t.y)));X.rotate((t.vx||0)*-.0018);X.scale(pop,pop);
+    const critical=!!t.c,label=String(t.s);
+    X.font=critical?'900 19px system-ui,Arial':'800 16px system-ui,Arial';
+    X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';
+    X.shadowColor=critical?'#ff9d35':'#79cfff';X.shadowBlur=critical?13:8;
+    X.lineWidth=critical?4:3;X.strokeStyle='#10101b';X.strokeText(label,0,0);
+    X.fillStyle=critical?'#ffe08a':'#f3f7ff';X.fillText(label,0,0);
+    X.shadowBlur=0;X.fillStyle=critical?'#ffb84d':'#8feaff';
+    X.fillRect(-label.length*3-4,-2,3,3);X.fillRect(label.length*3+1,2,2,2);
+    X.restore();
+  }}
   // HUD clássico: informações separadas nos cantos, como nas versões antigas.
   const hp1max=Math.max(1,Number(p.max)||1),hp1=clamp(Number(p.hp)||0,0,hp1max);
   bar(16,16,220,12,hp1/hp1max,'#e5484d');
