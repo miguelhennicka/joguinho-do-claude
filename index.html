@@ -627,15 +627,17 @@ function update(dt){
         e.cdA-=dt*sl*(ph2?1.18:1);
         e.tele=e.cdA<(e.bossKind===6?.95:e.bossKind===3?.72:.62);
         const a0=Math.atan2(dy,dx);
-        // Na rodada 5, após três ataques normais do chefe, dispara três projéteis mirados em sequência.
+        // Na rodada 5, após três ataques normais, a Aranha dispara três salvas em sequência.
+        // Cada salva abre um leque de cinco projéteis, em vez de lançar apenas um tiro.
         if(wave===5&&e.bossKind===1&&(e.round5BurstLeft||0)>0){
           e.round5BurstTimer=(e.round5BurstTimer||0)-dt;
           if(e.round5BurstTimer<=0){
-            const targetAngle=Math.atan2(dy,dx);
-            eshot(e,targetAngle,245);
+            const targetAngle=Math.atan2(dy,dx),salva=5,spread=.24;
+            for(let j=0;j<salva;j++)eshot(e,targetAngle+(j-(salva-1)/2)*spread,245);
             e.round5BurstLeft--;
             e.round5BurstTimer=.34;
-            FX.push({x:e.x,y:e.y,l:.18,c:'#ff78b5',r:15,ring:1});
+            FX.push({x:e.x,y:e.y,l:.2,c:'#ff78b5',r:19,ring:1});
+            snd(520,.07,'square',.025);
           }
         }
         // Pressão secundária: rajadas curtas e miradas, em intervalos variáveis.
@@ -1609,7 +1611,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.92';
+const GAME_VERSION='v1.0.93';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
