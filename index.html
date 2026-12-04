@@ -1927,7 +1927,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.01';;
+const GAME_VERSION='v1.1.02';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2249,7 +2249,7 @@ else if(f.movementBurst){const p=clamp(1-f.l/f.life,0,1),fade=Math.max(0,1-p);X.
   if(scene==='play'){
     const walletX=W-18,walletY=91;
     X.save();X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(walletX-26,walletY);X.lineTo(walletX-19,walletY-9);X.lineTo(walletX-12,walletY);X.lineTo(walletX-19,walletY+9);X.closePath();X.fill();
-    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':runFragments.toLocaleString('pt-BR'))+' FRAGMENTOS',walletX,walletY+4);X.restore();
+    X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(ABYS_PROFILE.fragments)||0)).toLocaleString('pt-BR'))+' FRAGMENTOS',walletX,walletY+4);X.restore();
   }
   // Dicas de controles removidas da tela durante a partida, mantendo os comandos funcionais.
   const boss=E.find(e=>e.t==='boss');
@@ -2341,7 +2341,7 @@ else if(f.movementBurst){const p=clamp(1-f.l/f.life,0,1),fade=Math.max(0,1-p);X.
   if(scene=='dead'){
     X.fillStyle='#000c';X.fillRect(0,0,W,H);T('O serafim caiu',W/2,130,44,'#ff7b8a','center','bold');
     T('Onda '+wave+' · '+kills+' abates · '+Math.floor(tm)+'s · '+score+' pontos',W/2,180,20,'#fff','center');
-    const fragmentBalance=isAbysAdmin()?'∞':runFragments.toLocaleString('pt-BR');
+    const fragmentBalance=isAbysAdmin()?'∞':Math.max(0,Math.floor(Number(ABYS_PROFILE.fragments)||0)).toLocaleString('pt-BR');
     X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(W/2-82,218);X.lineTo(W/2-74,208);X.lineTo(W/2-66,218);X.lineTo(W/2-74,228);X.closePath();X.fill();
     T(fragmentBalance+' FRAGMENTOS',W/2+10,224,16,'#e4ccff','center','bold');
     if(freeMode){T('MODO LIVRE · ESTA PARTIDA NÃO ENTRA NO RANKING',W/2,260,13,'#bca5ff','center','bold')}else{T('Ranking local',W/2,260,16,'#ffd98a','center','bold');rank.forEach((r,i)=>T((i+1)+'. '+r.s+' pts (onda '+r.w+')',W/2,284+i*20,14,'#ddd','center'))}
