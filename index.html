@@ -1465,8 +1465,7 @@ function drawCardArt(cd,x,y,w){
        P(-2,-1,4,4,cyan);S(0,-29,gold);
        if(Math.sin(tm*6)>0){P(-39,-15,3,3,cyan);P(35,-18,3,3,white)}
       }break;
-    case 'wolf': { // fantasma compacto e translúcido
-      X.save();X.scale(.68,.68);X.globalAlpha=.76;
+    case 'wolf': { // fantasma espectral
       const bob=Math.round(Math.sin(tm*3.2)*2),wave=Math.round(Math.sin(tm*4.4)*2);
       P(-20,-25+bob,40,36,dark);P(-16,-31+bob,32,35,mid);P(-12,-34+bob,24,31,color);
       P(-9,-38+bob,18,8,hi);P(-6,-42+bob,12,5,white);
@@ -1475,7 +1474,7 @@ function drawCardArt(cd,x,y,w){
       P(-10,-18+bob,7,6,cyan);P(4,-18+bob,7,6,cyan);P(-8,-17+bob,3,3,white);P(6,-17+bob,3,3,white);
       P(-4,-7+bob,8,3,dark);P(-2,-6+bob,4,2,white);
       P(-25,-7+bob,5,5,cyan);P(21,-27+bob,4,4,white);P(27,-2+bob,3,3,cyan);
-      X.restore();break;
+      break;
     }
     case 'golem': { // guardião de pedra compacto, flutuante e em pixel art
       X.save();X.scale(.72,.72);
@@ -1672,7 +1671,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.97';
+const GAME_VERSION='v1.0.98';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
