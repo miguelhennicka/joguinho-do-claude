@@ -215,8 +215,8 @@ const CARDS=[
 c('dmg','Canhão Pesado',2,['proj'],'+16% de dano.',s=>s.dmg*=1.16),
 c('rate','Tiro Rápido',0,['proj'],'+12% de cadência.',s=>s.rate*=1.12),
 c('spd','Passo Celeste',0,['util'],'+10% de velocidade.',s=>s.spd*=1.1),
-c('hp','Coração Forte',0,['defesa'],'+25 de vida máxima.',s=>s.hp+=25),
-c('reg','Regeneração',2,['defesa'],'+1,2 de vida por segundo.',s=>s.regen+=1.2),
+
+c('reg','Regeneração',2,['defesa'],'Recupera 1 ponto de vida por segundo.',s=>s.regen+=1),
 c('crit','Olho Sagrado',0,['crit'],'+8% de chance de crítico.',s=>s.crit+=.08),
 c('kcd','Pontual',0,['util'],'Cada abate reduz as recargas em 0,3s.',s=>s.kcd+=.3),
 c('cdr','Resfriamento',0,['util'],'-15% nas recargas das habilidades.',s=>s.cdr=freeMode?s.cdr+.15:Math.min(.6,s.cdr+.15)),
@@ -233,7 +233,7 @@ c('orb','Orbes Sagrados',1,['invoc'],'+1 orbe giratório que fere.',s=>s.orbs++)
 c('familiar','Familiar Arcano',1,['invoc'],'Invoca um espírito arcano que dispara 3 almas teleguiadas. Cada alma explode ao atingir o alvo, causando dano em uma pequena área.',s=>s.familiars++),
 c('wolf','Lúmen Gêmeo',2,['invoc'],'Invoca um espírito flutuante que dispara duas esferas espectrais. Quando uma acerta, todos os inimigos vivos são marcados pela Maldição Gêmea, recebendo dano espectral e ficando cobertos por um selo sombrio temporário.',s=>s.wolves++),
 c('golem','Golem Guardião',2,['invoc','defesa'],'Invoca um golem que golpeia inimigos ao redor.',s=>s.golems++),
-c('ls','Sede de Sangue',2,['defesa'],'Ao eliminar um inimigo, recupera 2% da vida máxima. Acumula até 3 vezes.',s=>s.killHeal=freeMode?s.killHeal+.02:Math.min(.06,s.killHeal+.02)),
+
 c('sh','Escudo Sagrado',1,['defesa'],'Bloqueia 1 golpe por onda.',s=>s.shield++),
 /* Carta Relâmpago removida; Corrente Elétrica permanece como habilidade. */
 c('split','Fragmentação',3,['proj'],'Inimigos eliminados liberam 3 estilhaços mágicos.',s=>s.split++),
@@ -243,12 +243,12 @@ c('rain','Chuva Divina',3,['proj'],'A cada 5s, chove luz sobre a arena.',s=>s.ra
 c('storm','Tempestade',3,['proj'],'+2 projéteis, mas -30% de dano e maior dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+22% de velocidade dos projéteis.',s=>s.projSpeed*=1.22),
 c('echo','Eco Arcano',1,['proj','raio'],'16% de chance de repetir o impacto com 35% do dano.',s=>s.echo+=.16),
 c('executioner','Sentença Final',2,['crit'],'Causa 28% de dano adicional em inimigos abaixo de 25% da vida.',s=>s.execute+=.28),
-c('siphon','Runa Sanguínea',1,['defesa'],'Acertos recuperam 1,2% da vida máxima; ativa no máximo uma vez a cada 0,8s.',s=>s.leech+=.012),
+
 c('sigil','Marca do Abismo',1,['proj'],'Marca inimigos por 3s; seus próximos acertos causam 18% a mais de dano.',s=>s.mark+=.18),
 c('nova','Ruptura Estelar',2,['fogo','proj'],'Eliminações explodem em uma área de 78, causando 55% do dano do disparo.',s=>s.nova+=.55),
 c('momentum','Ímpeto de Caça',1,['util'],'Eliminações concedem +12% de dano por 2,2s.',s=>s.momentum+=.12),
 c('shatter','Estilhaço Crítico',2,['crit','proj'],'Acertos críticos atingem um inimigo próximo com 40% do dano.',s=>s.shatter+=.4),
-c('bastion','Bastião Arcano',1,['defesa'],'+18 de vida máxima e +1 escudo no início de cada onda.',s=>{s.hp+=18;s.shield++}),
+c('bastion','Bastião Arcano',1,['defesa'],'+1 escudo no início de cada onda.',s=>{s.shield++}),
 c('summon_pact','Pacto dos Familiares',2,['invoc'],'Aumenta em 18% o dano de drones, orbes, familiares, lobos e golens.',s=>s.drX*=1.18),
 c('focus','Foco Prismático',1,['crit','proj'],'+6% de chance de crítico e +8% de velocidade dos projéteis.',s=>{s.crit+=.06;s.projSpeed*=1.08})];
 
@@ -299,7 +299,7 @@ const ABYS_ITEMS=[
 function loadAbysProfile(){
  let p;try{p=JSON.parse(localStorage.getItem(ABYS_PROFILE_KEY)||'null')}catch(e){}
  if(!p||typeof p!=='object')p={version:1,fragments:0,unlocked:['knight','dash'],selectedClass:'knight',equippedSkill:'dash',owned:[],accessories:[],equippedAccessories:[],skins:[],equippedSkin:'',effects:[],equippedEffects:[],purchases:[]};
- p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));
+ p.version=1;p.fragments=Math.max(0,Math.floor(Number(p.fragments)||0));p.lifeShards=Math.max(0,Math.min(5,Math.floor(Number(p.lifeShards)||0)));
  p.unlocked=Array.isArray(p.unlocked)?p.unlocked:['knight','dash'];p.unlocked=p.unlocked.filter(id=>id!=='blast');if(!p.unlocked.includes('dash'))p.unlocked.push('dash');
  p.owned=Array.isArray(p.owned)?p.owned:[];p.accessories=Array.isArray(p.accessories)?p.accessories:[];
  p.equippedAccessories=Array.isArray(p.equippedAccessories)?p.equippedAccessories:[];
@@ -346,11 +346,11 @@ function toggleAbysAccessory(id){
 }
 function hasAbysRelic(id){return ABYS_PROFILE.owned.includes(id)}
 
-const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:100,regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,golemPower:1,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0,echo:0,execute:0,leech:0,mark:0,nova:0,momentum:0,shatter:0});
+const base=()=>({dmg:10,rate:4,shots:1,spread:.12,pierce:0,bounce:0,crit:.05,cm:2,spd:230,projSpeed:1,hp:Math.min(200,100+20*(ABYS_PROFILE.lifeShards||0)),regen:0,fire:0,ice:0,chain:0,poison:0,drones:0,orbs:0,familiars:0,wolves:0,golems:0,golemPower:1,thorns:0,ls:0,killHeal:0,split:0,expl:0,cdr:0,low:0,rain:0,kcd:0,burnX:1,drX:1,shield:0,peste:0,echo:0,execute:0,leech:0,mark:0,nova:0,momentum:0,shatter:0});
 
 
 CARDS.push(
- Object.assign(c('knight_guard','Pele de Basalto',1,['defesa'],'Cavaleiro: +25 de vida máxima.',s=>s.hp+=25),{classId:'knight'}),
+ 
  Object.assign(c('knight_thorns','Punho Tectônico',2,['defesa'],'Cavaleiro: +18 de espinhos.',s=>s.thorns+=18),{classId:'knight'}),
  Object.assign(c('knight_summon','Sentinela de Pedra',2,['invoc','defesa'],'Cavaleiro: invoca um aliado de pedra.',s=>s.golems++),{classId:'knight'}),
  Object.assign(c('mage_orb','Orbe Abissal',1,['proj'],'Mago: +1 projétil e +8% de dano.',s=>{s.shots++;s.dmg*=1.08}),{classId:'mage'}),
@@ -358,7 +358,7 @@ CARDS.push(
  Object.assign(c('mage_flame','Chamas Etéreas',1,['fogo'],'Mago: tiros recebem queimadura arcana.',s=>s.fire++),{classId:'mage'}),
  Object.assign(c('assassin_step','Passo Sombrio',1,['util'],'Assassino: +12% de velocidade.',s=>s.spd*=1.12),{classId:'assassin'}),
  Object.assign(c('assassin_crit','Lâmina Espectral',2,['crit'],'Assassino: +12% de crítico.',s=>s.crit+=.12),{classId:'assassin'}),
- Object.assign(c('assassin_blood','Dança das Sombras',2,['defesa','crit'],'Assassino: recupera vida ao eliminar inimigos.',s=>s.killHeal+=.025),{classId:'assassin'}),
+ 
  Object.assign(c('ranger_pierce','Flecha Perfurante',1,['proj'],'Ranger: tiros atravessam +1 inimigo.',s=>s.pierce++),{classId:'ranger'}),
  Object.assign(c('ranger_rate','Chuva de Flechas',2,['proj'],'Ranger: +18% de cadência.',s=>s.rate*=1.18),{classId:'ranger'}),
  Object.assign(c('ranger_aim','Olho do Predador',1,['crit'],'Ranger: +10% de crítico.',s=>s.crit+=.10),{classId:'ranger'})
@@ -372,7 +372,7 @@ try{rank=JSON.parse(localStorage.getItem('ult_rank')||'[]')}catch(e){}
 const stars=Array.from({length:70},()=>({x:rnd(0,W),y:rnd(0,GY),r:rnd(.5,1.6)}));
 const TY={flyer:{h:30,sp:112,r:12,d:20,p:12,c:'#edae49',fly:1},shooter:{h:62,sp:82,r:14,d:28,p:20,c:'#66a182',fly:1},hunter:{h:105,sp:105,r:16,d:24,p:30,c:'#55c9ed',fly:1},artillery:{h:145,sp:58,r:19,d:20,p:38,c:'#d18cff',fly:1},boss:{h:1250,sp:78,r:46,d:48,p:650,c:'#a0204a',fly:1}};
 
-function calculatePlayerStats(player){const stats=base(),tc={};for(const id in(player.own||{})){const cd=CARDS.find(x=>x.id===id);if(!cd)continue;for(let i=0;i<player.own[id];i++)cd.f(stats);cd.t.forEach(t=>tc[t]=(tc[t]||0)+player.own[id])}const n=k=>tc[k]||0;player.syn=[];if(n('fogo')>=3){stats.burnX=2;stats.expl+=25;player.syn.push('Inferno: queimadura x2 e explosões')}if(n('crit')>=3){stats.cm+=1;player.syn.push('Precisão Letal: +100% de dano crítico')}if(n('invoc')>=3){stats.drX=1.5;player.syn.push('Enxame: aliados +50% de dano')}if(n('defesa')>=4){stats.thorns*=2;stats.shield++;player.syn.push('Fortaleza: espinhos x2 e +1 escudo')}if(n('veneno')>=3){stats.peste=1;player.syn.push('Peste: veneno contagia ao matar')}if(n('proj')>=6){stats.shots++;player.syn.push('Metralha: +1 projétil')}const cls=player.classId||ABYS_PROFILE.selectedClass;if(cls==='knight')stats.hp*=1.15;if(cls==='mage')stats.dmg*=1.08;if(cls==='assassin')stats.spd*=1.08;if(cls==='ranger')stats.projSpeed*=1.10;if(cls==='knight'){if(player.own.knight_summon>0)stats.golemPower*=1.35;if(hasAbysRelic('relic_colossus')){stats.golemPower*=1.2;stats.hp*=1.06}if(hasAbysRelic('relic_iron')){stats.thorns*=1.2;stats.shield=Math.min(5,stats.shield+1)}}if(cls==='mage'){if(hasAbysRelic('relic_arcane')){stats.dmg*=1.08;stats.projSpeed*=1.08}if(hasAbysRelic('relic_tome')){stats.chain=Math.min(4,stats.chain+1);stats.rain=Math.min(2,stats.rain+1)}}if(cls==='assassin'){if(hasAbysRelic('relic_shadow'))stats.spd*=1.08;if(hasAbysRelic('relic_blade'))stats.crit=Math.min(.65,stats.crit+.06)}if(cls==='ranger'){if(hasAbysRelic('relic_aim'))stats.crit=Math.min(.65,stats.crit+.06);if(hasAbysRelic('relic_quiver')){stats.pierce=Math.min(4,stats.pierce+1);stats.projSpeed*=1.08}}const eq=ABYS_PROFILE.equippedAccessories;if(eq.includes('vital'))stats.hp+=12;if(eq.includes('arcane_pendant'))stats.cdr=Math.min(.6,stats.cdr+.08);if(eq.includes('shadow_boots'))stats.spd*=1.06;if(eq.includes('regen_relic'))stats.regen+=.5;stats.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){stats.rate=clamp(stats.rate,1.5,7.5);stats.shots=clamp(stats.shots,1,5);stats.spread=clamp(stats.spread,.08,.32);stats.pierce=clamp(stats.pierce,0,4);stats.bounce=clamp(stats.bounce,0,3);stats.crit=clamp(stats.crit,.05,.65);stats.cm=clamp(stats.cm,1.5,4);stats.cdr=clamp(stats.cdr,0,.5);stats.regen=clamp(stats.regen,0,8);stats.killHeal=clamp(stats.killHeal,0,.09);stats.drones=clamp(stats.drones,0,3);stats.orbs=clamp(stats.orbs,0,4);stats.familiars=clamp(stats.familiars,0,3);stats.wolves=clamp(stats.wolves,0,2);stats.golems=Math.floor(clamp(stats.golems,0,2));stats.chain=clamp(stats.chain,0,4);stats.fire=clamp(stats.fire,0,3);stats.ice=clamp(stats.ice,0,3);stats.poison=clamp(stats.poison,0,3);stats.rain=clamp(stats.rain,0,2);stats.echo=clamp(stats.echo,0,.48);stats.execute=clamp(stats.execute,0,.56);stats.leech=clamp(stats.leech,0,.036);stats.mark=clamp(stats.mark,0,.36);stats.nova=clamp(stats.nova,0,1.1);stats.momentum=clamp(stats.momentum,0,.36);stats.shatter=clamp(stats.shatter,0,.8)}return stats}
+function calculatePlayerStats(player){const stats=base(),tc={};for(const id in(player.own||{})){const cd=CARDS.find(x=>x.id===id);if(!cd)continue;for(let i=0;i<player.own[id];i++)cd.f(stats);cd.t.forEach(t=>tc[t]=(tc[t]||0)+player.own[id])}const n=k=>tc[k]||0;player.syn=[];if(n('fogo')>=3){stats.burnX=2;stats.expl+=25;player.syn.push('Inferno: queimadura x2 e explosões')}if(n('crit')>=3){stats.cm+=1;player.syn.push('Precisão Letal: +100% de dano crítico')}if(n('invoc')>=3){stats.drX=1.5;player.syn.push('Enxame: aliados +50% de dano')}if(n('defesa')>=4){stats.thorns*=2;stats.shield++;player.syn.push('Fortaleza: espinhos x2 e +1 escudo')}if(n('veneno')>=3){stats.peste=1;player.syn.push('Peste: veneno contagia ao matar')}if(n('proj')>=6){stats.shots++;player.syn.push('Metralha: +1 projétil')}const cls=player.classId||ABYS_PROFILE.selectedClass;if(cls==='mage')stats.dmg*=1.08;if(cls==='assassin')stats.spd*=1.08;if(cls==='ranger')stats.projSpeed*=1.10;if(cls==='knight'){if(player.own.knight_summon>0)stats.golemPower*=1.35;if(hasAbysRelic('relic_colossus')){stats.golemPower*=1.2;}if(hasAbysRelic('relic_iron')){stats.thorns*=1.2;stats.shield=Math.min(5,stats.shield+1)}}if(cls==='mage'){if(hasAbysRelic('relic_arcane')){stats.dmg*=1.08;stats.projSpeed*=1.08}if(hasAbysRelic('relic_tome')){stats.chain=Math.min(4,stats.chain+1);stats.rain=Math.min(2,stats.rain+1)}}if(cls==='assassin'){if(hasAbysRelic('relic_shadow'))stats.spd*=1.08;if(hasAbysRelic('relic_blade'))stats.crit=Math.min(.65,stats.crit+.06)}if(cls==='ranger'){if(hasAbysRelic('relic_aim'))stats.crit=Math.min(.65,stats.crit+.06);if(hasAbysRelic('relic_quiver')){stats.pierce=Math.min(4,stats.pierce+1);stats.projSpeed*=1.08}}const eq=ABYS_PROFILE.equippedAccessories;if(eq.includes('arcane_pendant'))stats.cdr=Math.min(.6,stats.cdr+.08);if(eq.includes('shadow_boots'))stats.spd*=1.06;if(eq.includes('regen_relic'))stats.regen+=.5;stats.hp=Math.min(200,stats.hp);stats.dmg*=1-Math.min(.28,Math.max(0,wave-20)*.012);if(!freeMode){stats.rate=clamp(stats.rate,1.5,7.5);stats.shots=clamp(stats.shots,1,5);stats.spread=clamp(stats.spread,.08,.32);stats.pierce=clamp(stats.pierce,0,4);stats.bounce=clamp(stats.bounce,0,3);stats.crit=clamp(stats.crit,.05,.65);stats.cm=clamp(stats.cm,1.5,4);stats.cdr=clamp(stats.cdr,0,.5);stats.regen=clamp(stats.regen,0,8);stats.killHeal=clamp(stats.killHeal,0,.09);stats.drones=clamp(stats.drones,0,3);stats.orbs=clamp(stats.orbs,0,4);stats.familiars=clamp(stats.familiars,0,3);stats.wolves=clamp(stats.wolves,0,2);stats.golems=Math.floor(clamp(stats.golems,0,2));stats.chain=clamp(stats.chain,0,4);stats.fire=clamp(stats.fire,0,3);stats.ice=clamp(stats.ice,0,3);stats.poison=clamp(stats.poison,0,3);stats.rain=clamp(stats.rain,0,2);stats.echo=clamp(stats.echo,0,.48);stats.execute=clamp(stats.execute,0,.56);stats.leech=clamp(stats.leech,0,.036);stats.mark=clamp(stats.mark,0,.36);stats.nova=clamp(stats.nova,0,1.1);stats.momentum=clamp(stats.momentum,0,.36);stats.shatter=clamp(stats.shatter,0,.8)}return stats}
 function recalc(){const old=P?.max||0,old2=P2?.max||0;S=calculatePlayerStats(P);if(P){P.max=Math.max(1,S.hp);P.hp=clamp((Number(P.hp)||0)+Math.max(0,P.max-old),0,P.max)}if(P2){S2=calculatePlayerStats(P2);P2.max=Math.max(1,S2.hp);P2.hp=clamp((Number(P2.hp)||0)+Math.max(0,P2.max-old2),0,P2.max)}}function hasSavedRun(){try{return !!localStorage.getItem('abys_saved_run')}catch(e){return false}}function getSavedRunWave(){try{const saved=JSON.parse(localStorage.getItem('abys_saved_run')||'null');return saved&&saved.version===1&&saved.P?Math.max(1,Math.floor(Number(saved.wave)||1)):null}catch(e){return null}}
 function saveCurrentRun(){if(!P||!['play','cards','pause'].includes(scene)||coopMode||freeMode)return false;try{const snapshot={version:1,runFragments,scene:scene==='cards'?'cards':'play',P:JSON.parse(JSON.stringify(P)),E:JSON.parse(JSON.stringify(E)),B:JSON.parse(JSON.stringify(B)),EB:JSON.parse(JSON.stringify(EB)),Q:JSON.parse(JSON.stringify(Q)),wave,score,kills,tm,runTime,wt,spT,rolls,offer:offer.map(cd=>cd.id)};localStorage.setItem('abys_saved_run',JSON.stringify(snapshot));return true}catch(e){console.error('Falha ao salvar partida:',e);return false}}
 function resumeSavedRun(){try{const raw=localStorage.getItem('abys_saved_run');if(!raw)return false;const m=JSON.parse(raw);if(!m||m.version!==1||!m.P)return false;freeMode=false;coopMode=false;coopRole='';P2=null;P=m.P;E=Array.isArray(m.E)?m.E:[];B=Array.isArray(m.B)?m.B:[];EB=Array.isArray(m.EB)?m.EB:[];Q=Array.isArray(m.Q)?m.Q:[];wave=Number(m.wave)||1;score=Number(m.score)||0;kills=Number(m.kills)||0;tm=Number(m.tm)||0;runTime=Number(m.runTime)||0;runFragments=Math.max(0,Math.floor(Number(m.runFragments)||0));wt=Number(m.wt)||0;spT=Number(m.spT)||0;rolls=Number.isFinite(m.rolls)?m.rolls:0;offer=(Array.isArray(m.offer)?m.offer:[]).map(id=>CARDS.find(cd=>cd.id===id)).filter(Boolean);offer2=[];rolls2=3;FX=[];TX=[];recalc();scene=m.scene==='cards'&&offer.length?'cards':'play';syncMobileControlsVisibility();return true}catch(e){console.error('Falha ao carregar partida salva:',e);return false}}
@@ -1916,7 +1916,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.146';;
+const GAME_VERSION='v1.0.147';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2518,8 +2518,8 @@ function openAbysStore(tab='Classes'){
 function closeAbysStore(){const r=document.getElementById('abys-store');if(r)r.style.display='none'}
 function renderAbysStore(tab){
  const root=document.getElementById('abys-store');if(!root)return;
- const admin=isAbysAdmin();if(!admin)tab='Habilidades';root._tab=tab;
- const tabs=admin?['Classes','Habilidades','Relíquias','Acessórios','Skins','Efeitos']:['Habilidades'];
+ const admin=isAbysAdmin();if(!admin&&!['Habilidades','Aprimoramentos'].includes(tab))tab='Habilidades';root._tab=tab;
+ const tabs=admin?['Classes','Habilidades','Relíquias','Acessórios','Aprimoramentos','Skins','Efeitos']:['Habilidades','Aprimoramentos'];
  root.querySelector('.as-balance').textContent=isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR');
  const nav=root.querySelector('.as-tabs');nav.replaceChildren();
  tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='as-tab'+(t===tab?' active':'');b.dataset.tab=t;b.textContent=t;nav.appendChild(b)});
@@ -2534,7 +2534,7 @@ function renderAbysStore(tab){
    card.appendChild(btn);grid.appendChild(card);
   });return;
  }
- const list=ABYS_ITEMS.filter(x=>x.tab===tab);
+ if(tab==='Aprimoramentos'){\n  intro.textContent='Aprimoramentos permanentes: aumente sua vida máxima em 20 pontos por compra, até o limite de 200.';\n  const count=ABYS_PROFILE.lifeShards||0,card=document.createElement('article');card.className='as-card';setAbysCardArt(card,'hp','#d66a83');\n  const info=document.createElement('div');info.innerHTML='<div class="as-name">Fragmento de Vida</div><div class="as-desc">Aumenta permanentemente sua vida máxima em 20 pontos. Limite total: 200 de vida.</div><div class="as-meta"><span>'+count+'/5 COMPRADOS</span><span>'+(count>=5?'LIMITE ATINGIDO':'500 FRAGMENTOS')+'</span></div>';card.appendChild(info);\n  const btn=document.createElement('button');btn.className='as-action';btn.textContent=count>=5?'LIMITE ATINGIDO':'COMPRAR · 500';btn.disabled=count>=5||(!isAbysAdmin()&&ABYS_PROFILE.fragments<500);\n  btn.addEventListener('click',()=>{if(count>=5)return;if(!isAbysAdmin()&&ABYS_PROFILE.fragments<500){root.querySelector('.as-status').textContent='Fragmentos insuficientes.';return}if(!isAbysAdmin())ABYS_PROFILE.fragments-=500;ABYS_PROFILE.lifeShards=Math.min(5,(ABYS_PROFILE.lifeShards||0)+1);saveAbysProfile();root.querySelector('.as-status').textContent='Fragmento de Vida comprado! +20 de vida máxima.';renderAbysStore(tab)});card.appendChild(btn);grid.appendChild(card);return;\n }\n const list=ABYS_ITEMS.filter(x=>x.tab===tab);
  intro.textContent=tab==='Habilidades'?'Habilidades permanentes: compre, equipe e escolha a habilidade ativada durante a partida.':tab==='Relíquias'?'Relíquias permanentes fortalecem cartas e atributos da classe correspondente.':tab==='Skins'?'Skins em pixel art: cada prévia mostra o mago completo com os detalhes integrados ao sprite. Equipe uma skin por vez.':tab==='Efeitos'?'Efeitos cosméticos em pixel art para caminhada, projéteis, impacto e dano recebido. Combine categorias diferentes.':tab==='Acessórios'?'Equipamentos permanentes que aprimoram atributos. Você pode manter até três acessórios equipados.':'Escolha uma classe, veja seus bônus e desbloqueie seu estilo de combate.';
  list.forEach(item=>{
   const card=document.createElement('article');card.className='as-card';
