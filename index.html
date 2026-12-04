@@ -1753,14 +1753,22 @@ const MENU_BACKGROUND_IMAGE=new Image();
 MENU_BACKGROUND_IMAGE.src='wallhaven-wewog7.jpg';
 function drawMenuCity(){
   if(MENU_BACKGROUND_IMAGE.complete&&MENU_BACKGROUND_IMAGE.naturalWidth>0){
-    const iw=MENU_BACKGROUND_IMAGE.naturalWidth,ih=MENU_BACKGROUND_IMAGE.naturalHeight,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;
-    // O jogo usa nearest-neighbor nos sprites pixel art; para o cenário do menu,
-    // ativa interpolação de alta qualidade para evitar o fundo serrilhado/pixelado.
+    const iw=MENU_BACKGROUND_IMAGE.naturalWidth,ih=MENU_BACKGROUND_IMAGE.naturalHeight;
+    const t=performance.now()*.00016;
+    // Movimento cinematográfico lento: deslocamento lateral/vertical e zoom suave,
+    // mantendo a imagem sempre cobrindo toda a área do menu.
+    const motionZoom=1.035+Math.sin(t*1.15)*.012;
+    const scale=Math.max(W/iw,H/ih)*motionZoom,dw=iw*scale,dh=ih*scale;
+    const driftX=Math.sin(t*.72)*W*.012;
+    const driftY=Math.cos(t*.58)*H*.009;
     const previousSmoothing=X.imageSmoothingEnabled;
     const previousQuality=X.imageSmoothingQuality;
     X.imageSmoothingEnabled=true;
     X.imageSmoothingQuality='high';
-    X.drawImage(MENU_BACKGROUND_IMAGE,(W-dw)/2,(H-dh)/2,dw,dh);
+    X.drawImage(MENU_BACKGROUND_IMAGE,(W-dw)/2+driftX,(H-dh)/2+driftY,dw,dh);
+    // Escurece o cenário em 40% sem alterar a iluminação dos elementos do menu.
+    X.fillStyle='rgba(0,0,0,0.40)';
+    X.fillRect(0,0,W,H);
     X.imageSmoothingEnabled=previousSmoothing;
     X.imageSmoothingQuality=previousQuality||'low';
     return;
@@ -1969,7 +1977,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.11';;
+const GAME_VERSION='v1.1.12';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
