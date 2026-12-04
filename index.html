@@ -1763,8 +1763,8 @@ function drawMenuCity(){
     // mantendo a imagem sempre cobrindo toda a área do menu.
     const motionZoom=1.035+Math.sin(t*1.15)*.012;
     const scale=Math.max(W/iw,H/ih)*motionZoom,dw=iw*scale,dh=ih*scale;
-    const driftX=Math.sin(t*.58)*W*.02;
-    const driftY=Math.cos(t*.58)*H*.009;
+    const driftX=Math.sin(t*.696)*W*.02;
+    const driftY=Math.cos(t*.696)*H*.009;
     const previousSmoothing=X.imageSmoothingEnabled;
     const previousQuality=X.imageSmoothingQuality;
     X.imageSmoothingEnabled=true;
@@ -1778,7 +1778,7 @@ function drawMenuCity(){
     return;
   }
   // Cenário de fantasia sombria com movimento lento em camadas enquanto a imagem carrega.
-  const t=performance.now()*.0003,drift=(speed,span)=>((t*speed)%span);
+  const t=performance.now()*.00036,drift=(speed,span)=>((t*speed)%span);
   const sky=X.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,'#080817');sky.addColorStop(.48,'#17142b');sky.addColorStop(1,'#292039');
   X.fillStyle=sky;X.fillRect(0,0,W,H);
@@ -1826,16 +1826,26 @@ function drawMenuCity(){
   for(let i=0;i<18;i++){const px=(i*83+drift(8+i%4,W+20))%(W+20)-10,py=(i*47+Math.sin(t*3+i)*9)%(H*.78);X.globalAlpha=.22+((i%3)*.08);X.fillStyle=i%2?'#b58ce5':'#8c83bd';X.fillRect(px,py,2,2)}
   X.globalAlpha=1;X.fillStyle='#050610';X.globalAlpha=.28;X.fillRect(0,0,W,H);X.globalAlpha=1;
 }
-function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
-// Tipografia dedicada ao menu: fonte de sistema limpa, com antialiasing e pesos consistentes.
-function menuText(s,x,y,sz=14,col='#fff',al='left',weight=600){X.save();X.font=weight+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.textBaseline='alphabetic';X.fillText(String(s),x,y);X.restore()}
+function drawHighlightedText(s,x,y,maxWidth){
+  const pulse=.72+.28*(.5+.5*Math.sin(tm*3.2));
+  X.save();X.lineJoin='round';X.miterLimit=2;
+  X.shadowColor='#b99aff';X.shadowBlur=7+7*pulse;
+  X.lineWidth=4;X.strokeStyle='rgba(169,132,255,'+(.62+.25*pulse)+')';
+  X.strokeText(String(s),x,y,maxWidth);
+  X.shadowBlur=2;X.lineWidth=2;X.strokeStyle='rgba(12,10,25,.96)';X.strokeText(String(s),x,y,maxWidth);
+  X.shadowBlur=5+5*pulse;X.shadowColor='#8bdfff';X.fillStyle=X.fillStyle||'#fff';
+  X.fillText(String(s),x,y,maxWidth);X.restore();
+}
+function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.save();X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;drawHighlightedText(s,x,y);X.restore()}
+// Tipografia do menu com brilho pulsante, contorno escuro e sombra luminosa.
+function menuText(s,x,y,sz=14,col='#fff',al='left',weight=600){X.save();X.font=weight+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.textBaseline='alphabetic';drawHighlightedText(s,x,y);X.restore()}
 function menuLayout(){const margin=Math.min(42,Math.max(16,W*.035)),panelW=Math.min(380,Math.max(190,W-margin*2)),panelX=margin,btnX=panelX,btnW=Math.min(340,panelW);return{panelX,panelW,btnX,btnW,ys:[210,247,284,321,358,395,432],h:29}}
 let menuHover=[0,0,0,0,0,0,0];
 function RR(x,y,w,h){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,10):X.rect(x,y,w,h)}
 function wrap(s,x,y,mw,lh,sz,col){X.font=sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';let l='';for(const w of s.split(' ')){if(X.measureText(l+w).width>mw){T(l,x,y,sz,col);y+=lh;l=''}l+=w+' '}T(l,x,y,sz,col);return y}
 function cardFitText(s,cx,y,mw,sz,col,bold=false){
   X.save();X.font=(bold?'bold ':'normal ')+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';
-  X.fillStyle=col;X.textAlign='center';X.textBaseline='alphabetic';X.fillText(String(s),cx,y,mw);X.restore();
+  X.fillStyle=col;X.textAlign='center';X.textBaseline='alphabetic';drawHighlightedText(String(s),cx,y,mw);X.restore();
 }
 function cardReadableFit(s,cx,y,mw,sz,col,bold=false){
   let size=sz;X.font=(bold?'bold ':'')+size+'px Arial,sans-serif';
@@ -2002,7 +2012,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.18';;
+const GAME_VERSION='v1.1.19';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2057,7 +2067,7 @@ function draw(){
        while(labelSize>8&&X.measureText(labels[i]).width>ml.btnW-48){labelSize--;X.font='bold '+labelSize+'px CedillaBlock,Saltblackcombat,Arial,sans-serif'}
        X.fillStyle=k>.35?'#fff0c5':(i===2?'#77717f':i===3?'#f2d7a0':'#eee8dc');
        X.font='bold '+(i===3?15:labelSize)+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';
-       X.fillText(labels[i],ml.btnX+(i===3?31:30),by+(ml.h/2)+1,Math.max(1,ml.btnW-48));
+       drawHighlightedText(labels[i],ml.btnX+(i===3?31:30),by+(ml.h/2)+1,Math.max(1,ml.btnW-48));
        X.restore();X.restore();
      }
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
