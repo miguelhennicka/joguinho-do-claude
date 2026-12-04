@@ -262,6 +262,9 @@ const ABYS_CLASSES=[
 ];
 const ABYS_ITEMS=[
  {id:'dash',tab:'Habilidades de Movimentação',name:'Dash Espectral',desc:'Habilidade inicial: atravessa inimigos, causa dano e concede proteção breve.',price:0,kind:'skill',sigil:'➤'},
+ {id:'double_jump',tab:'Habilidades de Movimentação',name:'Salto Duplo',desc:'Permite um segundo salto no ar. Aperte pulo novamente enquanto estiver no alto.',price:900,kind:'skill',sigil:'⇧'},
+ {id:'void_blink',tab:'Habilidades de Movimentação',name:'Passo Dimensional',desc:'Teleporte-se por uma grande distância e receba proteção breve. Recarga: 8 segundos.',price:2100,kind:'skill',sigil:'◇'},
+ {id:'aether_burst',tab:'Habilidades de Movimentação',name:'Asas do Éter',desc:'Um impulso aéreo poderoso, com elevação, grande alcance e proteção durante o avanço. Recarga: 11 segundos.',price:3900,kind:'skill',sigil:'✧'},
  {id:'blast',tab:'Habilidades de Dano',name:'Explosão Sagrada',desc:'Libera uma onda de energia ao redor do personagem, causando dano e afastando inimigos.',price:800,kind:'skill',sigil:'✦'},
  {id:'chain',tab:'Habilidades de Dano',name:'Corrente Elétrica',desc:'Conecta até quatro inimigos próximos com descargas elétricas em sequência.',price:1400,kind:'skill',sigil:'ϟ'},
  {id:'collapse',tab:'Habilidades de Dano',name:'Colapso Abissal',desc:'Cria um vórtice que puxa inimigos próximos e os prende por um instante.',price:1900,kind:'skill',sigil:'◉'},
@@ -307,7 +310,7 @@ function loadAbysProfile(){
  p.purchases=Array.isArray(p.purchases)?p.purchases:[];
  if(!ABYS_CLASSES.some(x=>x.id===p.selectedClass&&p.unlocked.includes(x.id)))p.selectedClass='knight';
  if(p.equippedSkill==='dash'){p.equippedMovementSkill='dash';p.equippedSkill=''}
- if(!['dash'].includes(p.equippedMovementSkill)||!p.unlocked.includes(p.equippedMovementSkill))p.equippedMovementSkill='dash';
+ if(!['dash','double_jump','void_blink','aether_burst'].includes(p.equippedMovementSkill)||!p.unlocked.includes(p.equippedMovementSkill))p.equippedMovementSkill='dash';
  if(!['','blast','chain','collapse','arsenal'].includes(p.equippedSkill)||!p.unlocked.includes(p.equippedSkill))p.equippedSkill='';
  return p;
 }
@@ -323,7 +326,7 @@ function addFragments(amount,reason='partida'){
 }
 function purchaseAbysItem(id){
  const item=ABYS_ITEMS.find(x=>x.id===id);if(!item||item.locked)return {ok:false,reason:'Indisponível'};
- if(!isAbysAdmin()&&item.tab!=='Habilidades')return {ok:false,reason:'Esta área é exclusiva do administrador.'};
+ if(!isAbysAdmin()&&!String(item.tab||'').startsWith('Habilidades'))return {ok:false,reason:'Esta área é exclusiva do administrador.'};
  if(ABYS_PROFILE.unlocked.includes(id)||ABYS_PROFILE.owned.includes(id)||ABYS_PROFILE.accessories.includes(id)||ABYS_PROFILE.skins.includes(id)||ABYS_PROFILE.effects.includes(id))return {ok:false,reason:'Já adquirido'};
  if(item.classId&&!ABYS_PROFILE.unlocked.includes(item.classId))return {ok:false,reason:'Desbloqueie a classe primeiro'};
  if(!isAbysAdmin()&&ABYS_PROFILE.fragments<item.price)return {ok:false,reason:'Fragmentos insuficientes'};
@@ -336,7 +339,7 @@ function purchaseAbysItem(id){
  else ABYS_PROFILE.owned.push(id);
  ABYS_PROFILE.purchases.push({id,price:item.price,at:Date.now()});saveAbysProfile();return {ok:true};
 }
-function equipAbysSkill(id){if(!['dash','blast','chain','collapse','arsenal'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;if(id==='dash')ABYS_PROFILE.equippedMovementSkill=id;else ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
+function equipAbysSkill(id){if(!['dash','double_jump','void_blink','aether_burst','blast','chain','collapse','arsenal'].includes(id)||!ABYS_PROFILE.unlocked.includes(id))return false;if(['dash','double_jump','void_blink','aether_burst'].includes(id))ABYS_PROFILE.equippedMovementSkill=id;else ABYS_PROFILE.equippedSkill=id;saveAbysProfile();return true}
 function equipAbysEffect(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='effect')||!ABYS_PROFILE.effects.includes(id))return false;const a=ABYS_PROFILE.equippedEffects,i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);saveAbysProfile();return true}
 function equipAbysSkin(id){if(!ABYS_ITEMS.some(x=>x.id===id&&x.kind==='skin')||!ABYS_PROFILE.skins.includes(id))return false;ABYS_PROFILE.equippedSkin=ABYS_PROFILE.equippedSkin===id?'':id;saveAbysProfile();return true}
 function selectAbysClass(id){if(!ABYS_PROFILE.unlocked.includes(id))return false;ABYS_PROFILE.selectedClass=id;saveAbysProfile();return true}
@@ -499,6 +502,8 @@ function performEquippedDash(player=P){
  FX=FX.filter(f=>!f.playerDash);ring(startX,startY,34,'#c9b4ff');ring(endX,player.y-30,52,'#d9c8ff');fx(endX,player.y-25,'#d9c8ff',12,145);
  dashZoom=Math.max(dashZoom,.075);snd(620,.12,'sine',.045);shake=Math.max(shake,1.5);return true;
 }
+function performVoidBlink(player=P){if(!player||scene!=='play'||player.hp<=0||player.abilityCooldown>0)return false;const dir=player===P?((keys.d||keys.arrowright)?1:(keys.a||keys.arrowleft)?-1:(player.face||1)):(player.face||1),sx=player.x,sy=player.y-30,ex=clamp(sx+dir*310,52,W-52);player.abilityCooldown=Math.max(1,8*(1-S.cdr));player.x=ex;player.inv=Math.max(player.inv||0,.68);FX.push({movementBurst:1,x:sx,y:sy,l:.5,life:.5,color:'#73dfff',style:'blink'},{movementBurst:1,x:ex,y:sy,l:.62,life:.62,color:'#c5f7ff',style:'blink'});ring(sx,sy,30,'#69dfff');ring(ex,sy,58,'#c5f7ff');fx(ex,sy,'#8ceaff',16,130);snd(760,.18,'sine',.05);snd(1120,.1,'triangle',.025);shake=Math.max(shake,2.5);return true}
+function performAetherBurst(player=P){if(!player||scene!=='play'||player.hp<=0||player.abilityCooldown>0)return false;const dir=player===P?((keys.d||keys.arrowright)?1:(keys.a||keys.arrowleft)?-1:(player.face||1)):(player.face||1),sx=player.x,sy=player.y-28;player.abilityCooldown=Math.max(1,11*(1-S.cdr));player.vx=dir*560;player.vy=-300;player.y=Math.max(42,player.y-18);player.inv=Math.max(player.inv||0,.82);FX.push({movementBurst:1,x:sx,y:sy,l:.72,life:.72,color:'#c59aff',style:'aether',dir},{movementBurst:1,x:player.x,y:player.y-30,l:.85,life:.85,color:'#e6d5ff',style:'aether',dir});ring(sx,sy,38,'#a77bff');ring(player.x,player.y-30,66,'#e6d5ff');for(let i=0;i<12;i++)FX.push({x:sx+rnd(-18,18),y:sy+rnd(-18,18),vx:-dir*rnd(45,180),vy:rnd(-150,70),l:rnd(.22,.5),c:i%2?'#a77bff':'#7fe8ff',pixel:1});snd(440,.16,'triangle',.05);snd(880,.2,'sine',.04);shake=Math.max(shake,4);return true}
 function performChainBurst(player=P){
  if(!player||scene!=='play'||player.hp<=0||player.blastCooldown>0)return false;
  player.blastCooldown=Math.max(1,10*(1-S.cdr));
@@ -535,7 +540,7 @@ function performPhantomArsenal(player=P){
  for(let i=0;i<targets.length;i++)FX.push({phantomMissile:1,x:player.x+(i-1)*18,y:player.y-54,vx:0,vy:-1,target:targets[i],claimed,speed:700,turn:8.2,l:3.2,life:3.2,damage:S.dmg*1.65,blastRadius:235,trail:[]});
  snd(610,.24,'triangle',.06);snd(920,.12,'sine',.035);shake=Math.max(shake,4);return true;
 }
-function requestMovementAbility(){if(scene!=='play'||ABYS_PROFILE.equippedMovementSkill!=='dash')return false;if(coopMode&&coopRole==='guest'){coopInput.dash=1;return true}return performEquippedDash(P)}
+function requestMovementAbility(){if(scene!=='play'||!P||P.hp<=0)return false;const skill=ABYS_PROFILE.equippedMovementSkill;if(skill==='double_jump'){if(P.y>=GY-1||(P.jumpCount||0)>=2)return false;P.vy=-430;P.jumpCount=2;P.jumpHeld=true;FX.push({movementBurst:1,x:P.x,y:P.y-28,l:.42,life:.42,color:'#7fe8ff',style:'double'});ring(P.x,P.y-24,28,'#8ceaff');snd(520,.12,'triangle',.035);return true}if(coopMode&&coopRole==='guest'){coopInput.dash=1;return true}if(skill==='dash')return performEquippedDash(P);if(skill==='void_blink')return performVoidBlink(P);if(skill==='aether_burst')return performAetherBurst(P);return false}
 function requestEquippedAbility(){if(scene!=='play')return false;if(coopMode)return requestSacredBlast();const skill=ABYS_PROFILE.equippedSkill;if(skill==='chain')return performChainBurst(P);if(skill==='collapse')return performAbyssCollapse(P);if(skill==='arsenal')return performPhantomArsenal(P);return requestSacredBlast();}
 
 function performSacredBlast(player){
@@ -608,7 +613,7 @@ function update(dt){
       if(ax)P2.face=ax;
       const jump=k.w||k[' ']||k.arrowup,ground=P2.y>=GY;
       P2.vx=ax*S2.spd*((P2.slowUntil||0)>tm?.6:1);
-      if(jump&&ground)P2.vy=-430;
+      const jp=jump&&!P2.jumpHeld;if(ground)P2.jumpCount=0;const mj=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jp&&(ground||(P2.jumpCount||0)<mj)){P2.vy=-430;P2.jumpCount=ground?1:(P2.jumpCount||1)+1;if(!ground&&P2.jumpCount===2)FX.push({movementBurst:1,x:P2.x,y:P2.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}P2.jumpHeld=jump;
       P2.vy+=900*dt;
       P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;
       if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}
@@ -616,14 +621,14 @@ function update(dt){
     }
     return;
   }
-  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.abilityCooldown=Math.max(0,(P2.abilityCooldown||0)-dt);P2.cd-=dt;if(coopInput.dash){coopInput.dash=0;performEquippedDash(P2)}if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd*((P2.slowUntil||0)>tm?.6:1);if(jump2&&ground2)P2.vy=-430;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;if(Math.abs(coopInput.aimX-P2.x)>12)P2.face=coopInput.aimX>=P2.x?1:-1;const staffAim=Math.atan2(coopInput.aimY-(P2.y-25),coopInput.aimX-P2.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=P2.x+P2.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=P2.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const a=Math.atan2(coopInput.aimY-muzzleY,coopInput.aimX-muzzleX);for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
+  if(P2&&coopMode){const primaryStats=S;S=S2;const k=coopInput.keys||{},ax2=P2.hp>0?((k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)):0;if(ax2)P2.face=ax2;P2.dash-=dt;P2.inv-=dt;P2.dcd-=dt;P2.blastCooldown-=dt;P2.abilityCooldown=Math.max(0,(P2.abilityCooldown||0)-dt);P2.cd-=dt;if(coopInput.dash){coopInput.dash=0;performEquippedDash(P2)}if(coopInput.blastPending>0){coopInput.blastPending=0;performSacredBlast(P2)}const jump2=P2.hp>0&&(k.w||k[' ']||k.arrowup),ground2=P2.y>=GY;P2.vx=ax2*S.spd*((P2.slowUntil||0)>tm?.6:1);const jp2=jump2&&!P2.jumpHeld;if(ground2)P2.jumpCount=0;const mj2=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jp2&&(ground2||(P2.jumpCount||0)<mj2)){P2.vy=-430;P2.jumpCount=ground2?1:(P2.jumpCount||1)+1;if(!ground2&&P2.jumpCount===2)FX.push({movementBurst:1,x:P2.x,y:P2.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}P2.jumpHeld=jump2;P2.vy+=900*dt;P2.x=clamp(P2.x+P2.vx*dt,52,W-52);P2.y+=P2.vy*dt;if(P2.y>=GY){P2.y=GY;P2.vy=0}if(P2.y<30){P2.y=30;P2.vy=0}if(!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+S.regen*dt);if(coopInput.fire&&P2.cd<=0&&P2.hp>0){P2.cd=1/S.rate;if(Math.abs(coopInput.aimX-P2.x)>12)P2.face=coopInput.aimX>=P2.x?1:-1;const staffAim=Math.atan2(coopInput.aimY-(P2.y-25),coopInput.aimX-P2.x),staffAngle=clamp(staffAim,-1.2,1.2)*.5;const muzzleX=P2.x+P2.face*(8+2*Math.cos(staffAngle)+24*Math.sin(staffAngle)),muzzleY=P2.y-27+2*Math.sin(staffAngle)-24*Math.cos(staffAngle);const a=Math.atan2(coopInput.aimY-muzzleY,coopInput.aimX-muzzleX);for(let i=0;i<S.shots;i++)pb(muzzleX,muzzleY,a+(i-(S.shots-1)/2)*(S.spread*.75),S.dmg,374,{player:P2})}S=primaryStats;}
   const ax=P.hp>0?((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)):0;if(ax)p.face=ax;
   p.inv-=dt;p.blastCooldown-=dt;p.abilityCooldown=Math.max(0,(p.abilityCooldown||0)-dt);p.cd-=dt;act.dash=0;
   if(act.sacredBlast){act.sacredBlast=0;performSacredBlast(P)}
   const jump=P.hp>0&&(keys.w||keys[' ']||keys.arrowup),gr=p.y>=GY;
   p.vx=ax*S.spd*((p.slowUntil||0)>tm?.6:1);
   if(ABYS_PROFILE.equippedEffects.some(id=>['trail_void','walk_stars','walk_arcane'].includes(id))&&Math.abs(p.vx)>25&&Math.random()<dt*20){const wid=ABYS_PROFILE.equippedEffects.includes('walk_stars')?'walk_stars':ABYS_PROFILE.equippedEffects.includes('walk_arcane')?'walk_arcane':'trail_void';FX.push({x:p.x-rnd(5,13),y:p.y-rnd(1,5),vx:-p.vx*.07,vy:rnd(-22,-8),l:.38,c:wid==='walk_stars'?'#ffe6a1':wid==='walk_arcane'?'#76dfff':'#a987ed',star:wid==='walk_stars',pixel:1})}
-  if(jump&&gr)p.vy=-430;
+  const jumpPressed=jump&&!p.jumpHeld;if(gr)p.jumpCount=0;const maxJumps=ABYS_PROFILE.equippedMovementSkill==='double_jump'?2:1;if(jumpPressed&&(gr||(p.jumpCount||0)<maxJumps)){p.vy=-430;p.jumpCount=gr?1:(p.jumpCount||1)+1;if(!gr&&p.jumpCount===2)FX.push({movementBurst:1,x:p.x,y:p.y-26,l:.42,life:.42,color:'#7fe8ff',style:'double'})}p.jumpHeld=jump;
   p.vy+=900*dt;
   p.x=clamp(p.x+p.vx*dt,52,W-52);p.y+=p.vy*dt;if(p.y>=GY){p.y=GY;p.vy=0}if(p.y<30){p.y=30;p.vy=0}
   if(!p.regenSealed)p.hp=Math.min(p.max,p.hp+S.regen*dt);
@@ -972,7 +977,7 @@ function update(dt){
   f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.985;f.vy*=.985;
  }
 }else if(f.vortex){const suction=Math.max(0,Math.min(1,(f.l-.28)/.72));if(suction>0){for(const e of E){if(e.dead)continue;const dx=f.x-e.x,dy=f.y-e.y,d=Math.hypot(dx,dy)||1;if(d<f.radius){const pull=(260+Math.min(420,(f.radius-d)*.9))*dt*suction;e.x=clamp(e.x+dx/d*pull,24,W-24);e.y=clamp(e.y+dy/d*pull,35,GY-10)}}}else if(!f.burstDone){f.burstDone=true;for(const e of E){if(e.dead)continue;const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1;if(d>f.radius)continue;hurtE(e,40);if(e.dead)continue;const kick=105+Math.min(95,(f.radius-d)*.18);e.x=clamp(f.x+dx/d*kick,24,W-24);e.y=clamp(f.y+dy/d*kick*.72,35,GY-10);e.stun=Math.max(e.stun||0,.5)}snd(170,.42,'sawtooth',.08);shake=Math.max(shake,22)}}if(f.ring){f.r+=(f.mr-f.r)*dt*14}else if(f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=240*dt}
-    else if(!f.ln&&!f.impact&&!f.bossBurst&&!f.vortex&&!f.playerDash&&!f.phantomMissile&&!f.phantomMiniMissile&&!f.familiarSoul&&!f.phantomExplosion&&!f.golemImpact&&!f.golemAirBurst&&!f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);const fxLimit=LOW_POWER_MODE?150:220;if(FX.length>fxLimit)FX.splice(0,FX.length-fxLimit);
+    else if(!f.ln&&!f.impact&&!f.bossBurst&&!f.vortex&&!f.playerDash&&!f.movementBurst&&!f.phantomMissile&&!f.phantomMiniMissile&&!f.familiarSoul&&!f.phantomExplosion&&!f.golemImpact&&!f.golemAirBurst&&!f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);const fxLimit=LOW_POWER_MODE?150:220;if(FX.length>fxLimit)FX.splice(0,FX.length-fxLimit);
   for(const t of TX){t.t-=dt;t.x+=(t.vx||0)*dt;t.y+=(t.vy||-36)*dt;t.vy=Math.min(0,(t.vy||-36)+72*dt);t.pop=Math.max(0,(t.pop||0)-dt*5)}TX=TX.filter(t=>t.t>0);if(scene!=='play')TX.length=0;
 }
 
@@ -1922,7 +1927,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.159';;
+const GAME_VERSION='v1.1.00';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2117,7 +2122,8 @@ function draw(){
       for(let k=0;k<18;k++){const a=k*2.399963,dist=26+ease*(34+(k%5)*13),px=snap(Math.cos(a)*dist),py=snap(-Math.abs(Math.sin(a))*dist*.8+ease*20);X.globalAlpha=fade*(.55+(k%4)*.1);X.fillStyle=k%3===0?'#e8c99d':'#92785f';const size=k%4===0?10:6;X.fillRect(px-size/2,py-size/2,size,size)}
       X.globalAlpha=Math.max(0,1-p*3);X.fillStyle='#fff2d2';X.fillRect(-16,-5,32,10);X.fillRect(-5,-13,10,26);X.restore();
     }
-else if(f.playerDash){
+else if(f.movementBurst){const p=clamp(1-f.l/f.life,0,1),fade=Math.max(0,1-p);X.save();X.translate(Math.round(f.x),Math.round(f.y));X.globalCompositeOperation='lighter';X.globalAlpha=fade;if(f.style==='double'){const q=Math.round(p*24);X.fillStyle='#123047';X.fillRect(-18,8-q,36,5);X.fillRect(-12,2-q,24,5);X.fillStyle=f.color||'#7fe8ff';X.fillRect(-14,6-q,28,3);X.fillRect(-8,-q,16,4);X.fillStyle='#eaffff';X.fillRect(-4,-5-q,8,5);for(let i=0;i<5;i++){X.fillStyle=i%2?'#7fe8ff':'#d9ffff';X.fillRect(-22+i*10,12-q-(i%2)*5,3,3)}}else if(f.style==='blink'){const w=8+Math.round(p*24);X.fillStyle='#10243d';X.fillRect(-w/2,-28,w,56);X.fillStyle=f.color||'#73dfff';X.fillRect(-w/2+4,-24,w-8,48);X.fillStyle='#efffff';X.fillRect(-2,-18,4,36);for(let i=0;i<8;i++){X.fillStyle=i%2?'#7fe8ff':'#d6faff';X.fillRect((i-4)*8,Math.round(Math.sin(i*2+p*8)*18),3,3)}}else{const d=f.dir||1;for(let i=0;i<7;i++){const q=(i+1)/8;X.fillStyle=i%2?'#7fe8ff':'#d6bdff';X.fillRect(-d*q*70-8,Math.round(Math.sin(i*2+p*8)*13),12+(i%3)*3,4+(i%2)*3)}X.fillStyle='#21153e';X.fillRect(-d*12-8,-20,34,40);X.fillStyle=f.color||'#c59aff';X.fillRect(-d*8-5,-16,24,32);X.fillStyle='#fff0ff';X.fillRect(-d*4,-10,10,20)}X.restore();}
+    else if(f.playerDash){
       const p=clamp(1-f.l/f.life,0,1),fade=Math.sin(Math.PI*p),dx=f.x2-f.x,dy=f.y2-f.y,dir=f.dir||1;
       X.save();X.translate(f.x,f.y);X.globalCompositeOperation='lighter';
       // Três rastros largos em camadas, com brilho e movimento de velocidade.
@@ -2598,7 +2604,7 @@ function renderAbysStore(tab){
  list.forEach(item=>{
   const card=document.createElement('article');card.className='as-card';
   const owned=ABYS_PROFILE.unlocked.includes(item.id)||ABYS_PROFILE.owned.includes(item.id)||ABYS_PROFILE.accessories.includes(item.id)||ABYS_PROFILE.skins.includes(item.id)||ABYS_PROFILE.effects.includes(item.id);
-  const equipped=item.kind==='skill'&&(item.id==='dash'?ABYS_PROFILE.equippedMovementSkill===item.id:ABYS_PROFILE.equippedSkill===item.id);const effectOn=item.kind==='effect'&&ABYS_PROFILE.equippedEffects.includes(item.id);
+  const equipped=item.kind==='skill'&&(['dash','double_jump','void_blink','aether_burst'].includes(item.id)?ABYS_PROFILE.equippedMovementSkill===item.id:ABYS_PROFILE.equippedSkill===item.id);const effectOn=item.kind==='effect'&&ABYS_PROFILE.equippedEffects.includes(item.id);
   const accessoryOn=ABYS_PROFILE.equippedAccessories.includes(item.id);
   const className=item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.name||''):'Universal';
   setAbysCardArt(card,item.id,item.classId?(ABYS_CLASSES.find(x=>x.id===item.classId)?.color||'#9a77d7'):'#9a77d7');const info=document.createElement('div');info.innerHTML='<div class="as-name">'+item.name+'</div><div class="as-desc">'+item.desc+(item.classId?'<br><b>Classe: '+className+'</b>':'')+'</div><div class="as-meta"><span>'+(owned?'ADQUIRIDO':(isAbysAdmin()?'∞ fragmentos':'✧ '+item.price+' fragmentos'))+'</span><span>'+(equipped?'EQUIPADO':accessoryOn||effectOn?'ATIVO':item.kind.toUpperCase())+'</span></div>';card.appendChild(info);
