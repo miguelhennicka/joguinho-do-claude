@@ -2650,7 +2650,7 @@ function coopApplyPendingSnapshot(){
  }else coopGuestHasTargetP2=false;
  E=m.E;B=m.B;EB=m.EB;
  coopInterpTargetX=remotePX;coopInterpTargetY=remotePY;coopInterpStart=performance.now();
- wave=m.wave;score=m.score;kills=m.kills;tm=m.tm;runTime=m.runTime;wt=m.wt;
+ wave=m.wave;score=m.score;kills=m.kills;tm=m.tm;runTime=m.runTime;runFragments=Math.max(0,Math.floor(Number(m.runFragments)||0));wt=m.wt;
  coopUpdateOffer(offer,m.offer2);coopUpdateOffer(offer2,m.offer2);
  rolls=Number.isFinite(m.rolls)?m.rolls:0;rolls2=Number.isFinite(m.rolls2)?m.rolls2:0;
  if(m.coopPicks&&typeof m.coopPicks==='object')coopPicks=m.coopPicks;
