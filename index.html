@@ -1726,7 +1726,7 @@ function drawPixelWorld(){
     const y=85+(i*53)%230;
     X.globalAlpha=.22;X.fillStyle='#8790b6';X.fillRect(x,y,54,7);X.fillRect(x+10,y-6,25,7);X.fillRect(x+22,y+7,37,5);X.globalAlpha=1;
   }
-  // O piso é desenhado no render principal usando o visual clássico da v1.0.9.
+  // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
 function drawPixelFloor(){
@@ -1769,7 +1769,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.107';
+const GAME_VERSION='v1.0.108';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
