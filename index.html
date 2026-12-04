@@ -241,8 +241,8 @@ c('expl','Explosiva',2,['fogo'],'Tiros explodem em área.',s=>s.expl+=45),
 c('rage','Fúria',2,['crit'],'+60% de dano abaixo de 40% de vida.',s=>s.low+=.6),
 c('rain','Chuva Divina',3,['proj'],'Luz atinge a arena a cada 5s.',s=>s.rain++),
 c('storm','Tempestade',3,['proj'],'+2 tiros, -30% de dano e mais dispersão.',s=>{s.shots+=2;s.dmg*=.7;s.spread=freeMode?s.spread+.05:Math.min(.32,s.spread+.05)}), c('velocity','Velocidade Arcana',2,['proj'],'+22% de velocidade dos projéteis.',s=>s.projSpeed*=1.22),
-c('echo','Eco Arcano',1,['proj','raio'],'16% de chance de repetir o impacto com 35% de dano.',s=>s.echo+=.16),
-c('executioner','Sentença Final',2,['crit'],'+28% de dano contra inimigos abaixo de 25% de vida.',s=>s.execute+=.28),
+c('echo','Eco Arcano',1,['proj','raio'],'16% de chance de repetir o impacto, causando 35% do dano original.',s=>s.echo+=.16),
+c('executioner','Sentença Final',2,['crit'],'+28% de dano contra inimigos com menos de 25% da vida.',s=>s.execute+=.28),
 
 c('sigil','Marca do Abismo',1,['proj'],'Marca por 3s; acertos causam +18% de dano.',s=>s.mark+=.18),
 c('nova','Ruptura Estelar',2,['fogo','proj'],'Abates explodem e causam 55% do dano.',s=>s.nova+=.55),
@@ -1919,7 +1919,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.151';;
+const GAME_VERSION='v1.0.152';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1950,6 +1950,15 @@ function draw(){
        menuHover[i]+=((hover?1:0)-menuHover[i])*.24;
        const k=menuHover[i],barX=ml.btnX+Math.min(5,k*7),barY=by+2,barW=ml.btnW-10,barH=ml.h-4;
        X.save();
+       // A loja recebe um destaque permanente, sem fugir da identidade pixel art do menu.
+       if(i===4){
+         const pulse=.5+.5*Math.sin(performance.now()*.0035);
+         X.globalAlpha=.82+pulse*.18;X.fillStyle='#282238';X.fillRect(ml.btnX+2,by+2,ml.btnW-4,ml.h-4);
+         X.strokeStyle='#c5a36b';X.lineWidth=1;X.strokeRect(ml.btnX+2,by+2,ml.btnW-4,ml.h-4);
+         X.fillStyle='#e5c58c';X.fillRect(ml.btnX+5,by+5,3,ml.h-10);
+         X.fillStyle='#ffe3a0';X.beginPath();X.moveTo(ml.btnX+16,by+ml.h/2-6);X.lineTo(ml.btnX+22,by+ml.h/2);X.lineTo(ml.btnX+16,by+ml.h/2+6);X.lineTo(ml.btnX+10,by+ml.h/2);X.closePath();X.fill();
+         X.fillStyle='#fff0c5';X.fillRect(ml.btnX+13,by+ml.h/2-1,6,2);X.globalAlpha=1;
+       }
        // Menu inspirado em Dead Cells: opções limpas e destaque dourado na opção apontada.
        if(k>.015){
          X.globalAlpha=Math.min(1,k*1.25);
@@ -1966,8 +1975,9 @@ function draw(){
        X.textAlign='left';X.textBaseline='middle';let labelSize=14;
        X.font='bold '+labelSize+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';
        while(labelSize>8&&X.measureText(labels[i]).width>ml.btnW-48){labelSize--;X.font='bold '+labelSize+'px CedillaBlock,Saltblackcombat,Arial,sans-serif'}
-       X.fillStyle=k>.35?'#27170f':(i===3?'#77717f':'#eee8dc');
-       X.fillText(labels[i],ml.btnX+30,by+(ml.h/2)+1,Math.max(1,ml.btnW-48));
+       X.fillStyle=k>.35?'#27170f':(i===3?'#77717f':i===4?'#f2d7a0':'#eee8dc');
+       X.font='bold '+(i===4?15:labelSize)+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';
+       X.fillText(labels[i],ml.btnX+(i===4?31:30),by+(ml.h/2)+1,Math.max(1,ml.btnW-48));
        X.restore();X.restore();
      }
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
@@ -2203,7 +2213,7 @@ else if(f.playerDash){
     X.save();X.fillStyle='#c9a7ff';X.beginPath();X.moveTo(walletX-26,walletY);X.lineTo(walletX-19,walletY-9);X.lineTo(walletX-12,walletY);X.lineTo(walletX-19,walletY+9);X.closePath();X.fill();
     X.fillStyle='#f0ddff';X.textAlign='right';X.font='bold 12px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillText((isAbysAdmin()?'∞':runFragments.toLocaleString('pt-BR'))+' FRAGMENTOS',walletX,walletY+4);X.restore();
   }
-  if(scene==='play'&&SETTINGS.showHints)T('ESC: pausar  •  E: '+(abilityNames[ABYS_PROFILE.equippedSkill]||'Dash Espectral'),W/2,H-12,11,'#c5c2da','center');
+  // Dicas de controles removidas da tela durante a partida, mantendo os comandos funcionais.
   const boss=E.find(e=>e.t==='boss');
   if(boss){
     const names=['ARACNÍDEO DO VAZIO','ORÁCULO DE GELO','TITÃ DO IMPACTO','SENTINELA VERDE','ASTRAL, O COMETA','SERAFIM DA RUÍNA','ARAUTO DA SECA'];
@@ -2272,7 +2282,7 @@ else if(f.playerDash){
       X.fillStyle='#080d1b';X.fillRect(x+13,y+139,CW-26,2);X.fillStyle=rc;X.fillRect(x+13,y+139,Math.max(24,(CW-26)*(cd.r===3?1:cd.r===2?.78:cd.r===1?.55:.32)),2);
       cardFitText(cd.n,x+CW/2,y+158,CW-30,13,'#fff0c9',true);
       cardFitText(cd.t.join(' · '),x+CW/2,y+178,CW-30,8,'#a9c6e8');
-      cardWrapFit(cd.d,x+CW/2,y+192,CW-34,12,9,'#e3eafa',2);
+      cardWrapFit(cd.d,x+CW/2,y+192,CW-34,12,9,'#e3eafa',4);
       // Barra inferior separada para quantidade já adquirida e tecla.
       X.fillStyle='#080d1b';X.fillRect(x+13,y+CH-48,CW-26,30);X.fillStyle='#344a70';X.fillRect(x+13,y+CH-48,CW-26,2);
       const localBuild=coopMode&&coopRole==='guest'?P2:P;cardFitText('POSSUI ×'+(localBuild?.own?.[cd.id]||0),x+CW/2,y+CH-29,CW-34,9,coopMode?(coopRole==='guest'?'#ff9ba0':'#9fc8ff'):'#c7d9f5',true);
