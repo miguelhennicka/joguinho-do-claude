@@ -1919,7 +1919,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.155';;
+const GAME_VERSION='v1.0.156';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1989,7 +1989,37 @@ function draw(){
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
 
      X.restore();return}
-   if(scene=='options'){X.fillStyle='#080914';X.fillRect(0,0,W,H);const og=X.createLinearGradient(0,0,0,H);og.addColorStop(0,'#17142c');og.addColorStop(1,'#080914');X.fillStyle=og;X.fillRect(0,0,W,H);T('OPÇÕES',W/2,65,34,'#ffe4a3','center','bold');T('VOLUME GERAL',W/2,112,14,'#e9e7f4','center','bold');bar(W/2-160,126,320,12,SETTINGS.volume,'#d5b66b');T(Math.round(SETTINGS.volume*100)+'%',W/2,155,12,'#fff','center');T('SENSIBILIDADE DA MIRA',W/2,190,14,'#e9e7f4','center','bold');bar(W/2-160,204,320,12,(SETTINGS.sensitivity-.5)/1.5,'#9bcfff');T(SETTINGS.sensitivity.toFixed(1)+'×',W/2,233,12,'#fff','center');const opts=[['screenShake','Tremor de tela',W/2-205,315],['particles','Partículas e efeitos',W/2+15,315],['damageNumbers','Números de dano',W/2-205,355],['showHints','Mostrar dicas de controles',W/2+15,355]];for(const [key,label,x,y] of opts){X.fillStyle='#ffffff12';panel(x,y,190,34,8);X.fill();X.strokeStyle=SETTINGS[key]?'#7bd9ae':'#777b91';X.lineWidth=1.5;panel(x,y,190,34,8);X.stroke();cardFitText((SETTINGS[key]?'●  ':'○  ')+label,x+95,y+22,170,10,SETTINGS[key]?'#b8f5d5':'#aeb5d0',true);}X.fillStyle='#ffffff12';panel(W/2-205,405,190,34,8);X.fill();cardFitText(document.fullscreenElement?'SAIR DA TELA CHEIA':'TELA CHEIA',W/2-110,427,170,11,'#e8e7f4',true);X.fillStyle='#ffffff12';panel(W/2+15,405,190,34,8);X.fill();cardFitText('RESTAURAR PADRÕES',W/2+110,427,170,11,'#e8e7f4',true);if(window.ultIsAdmin){X.fillStyle='#080808';panel(W/2-205,449,190,34,9);X.fill();X.strokeStyle='#766b54';X.lineWidth=1;panel(W/2-205,449,190,34,9);X.stroke();cardFitText('ADMIN · TESTAR CARTAS',W/2-110,471,170,11,'#d8c9a5',true)}X.fillStyle='#ffffff12';panel(W/2+15,449,190,34,9);X.fill();cardFitText('VOLTAR',W/2+110,471,170,12,'#e8e7f4',true);T('As configurações ficam salvas neste dispositivo.',W/2,530,10,'#aeb5d0','center');T('A/D mover  •  W/ESPAÇO pular  •  Mouse atirar  •  E habilidade equipada  •  ESC pausa',W/2,548,9,'#8f91ad','center');X.restore();return}
+   if(scene=='options'){
+    X.fillStyle='#080914';X.fillRect(0,0,W,H);
+    const og=X.createLinearGradient(0,0,0,H);og.addColorStop(0,'#17142c');og.addColorStop(1,'#080914');X.fillStyle=og;X.fillRect(0,0,W,H);
+    T('OPÇÕES',W/2,65,34,'#ffe4a3','center','bold');
+    T('VOLUME GERAL',W/2,112,14,'#e9e7f4','center','bold');
+    const sliderX=W/2-160,sliderW=320;
+    X.fillStyle='#080d1b';X.fillRect(sliderX-3,124,sliderW+6,16);X.fillStyle='#514b68';X.fillRect(sliderX,126,sliderW,12);X.fillStyle='#bd8a42';X.fillRect(sliderX,126,sliderW*SETTINGS.volume,12);X.fillStyle='#ffe3a0';X.fillRect(sliderX+sliderW*SETTINGS.volume-3,122,6,20);
+    T(Math.round(SETTINGS.volume*100)+'%',W/2,155,12,'#fff','center');
+    T('SENSIBILIDADE DA MIRA',W/2,190,14,'#e9e7f4','center','bold');
+    X.fillStyle='#080d1b';X.fillRect(sliderX-3,202,sliderW+6,16);X.fillStyle='#514b68';X.fillRect(sliderX,204,sliderW,12);X.fillStyle='#bd8a42';X.fillRect(sliderX,204,sliderW*((SETTINGS.sensitivity-.5)/1.5),12);X.fillStyle='#ffe3a0';X.fillRect(sliderX+sliderW*((SETTINGS.sensitivity-.5)/1.5)-3,200,6,20);
+    T(SETTINGS.sensitivity.toFixed(1)+'×',W/2,233,12,'#fff','center');
+    const drawOptionButton=(x,y,w,h,label,active=false)=>{
+      const hover=M.x>=x&&M.x<=x+w&&M.y>=y&&M.y<=y+h,lit=active||hover;
+      X.save();X.fillStyle='#030611';X.fillRect(x+3,y+4,w,h);X.fillStyle='#0b1020';X.fillRect(x,y,w,h);X.fillStyle='#24213a';X.fillRect(x+3,y+3,w-6,h-6);
+      X.fillStyle=lit?'#e4bd78':'#514b68';X.fillRect(x+2,y+2,w-4,2);X.fillRect(x+2,y+h-4,w-4,2);X.fillRect(x+2,y+2,3,h-4);
+      if(lit){const g=X.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#ffe7a0');g.addColorStop(.48,'#e9ad4d');g.addColorStop(1,'#bd7130');X.fillStyle='#4a2514';X.fillRect(x+5,y+5,w-10,h-10);X.fillStyle=g;X.fillRect(x+5,y+5,w-10,h-10);X.fillStyle='#fff1c2';X.fillRect(x+5,y+5,w-10,2);X.fillStyle='#8c4b25';X.fillRect(x+5,y+h-7,w-10,2);X.fillStyle='#5a321d';X.beginPath();X.moveTo(x+12,y+h/2);X.lineTo(x+18,y+h/2-5);X.lineTo(x+18,y+h/2+5);X.closePath();X.fill();}
+      cardFitText(label,x+w/2+(lit?3:0),y+h/2+4,w-26,10,lit?'#fff4d1':'#eee8dc',true);X.restore();return hover;
+    };
+    const opts=[['screenShake','TREMOR DE TELA',W/2-205,315],['particles','PARTÍCULAS E EFEITOS',W/2+15,315],['damageNumbers','NÚMEROS DE DANO',W/2-205,355],['showHints','MOSTRAR DICAS DE CONTROLES',W/2+15,355]];
+    let pointer=false;
+    for(const [key,label,x,y] of opts)pointer=drawOptionButton(x,y,190,34,(SETTINGS[key]?'✓  ':'○  ')+label,SETTINGS[key])||pointer;
+    pointer=drawOptionButton(W/2-205,405,190,34,document.fullscreenElement?'SAIR DA TELA CHEIA':'TELA CHEIA')||pointer;
+    pointer=drawOptionButton(W/2+15,405,190,34,'RESTAURAR PADRÕES')||pointer;
+    if(window.ultIsAdmin)pointer=drawOptionButton(W/2-205,449,190,34,'ADMIN · TESTAR CARTAS')||pointer;
+    pointer=drawOptionButton(W/2+15,449,190,34,'VOLTAR')||pointer;
+    pointer=pointer||(M.y>=120&&M.y<=145&&M.x>=sliderX&&M.x<=sliderX+sliderW)||(M.y>=198&&M.y<=222&&M.x>=sliderX&&M.x<=sliderX+sliderW);
+    cv.style.cursor=pointer?'pointer':'default';
+    T('As configurações ficam salvas neste dispositivo.',W/2,530,10,'#aeb5d0','center');
+    T('A/D mover  •  W/ESPAÇO pular  •  Mouse atirar  •  E habilidade equipada  •  ESC pausa',W/2,548,9,'#8f91ad','center');
+    X.restore();return}
+  const p=P;X.restore();return}
   const p=P;
   // inimigos: sprites vetoriais detalhados, todos voadores
   for(const e of E)drawEnemy(e);
