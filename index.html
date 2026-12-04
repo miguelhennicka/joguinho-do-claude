@@ -1769,7 +1769,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.109';
+const GAME_VERSION='v1.0.110';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2101,7 +2101,8 @@ else if(f.playerDash){
     const fragmentBalance=isAbysAdmin()?'∞':ABYS_PROFILE.fragments.toLocaleString('pt-BR');
     X.fillStyle='#211a36';panel(W/2-190,198,380,38,8);X.fill();
     X.strokeStyle='#9872c8';X.lineWidth=1;panel(W/2-190,198,380,38,8);X.stroke();
-    T('FRAGMENTOS DISPONÍVEIS NA LOJA: '+fragmentBalance,W/2,222,14,'#d8b7ff','center','bold');
+    T('FRAGMENTOS NA LOJA',W/2,212,10,'#bba4db','center','bold');
+    T(fragmentBalance,W/2,231,16,'#e4ccff','center','bold');
     if(freeMode){T('MODO LIVRE · ESTA PARTIDA NÃO ENTRA NO RANKING',W/2,260,13,'#bca5ff','center','bold')}else{T('Ranking local',W/2,260,16,'#ffd98a','center','bold');rank.forEach((r,i)=>T((i+1)+'. '+r.s+' pts (onda '+r.w+')',W/2,284+i*20,14,'#ddd','center'))}
     const buttonY=H-82,buttonW=Math.min(205,(W-42)/2);
     X.fillStyle='#303d70';panel(W/2-buttonW-8,buttonY,buttonW,48,9);X.fill();
