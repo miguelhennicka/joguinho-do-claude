@@ -1751,6 +1751,8 @@ function drawCardArt(cd,x,y,w){
 }
 const MENU_BACKGROUND_IMAGE=new Image();
 MENU_BACKGROUND_IMAGE.src='wallhaven-wewog7.jpg';
+const GAMEPLAY_BACKGROUND_IMAGE=new Image();
+GAMEPLAY_BACKGROUND_IMAGE.src='966313.jpg';
 function drawMenuCity(){
   if(MENU_BACKGROUND_IMAGE.complete&&MENU_BACKGROUND_IMAGE.naturalWidth>0){
     const iw=MENU_BACKGROUND_IMAGE.naturalWidth,ih=MENU_BACKGROUND_IMAGE.naturalHeight;
@@ -1877,7 +1879,21 @@ function cardWrapText(s,cx,y,mw,lh,sz,col,maxLines=3){
 function pixelPoly(points,color){
   X.fillStyle=color;X.beginPath();points.forEach((p,i)=>i?X.lineTo(Math.round(p[0]),Math.round(p[1])):X.moveTo(Math.round(p[0]),Math.round(p[1])));X.closePath();X.fill();
 }
-function drawPixelWorld(){
+155985function drawPixelWorld(){
+  // Novo cenário enviado ao GitHub: 966313.jpg. O piso e os elementos da partida
+  // continuam sendo desenhados separadamente, por cima desta imagem.
+  if(GAMEPLAY_BACKGROUND_IMAGE.complete&&GAMEPLAY_BACKGROUND_IMAGE.naturalWidth>0){
+    const iw=GAMEPLAY_BACKGROUND_IMAGE.naturalWidth,ih=GAMEPLAY_BACKGROUND_IMAGE.naturalHeight;
+    const scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;
+    const previousSmoothing=X.imageSmoothingEnabled;
+    const previousQuality=X.imageSmoothingQuality;
+    X.imageSmoothingEnabled=true;
+    X.imageSmoothingQuality='high';
+    X.drawImage(GAMEPLAY_BACKGROUND_IMAGE,(W-dw)/2,(H-dh)/2,dw,dh);
+    X.imageSmoothingEnabled=previousSmoothing;
+    X.imageSmoothingQuality=previousQuality||'low';
+    return;
+  }
   // Céu em faixas de cor: sem blur, mantendo a leitura dos combates.
   const bands=['#090d20','#11142d','#1b1b3a','#242044','#302447'];
   for(let i=0;i<bands.length;i++){X.fillStyle=bands[i];X.fillRect(0,i*92,W,94)}
@@ -1977,7 +1993,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.12';;
+const GAME_VERSION='v1.1.13';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
