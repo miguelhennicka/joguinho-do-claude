@@ -866,6 +866,60 @@ function drawWing(x,y,scale=1,phase=0,color='#b8dfff'){
 // Pixel-art renderer: cada personagem é desenhado numa grade de pixels duros.
 function pxRect(x,y,w,h,color,u){X.fillStyle=color;X.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,Math.max(u,Math.round(w/u)*u),Math.max(u,Math.round(h/u)*u))}
 
+function drawBossPixelArt(e){
+ const kind=e.bossKind||1,phase2=e.hp<=e.mhp*.5,charge=e.tele>0,sc=clamp((e.r||46)/46,.82,1.38);
+ const palettes=[
+  ['#100b1d','#28152f','#57203f','#9b3267','#e65b9c','#ffd0e8'],
+  ['#0b1a2b','#17334e','#285c7b','#398fb0','#79d8ef','#e0fbff'],
+  ['#17151f','#302b3a','#5a5367','#91869e','#c9bdcf','#f7edff'],
+  ['#0d211b','#183c2c','#286447','#3c9862','#7ce2a0','#dcffe3'],
+  ['#25120e','#4c2419','#813a24','#bd5b2d','#f29a43','#ffe0a0'],
+  ['#1d1023','#3c1b3d','#6b2864','#a53d91','#ed69c7','#ffe0f7'],
+  ['#100e20','#211a38','#40315f','#654b91','#a17bd0','#e5d1ff']
+ ];
+ const [ink,dark,mid,light,glow,shine]=palettes[(kind-1)%7],P=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x/4)*4,Math.round(y/4)*4,Math.max(4,Math.round(w/4)*4),Math.max(4,Math.round(h/4)*4))};
+ const bob=Math.round(Math.sin(tm*3+kind)*2),flash=charge?glow:light;
+ X.save();X.translate(Math.round(e.x/4)*4,Math.round(e.y/4)*4+bob);X.scale(sc,sc);X.imageSmoothingEnabled=false;
+ // Sombra pixelada e membros específicos por chefe.
+ P(-36,38,72,4,'#080812'); 
+ if(kind===1){
+  for(let n=0;n<4;n++){const side=n<2?-1:1,row=n%2;P(side*(18+row*4),-12+row*16,side*16,8,dark);P(side*(32+row*4),-24+row*28,side*12,8,mid);P(side*(42+row*4),-28+row*28,8,4,glow)}
+  P(-28,-20,56,40,ink);P(-24,-24,48,40,dark);P(-16,-28,32,12,mid);P(-20,-8,40,16,light);
+  P(-8,-20,16,8,glow);P(8,-20,12,8,glow);P(-4,0,24,8,ink);
+ }else if(kind===2){
+  P(-32,-20,64,56,ink);P(-24,-32,48,60,dark);P(-16,-40,32,20,mid);P(-12,-20,24,40,light);
+  P(-40,-36,12,20,mid);P(28,-36,12,20,mid);P(-8,-48,16,12,glow);P(-24,-40,12,8,glow);P(12,-40,12,8,glow);
+  P(-12,-20,8,8,shine);P(4,-20,8,8,shine);P(-4,4,8,16,glow);
+ }else if(kind===3){
+  P(-28,-24,56,52,ink);P(-24,-32,48,56,dark);P(-16,-36,32,16,mid);P(-20,-8,40,24,light);
+  P(-36,-28,12,28,mid);P(24,-28,12,28,mid);P(-24,-44,12,16,glow);P(12,-44,12,16,glow);
+  P(-12,-16,8,8,shine);P(4,-16,8,8,shine);P(-8,8,16,8,ink);
+ }else if(kind===4){
+  P(-32,-16,64,48,ink);P(-24,-28,48,52,dark);P(-16,-32,32,16,mid);P(-20,-8,40,24,light);
+  P(-36,-32,12,20,mid);P(24,-32,12,20,mid);P(-28,-44,12,20,glow);P(16,-44,12,20,glow);
+  P(-12,-16,8,8,shine);P(4,-16,8,8,shine);P(-8,4,16,8,glow);
+ }else if(kind===5){
+  P(-32,-16,64,48,ink);P(-24,-28,48,52,dark);P(-16,-36,32,20,mid);P(-20,-4,40,20,light);
+  P(-36,-20,12,28,mid);P(24,-20,12,28,mid);P(-28,-40,12,12,glow);P(16,-40,12,12,glow);
+  P(-12,-16,8,8,shine);P(4,-16,8,8,shine);P(-8,8,16,8,ink);
+ }else if(kind===6){
+  P(-28,-24,56,56,ink);P(-24,-32,48,56,dark);P(-16,-40,32,20,mid);P(-20,-8,40,28,light);
+  P(-40,-20,16,20,mid);P(24,-20,16,20,mid);P(-24,-44,12,12,glow);P(12,-44,12,12,glow);
+  P(-12,-20,8,8,shine);P(4,-20,8,8,shine);P(-8,8,16,8,glow);
+ }else{
+  P(-28,-20,56,52,ink);P(-24,-28,48,52,dark);P(-16,-36,32,16,mid);P(-20,-8,40,24,light);
+  P(-36,-36,12,20,mid);P(24,-36,12,20,mid);P(-28,-48,12,16,glow);P(16,-48,12,16,glow);
+  P(-12,-16,8,8,shine);P(4,-16,8,8,shine);P(-8,8,16,8,glow);
+ }
+ // Placas, runas, olhos e rachaduras: todos alinhados à grade de 4 px.
+ P(-20,-4,12,4,mid);P(8,-4,12,4,mid);P(-16,8,12,4,dark);P(4,8,12,4,dark);
+ P(-12,-20,8,8,phase2?shine:glow);P(4,-20,8,8,phase2?shine:glow);
+ P(-4,-8,8,16,ink);P(-4,-4,8,8,glow);P(-20,-28,8,4,shine);P(12,-28,8,4,shine);
+ P(-32,16,16,8,dark);P(16,16,16,8,dark);P(-36,24,20,8,mid);P(16,24,20,8,mid);
+ if(charge){for(let k=0;k<5;k++){const a=tm*4+k*Math.PI*2/5,xx=Math.round(Math.cos(a)*48/4)*4,yy=Math.round(Math.sin(a)*28/4)*4;P(xx,yy,8,8,glow)}}
+ if(phase2){P(-44,-40,8,8,shine);P(36,-44,8,8,shine);P(-4,-56,8,8,shine)}
+ X.restore();
+}
 function drawBossArt(e){
   const kind=e.bossKind||1,phase2=e.hp<=e.mhp*.5,charge=e.tele>0;
   const t=tm,sc=clamp((e.r||46)/46,.82,1.38),entry=clamp((t-(e.artBirth??t))/.72,0,1);
@@ -1132,36 +1186,26 @@ function drawPixelGolem(x,y,phase,attackProgress=0,side=1,airborne=false){
 }
 
 function drawSpectralGhost(x,y,phase,attack=0,side=1){
- X.save();X.globalAlpha=.68;X.translate(Math.round(x),Math.round(y));X.scale(side*.68,.68);X.imageSmoothingEnabled=false;
- const px=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(a),Math.round(b),Math.max(1,w),Math.max(1,h))};
- const bob=Math.round(Math.sin(phase*1.8)*2),wave=Math.round(Math.sin(phase*4.5)*3);
- const strike=attack>.12,lean=Math.round(attack*7),ink='#101827',deep='#1c2942',mid='#344d70',light='#607fa5',ice='#83efff',white='#e8fcff';
- // Silhueta de espectro: cabeça arredondada e manto sem pernas.
- px(-19,-30+bob,38,38,ink);px(-16,-35+bob,32,38,deep);
- px(-12,-39+bob,24,9,mid);px(-8,-42+bob,16,5,light);
- px(-23,-18+bob,7,25,mid);px(16,-18+bob,7,25,mid);
- px(-15,-5+bob,30,15,mid);px(-12,7+bob,24,8,deep);
- // Barra inferior ondulante, sempre suspensa.
- px(-18,12+bob,10,5,mid);px(-7,13+bob+wave,12,5,light);px(6,12+bob-wave,12,5,mid);
- px(-12,17+bob,7,4,ice);px(7,17+bob,7,4,ice);
- // Olhos brilhantes e expressão fantasmagórica.
- px(-11,-20+bob,8,7,ice);px(4,-20+bob,8,7,ice);
- px(-8,-19+bob,3,4,white);px(7,-19+bob,3,4,white);
- px(-3,-8+bob,7,3,ink);px(-1,-7+bob,3,2,white);
- // Braços etéreos projetados para o alvo durante o ataque.
- if(strike){
-   px(15,-17+bob,10,9,light);px(22-lean*.25,-16+bob,14+lean,8,mid);
-   px(33+lean,-19+bob,11,13,ice);px(38+lean,-16+bob,6,7,white);
-   px(-25,-14+bob,8,8,mid);
-   px(47+lean,-23+bob,4,4,white);px(53+lean,-12+bob,3,3,ice);
- }else{
-   px(15,-14+bob,8,15,mid);px(20,-2+bob,7,8,light);
-   px(-23,-14+bob,8,15,mid);px(-27,-2+bob,7,8,light);
- }
- // Partículas pequenas orbitando o espírito.
- const pulse=Math.sin(phase*3.4);
- if(pulse>.15){px(-30,-28+bob,3,3,ice);px(28,-34+bob,3,3,white)}
- if(pulse<-.45){px(-29,4+bob,3,3,white);px(29,1+bob,3,3,ice)}
+ X.save();X.translate(Math.round(x/4)*4,Math.round(y/4)*4);X.scale(side*.68,.68);X.imageSmoothingEnabled=false;
+ const P=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(a/4)*4,Math.round(b/4)*4,Math.max(4,Math.round(w/4)*4),Math.max(4,Math.round(h/4)*4))};
+ const bob=Math.round(Math.sin(phase*1.8)*2),wave=Math.round(Math.sin(phase*4.5)*2),strike=attack>.12;
+ const ink='#091321',shade='#14243a',deep='#203d59',mid='#376589',light='#5da5c4',ice='#79efff',white='#eaffff',violet='#9b78d4';
+ // Silhueta redesenhada em blocos grandes, com contorno escuro escalonado.
+ P(-20,-32+bob,40,36,ink);P(-16,-40+bob,32,44,ink);P(-12,-40+bob,24,8,shade);
+ P(-16,-32+bob,32,32,shade);P(-12,-24+bob,24,24,deep);P(-8,-36+bob,16,8,mid);
+ P(-24,-20+bob,8,24,ink);P(-28,-12+bob,8,16,deep);P(16,-20+bob,8,24,ink);P(20,-12+bob,8,16,deep);
+ P(-16,0+bob,32,12,mid);P(-12,8+bob,24,8,deep);
+ // Manto inferior em três pontas flutuantes.
+ P(-20,12+bob,12,8,ink);P(-16,12+bob,8,8,mid);P(-8,12+bob+wave,12,8,light);P(4,12+bob-wave,12,8,mid);P(12,12+bob,8,8,ink);
+ P(-16,20+bob,8,4,ice);P(0,20+bob+wave,8,4,violet);P(12,20+bob,8,4,ice);
+ // Face em sombra profunda e olhos ciano grandes.
+ P(-12,-20+bob,24,12,ink);P(-8,-16+bob,8,8,ice);P(4,-16+bob,8,8,ice);
+ P(-4,-16+bob,4,4,white);P(8,-16+bob,4,4,white);P(-4,-4+bob,8,4,violet);
+ // Runas quadradas no peito.
+ P(-4,4+bob,8,8,ink);P(0,4+bob,4,8,ice);P(-8,8+bob,4,4,white);P(8,8+bob,4,4,white);
+ if(strike){P(16,-20+bob,12,12,light);P(24,-16+bob,16,8,mid);P(36,-20+bob,12,16,ice);P(40,-16+bob,8,8,white);P(48,-24+bob,8,8,violet)}
+ else{P(16,-16+bob,8,16,deep);P(20,0+bob,8,8,light);P(-24,-16+bob,8,16,deep);P(-28,0+bob,8,8,light)}
+ const pulse=Math.sin(phase*3.4);if(pulse>.1){P(-32,-32+bob,4,4,ice);P(28,-36+bob,4,4,white)}if(pulse<-.45){P(-32,4+bob,4,4,violet);P(28,4+bob,4,4,ice)}
  X.restore();
 }
 function drawEnemy(e){
@@ -1189,7 +1233,7 @@ function drawEnemy(e){
   X.globalAlpha=.12;X.fillRect(-shadowW*.18,shadowY+4,shadowW*.36,2);
   X.globalAlpha=e.dead?0:1;
   if(boss){
-    drawBossArt(e);
+    drawBossPixelArt(e);
   }else if(hunter){
     const flap=Math.round(Math.sin(phase*1.8)*4)*u;
     pxRect(-25,-10-flap,16,5,mid,u);pxRect(-30,-17-flap,12,7,light,u);pxRect(-23,-3,12,5,glow,u);
@@ -1698,7 +1742,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.101';
+const GAME_VERSION='v1.0.102';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
