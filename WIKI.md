@@ -2,9 +2,7 @@
 
 > Guia completo para conhecer a arena, sobreviver às ondas e entender os sistemas do jogo.
 >
-> **Versão documentada: v1.1.22.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e piso em pixel art.
-
-## O mundo de ABYSFALL
+> **Versão documentada: v1.1.23.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e Chão de pedra em pixel art redesenhado com placas largas e juntas limpas, sem texturas sobrepostas.ndo de ABYSFALL
 
 ABYSFALL é um roguelike de ação ambientado em uma arena celestial sombria. Você controla um serafim que precisa resistir a ondas cada vez mais difíceis, enfrentar chefes e combinar cartas para criar uma estratégia própria.
 
@@ -128,7 +126,7 @@ As ondas de chefe acontecem a cada cinco ondas. Há seis chefes regulares em rot
 
 3. **Titã do Impacto** — ondas 15, 45, 75...  
    ![Titã do Impacto](images/encounters/tita.svg)  
-   Move-se pela arena e golpeia o chão, criando ondas de choque laterais. Abaixo de metade da vida, o ataque fica mais intenso. É um chefe regular da rotação, não um chefe especial.
+   Move-se pela arena e golpeia o Chão de pedra em pixel art redesenhado com placas largas e juntas limpas, sem texturas sobrepostas.ndo ondas de choque laterais. Abaixo de metade da vida, o ataque fica mais intenso. É um chefe regular da rotação, não um chefe especial.
 
 4. **Sentinela Verde** — ondas 20, 50, 80...  
    ![Sentinela Verde](images/encounters/sentinela.svg)  
@@ -203,7 +201,7 @@ As configurações são salvas no dispositivo.
 
 ## Direção artística
 
-A identidade visual de ABYSFALL usa pixel art com atmosfera celestial sombria. A arena combina céu noturno, lua, estrelas, ilhas suspensas, ruínas, cristais e planos de paralaxe. Personagens, inimigos e chefes usam silhuetas e paletas próprias, com contornos nítidos e detalhes em pixels. O movimento lateral do fundo do menu foi acelerado em 20%, e os textos da interface permanecem sem efeitos luminosos; somente o título ABYSFALL tem movimento vertical suave. Na partida, o cenário utiliza a imagem `324138.jpg`, elevada para deixar os prédios visíveis por inteiro, com movimento lateral suave e escurecimento de 50%. O piso rochoso usa blocos menores, bordas em degraus, fissuras quadradas e detalhes arcanos em pixel art, sem alterar a colisão.
+A identidade visual de ABYSFALL usa pixel art com atmosfera celestial sombria. A arena combina céu noturno, lua, estrelas, ilhas suspensas, ruínas, cristais e planos de paralaxe. Personagens, inimigos e chefes usam silhuetas e paletas próprias, com contornos nítidos e detalhes em pixels. O movimento lateral do fundo do menu foi acelerado em 20%, e os textos da interface permanecem sem efeitos luminosos; somente o título ABYSFALL tem movimento vertical suave. Na partida, o cenário utiliza a imagem `324138.jpg`, elevada para deixar os prédios visíveis por inteiro, com movimento lateral suave e escurecimento de 50%. O Chão de pedra em pixel art redesenhado com placas largas e juntas limpas, sem texturas sobrepostas.nores, bordas em degraus, fissuras quadradas e detalhes arcanos em pixel art, sem alterar a colisão.
 
 ---
 
