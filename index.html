@@ -1754,7 +1754,7 @@ function drawCardArt(cd,x,y,w){
 const MENU_BACKGROUND_IMAGE=new Image();
 MENU_BACKGROUND_IMAGE.src='wallhaven-wewog7.jpg';
 const GAMEPLAY_BACKGROUND_IMAGE=new Image();
-GAMEPLAY_BACKGROUND_IMAGE.src='966313.jpg';
+GAMEPLAY_BACKGROUND_IMAGE.src='324138.jpg';
 function drawMenuCity(){
   if(MENU_BACKGROUND_IMAGE.complete&&MENU_BACKGROUND_IMAGE.naturalWidth>0){
     const iw=MENU_BACKGROUND_IMAGE.naturalWidth,ih=MENU_BACKGROUND_IMAGE.naturalHeight;
@@ -1897,7 +1897,7 @@ function drawPixelWorld(){
     X.imageSmoothingQuality='high';
     X.drawImage(GAMEPLAY_BACKGROUND_IMAGE,left,top,dw,dh);
     // Escurece todo o cenário em 55%, preservando o desenho original.
-    X.fillStyle='rgba(0,0,0,.55)';
+    X.fillStyle='rgba(0,0,0,.50)';
     X.fillRect(0,0,W,H);
     X.imageSmoothingEnabled=previousSmoothing;
     X.imageSmoothingQuality=previousQuality||'low';
@@ -2002,7 +2002,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.17';;
+const GAME_VERSION='v1.1.18';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2021,8 +2021,8 @@ function draw(){
   cv.style.cursor=scene==='play'?'none':'default';
   X.save();if(dashZoom>0){const zoom=1+dashZoom;X.translate(W/2,H/2);X.scale(zoom,zoom);X.translate(-W/2,-H/2)}const sh=SETTINGS.screenShake?shake:0;X.translate(rnd(-sh,sh),rnd(-sh,sh));X.beginPath();X.rect(0,0,W,H);X.clip();shake=Math.max(0,shake-.6);
   drawPixelWorld();
-  // Não desenha mais o piso antigo: GY permanece como plano invisível de colisão,
-  // mantendo o jogador apoiado no chão que já aparece no background.
+  // O piso em pixel art acompanha o estilo do novo cenário e mantém a colisão em GY.
+  if(scene==='play')drawPixelFloor();
   if(scene=='menu'){
      drawMenuCity();
      const ml=menuLayout(),titleSize=Math.min(58,Math.max(34,W*.07)),titleFloat=Math.sin(tm*1.8),titleSway=Math.sin(tm*1.15),titleX=ml.panelX+titleSway*13,titleY=132+titleFloat*10;
