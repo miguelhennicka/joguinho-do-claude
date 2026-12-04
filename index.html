@@ -1619,53 +1619,67 @@ function drawCardArt(cd,x,y,w){
   X.restore();
 }
 function drawMenuCity(){
-  // Cidade noturna em pixel art, exclusiva do menu inicial.
+  // Reino arcano em ruínas: cenário de fantasia 2D em pixel art.
   const sky=X.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#080b18');sky.addColorStop(.58,'#111326');sky.addColorStop(1,'#21182c');
+  sky.addColorStop(0,'#080817');sky.addColorStop(.48,'#17142b');sky.addColorStop(1,'#292039');
   X.fillStyle=sky;X.fillRect(0,0,W,H);
-  // Lua encoberta pela névoa urbana.
-  X.globalAlpha=.72;X.fillStyle='#5c6078';X.fillRect(W*.76,H*.13,34,34);
-  X.fillStyle='#a2a0a0';X.fillRect(W*.76+5,H*.13+4,24,24);
-  X.fillStyle='#d1c4ae';X.fillRect(W*.76+10,H*.13+8,14,15);X.globalAlpha=1;
-  // Silhueta distante de prédios.
-  const base=H*.76;
-  for(let i=0;i<Math.ceil(W/92)+2;i++){
-    const x=i*92-34,seed=(i*37+13)%5,bw=54+(i*17)%32,bh=95+seed*29;
-    X.fillStyle=i%2?'#111526':'#15172b';X.fillRect(x,base-bh,bw,bh);
-    X.fillStyle='#24243a';X.fillRect(x+5,base-bh-5,bw-10,5);
-    if(i%3===0){X.fillStyle='#1b2035';X.fillRect(x+bw*.58,base-bh-15,7,15);X.fillRect(x+bw*.58-4,base-bh-17,15,3)}
-    // Janelas pequenas e espaçadas, sem brilho excessivo.
-    for(let wy=base-bh+15;wy<base-12;wy+=17){
-      for(let wx=x+9;wx<x+bw-7;wx+=14){
-        const lit=((Math.floor(wx/14)+Math.floor(wy/17)+i)%5===0);
-        X.fillStyle=lit?(i%2?'#8d7961':'#7890a0'):'#25283b';
-        X.fillRect(wx,wy,5,7);
-      }
-    }
+  // Estrelas quadradas e pequenas constelações.
+  for(let i=0;i<95;i++){
+    const sx=(i*137+31)%Math.ceil(W),sy=(i*71+19)%(H*.59),bright=(i%5===0);
+    X.fillStyle=bright?'#b9a8e4':'#625b85';X.globalAlpha=bright?.8:.48;
+    X.fillRect(sx,sy,bright?3:2,bright?3:2);
   }
-  // Prédios próximos, mais escuros e com recortes de telhado.
-  for(let i=0;i<Math.ceil(W/150)+2;i++){
-    const x=i*150-55,bw=92+(i*19)%34,bh=135+(i*43)%75,y=base-bh;
-    X.fillStyle='#0b0e1b';X.fillRect(x,y,bw,bh);
-    X.fillStyle='#202237';X.fillRect(x+8,y-7,bw-16,7);
-    X.fillStyle='#080b16';X.fillRect(x+13,y+10,bw-26,bh-10);
-    for(let wy=y+23;wy<base-18;wy+=22){
-      for(let wx=x+20;wx<x+bw-14;wx+=19){
-        const lit=((Math.floor(wx/19)+Math.floor(wy/22)+i*3)%6===1);
-        X.fillStyle=lit?'#8e7254':'#303044';X.fillRect(wx,wy,7,10);
-      }
-    }
-    if(i%2===0){X.fillStyle='#654e5b';X.fillRect(x+bw-17,y+17,2,25);X.fillStyle='#a16d69';X.fillRect(x+bw-20,y+21,8,3)}
+  X.globalAlpha=1;
+  // Lua antiga parcialmente encoberta por névoa violeta.
+  X.globalAlpha=.18;X.fillStyle='#a88be7';X.fillRect(W*.72-45,H*.12-45,110,110);X.globalAlpha=1;
+  X.fillStyle='#55506f';X.fillRect(W*.72-23,H*.12-23,46,46);
+  X.fillStyle='#aaa0c3';X.fillRect(W*.72-17,H*.12-20,34,36);
+  X.fillStyle='#77718e';X.fillRect(W*.72-7,H*.12-15,8,7);X.fillRect(W*.72+9,H*.12+4,9,8);
+  // Montanhas distantes e picos serrilhados.
+  const ridge=(color,y,step)=>{X.fillStyle=color;X.beginPath();X.moveTo(0,H);for(let x=0;x<=W+step;x+=step){const peak=y-((Math.floor(x/step)*37)%54);X.lineTo(x,peak);X.lineTo(x+step*.5,peak+step*.62)}X.lineTo(W,H);X.closePath();X.fill()};
+  ridge('#211d38',H*.58,76);ridge('#17182d',H*.67,104);
+  // Torres e muralhas de um castelo arcano em ruínas.
+  const ground=H*.79;
+  const tower=(x,y,w,h)=>{
+    X.fillStyle='#111321';X.fillRect(x,y,w,h);
+    X.fillStyle='#29263e';X.fillRect(x+5,y+7,w-10,h-7);
+    X.fillStyle='#0a0d19';X.fillRect(x+12,y+18,w-24,h-18);
+    X.fillStyle='#37304c';X.fillRect(x-5,y-7,w+10,7);
+    for(let k=0;k<w;k+=18){X.fillStyle='#29263e';X.fillRect(x+k,y-15,9,9)}
+    X.fillStyle='#a17bd1';X.fillRect(x+w*.42,y+h*.34,5,15);
+    X.fillStyle='#d0a7f3';X.fillRect(x+w*.42+1,y+h*.34+3,2,7);
+  };
+  X.fillStyle='#101322';X.fillRect(W*.08,ground-65,W*.84,90);
+  X.fillStyle='#29263e';X.fillRect(W*.08,ground-72,W*.84,8);
+  tower(W*.13,ground-190,66,190);tower(W*.27,ground-142,48,142);
+  tower(W*.68,ground-160,54,160);tower(W*.81,ground-218,72,218);
+  const spire=(x,y,w,h)=>{X.fillStyle='#0b0d19';X.beginPath();X.moveTo(x-w/2,y);X.lineTo(x,y-h);X.lineTo(x+w/2,y);X.closePath();X.fill();X.fillStyle='#57416f';X.fillRect(x-2,y-h+8,4,h-8)};
+  spire(W*.163,ground-198,76,55);spire(W*.845,ground-226,84,67);
+  // Arcos quebrados e vitrais acesos na fortaleza central.
+  X.fillStyle='#090d18';X.fillRect(W*.405,ground-118,W*.19,118);
+  X.fillStyle='#3c3156';X.fillRect(W*.405,ground-124,W*.19,6);
+  X.fillStyle='#080b16';X.fillRect(W*.455,ground-91,W*.09,91);
+  X.fillStyle='#9a6cc7';X.fillRect(W*.487,ground-84,5,34);X.fillRect(W*.515,ground-84,5,34);
+  X.fillStyle='#d0a2f2';X.fillRect(W*.498,ground-77,8,15);
+  // Árvores retorcidas em primeiro plano.
+  for(let i=0;i<9;i++){
+    const x=i*W/8+((i%2)*13),y=ground+5,h=38+(i*17)%32;
+    X.fillStyle='#090e17';X.fillRect(x,y-h*.45,7,h*.55);
+    X.fillRect(x-10,y-h*.55,10,5);X.fillRect(x+5,y-h*.72,12,5);
+    X.fillStyle='#211b35';X.fillRect(x-15,y-h*.68,12,8);X.fillRect(x+7,y-h*.83,13,8);
+    X.fillStyle='#5b477b';X.fillRect(x-11,y-h*.66,4,3);X.fillRect(x+10,y-h*.81,4,3);
   }
-  // Rua e silhuetas em primeiro plano.
-  X.fillStyle='#090b14';X.fillRect(0,base,W,H-base);
-  X.fillStyle='#242238';X.fillRect(0,base,W,3);
-  X.fillStyle='#171a29';X.fillRect(0,base+7,W,H-base-7);
-  for(let x=0;x<W;x+=Math.max(70,Math.floor(W/7))){
-    X.fillStyle='#51465a';X.fillRect(x+12,base+25,Math.max(18,W/18),2);
+  // Cristais e runas discretas no solo.
+  for(let i=0;i<7;i++){
+    const x=W*(.12+i*.125),y=ground+17+(i%3)*8;
+    X.fillStyle='#62458b';X.fillRect(x,y-12,4,12);X.fillRect(x-3,y-6,10,4);
+    X.fillStyle='#b18add';X.fillRect(x+1,y-9,2,5);
   }
-  // Névoa escura para manter o menu e os textos legíveis.
-  X.fillStyle='#070914';X.globalAlpha=.34;X.fillRect(0,0,W,H);X.globalAlpha=1;
+  // Névoa arcana em faixas pixeladas.
+  X.globalAlpha=.18;X.fillStyle='#8262a8';
+  for(let i=0;i<5;i++)X.fillRect((i*211+Math.floor(tm*5))%(W+150)-75,H*.69+i*13,150,4);
+  X.globalAlpha=1;
+  X.fillStyle='#050610';X.globalAlpha=.28;X.fillRect(0,0,W,H);X.globalAlpha=1;
 }
 function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
 function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=margin,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
@@ -1820,7 +1834,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.114';
+const GAME_VERSION='v1.0.115';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
