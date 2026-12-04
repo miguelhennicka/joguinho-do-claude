@@ -1922,7 +1922,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.157';;
+const GAME_VERSION='v1.0.158';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1956,18 +1956,9 @@ function draw(){
        // Botões do menu em placas retangulares pixeladas, com hierarquia visual consistente.
        X.fillStyle='#0b1020';X.fillRect(ml.btnX+2,by+2,ml.btnW-4,ml.h-4);
        X.fillStyle='#24213a';X.fillRect(ml.btnX+5,by+5,ml.btnW-10,ml.h-10);
-       X.fillStyle=i===4?'#c5a36b':'#514b68';X.fillRect(ml.btnX+2,by+2,ml.btnW-4,2);X.fillRect(ml.btnX+2,by+ml.h-4,ml.btnW-4,2);
-       X.fillStyle=i===4?'#e3c98e':'#625b7b';X.fillRect(ml.btnX+2,by+2,3,ml.h-4);
+       X.fillStyle='#514b68';X.fillRect(ml.btnX+2,by+2,ml.btnW-4,2);X.fillRect(ml.btnX+2,by+ml.h-4,ml.btnW-4,2);
+       X.fillStyle='#625b7b';X.fillRect(ml.btnX+2,by+2,3,ml.h-4);
        if(k>.015){X.fillStyle='#3a2b36';X.fillRect(ml.btnX+5,by+5,ml.btnW-10,ml.h-10);X.fillStyle='#e4bd78';X.fillRect(ml.btnX+5,by+5,3,ml.h-10);}
-       // A loja recebe um destaque permanente, sem fugir da identidade pixel art do menu.
-       if(i===4){
-         const pulse=.5+.5*Math.sin(performance.now()*.0035);
-         X.globalAlpha=.82+pulse*.18;X.fillStyle='#282238';X.fillRect(ml.btnX+2,by+2,ml.btnW-4,ml.h-4);
-         X.strokeStyle='#c5a36b';X.lineWidth=1;X.strokeRect(ml.btnX+2,by+2,ml.btnW-4,ml.h-4);
-         X.fillStyle='#e5c58c';X.fillRect(ml.btnX+5,by+5,3,ml.h-10);
-         X.fillStyle='#ffe3a0';X.beginPath();X.moveTo(ml.btnX+16,by+ml.h/2-6);X.lineTo(ml.btnX+22,by+ml.h/2);X.lineTo(ml.btnX+16,by+ml.h/2+6);X.lineTo(ml.btnX+10,by+ml.h/2);X.closePath();X.fill();
-         X.fillStyle='#fff0c5';X.fillRect(ml.btnX+13,by+ml.h/2-1,6,2);X.globalAlpha=1;
-       }
        // Menu inspirado em Dead Cells: opções limpas e destaque dourado na opção apontada.
        if(k>.015){
          X.globalAlpha=Math.min(1,k*1.25);
@@ -2004,7 +1995,7 @@ function draw(){
     X.fillStyle='#080d1b';X.fillRect(sliderX-3,202,sliderW+6,16);X.fillStyle='#514b68';X.fillRect(sliderX,204,sliderW,12);X.fillStyle='#bd8a42';X.fillRect(sliderX,204,sliderW*((SETTINGS.sensitivity-.5)/1.5),12);X.fillStyle='#ffe3a0';X.fillRect(sliderX+sliderW*((SETTINGS.sensitivity-.5)/1.5)-3,200,6,20);
     T(SETTINGS.sensitivity.toFixed(1)+'×',W/2,233,12,'#fff','center');
     const drawOptionButton=(x,y,w,h,label,active=false)=>{
-      const hover=M.x>=x&&M.x<=x+w&&M.y>=y&&M.y<=y+h,lit=active||hover;
+      const hover=M.x>=x&&M.x<=x+w&&M.y>=y&&M.y<=y+h,lit=hover;
       X.save();X.fillStyle='#030611';X.fillRect(x+3,y+4,w,h);X.fillStyle='#0b1020';X.fillRect(x,y,w,h);X.fillStyle='#24213a';X.fillRect(x+3,y+3,w-6,h-6);
       X.fillStyle=lit?'#e4bd78':'#514b68';X.fillRect(x+2,y+2,w-4,2);X.fillRect(x+2,y+h-4,w-4,2);X.fillRect(x+2,y+2,3,h-4);
       if(lit){const g=X.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#ffe7a0');g.addColorStop(.48,'#e9ad4d');g.addColorStop(1,'#bd7130');X.fillStyle='#4a2514';X.fillRect(x+5,y+5,w-10,h-10);X.fillStyle=g;X.fillRect(x+5,y+5,w-10,h-10);X.fillStyle='#fff1c2';X.fillRect(x+5,y+5,w-10,2);X.fillStyle='#8c4b25';X.fillRect(x+5,y+h-7,w-10,2);X.fillStyle='#5a321d';X.beginPath();X.moveTo(x+12,y+h/2);X.lineTo(x+18,y+h/2-5);X.lineTo(x+18,y+h/2+5);X.closePath();X.fill();}
@@ -2399,10 +2390,15 @@ function startAdminCard(cardId,targetRound=1){
   if(desired>1){wave=desired-1;next();P.hp=P.max;P.inv=0}
 }
 function pos(e){const r=cv.getBoundingClientRect();M.x=clamp((e.clientX-r.left-viewX)/viewScale,0,W);M.y=clamp((e.clientY-r.top-viewY)/viewScale,0,H)}
-cv.addEventListener('pointermove',e=>{pos(e);if(coopMode&&coopRole==='guest'){coopInput.aimX=M.x;coopInput.aimY=M.y}if(M.down&&scene==='options'){if(M.y>120&&M.y<145){SETTINGS.volume=clamp((M.x-(W/2-160))/320,0,1);saveSettings()}if(M.y>198&&M.y<222){SETTINGS.sensitivity=clamp(.5+((M.x-(W/2-160))/320)*1.5,.5,2);saveSettings()}}});
+let optionsSliderDrag=null;
+function updateOptionsSlider(){if(scene!=='options'||!optionsSliderDrag)return;const ratio=clamp((M.x-(W/2-160))/320,0,1);if(optionsSliderDrag==='volume')SETTINGS.volume=ratio;else SETTINGS.sensitivity=.5+ratio*1.5;saveSettings()}
+cv.addEventListener('pointermove',e=>{pos(e);if(coopMode&&coopRole==='guest'){coopInput.aimX=M.x;coopInput.aimY=M.y}if(optionsSliderDrag)updateOptionsSlider()});
+window.addEventListener('pointerup',()=>{optionsSliderDrag=null;M.down=false;if(coopMode&&coopRole==='guest')coopInput.fire=false});
+window.addEventListener('pointercancel',()=>{optionsSliderDrag=null;M.down=false;if(coopMode&&coopRole==='guest')coopInput.fire=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
   pos(e);AC&&AC.resume&&AC.resume();
+  if(scene==='options'&&e.button===0){if(M.y>=118&&M.y<=151)optionsSliderDrag='volume';else if(M.y>=196&&M.y<=229)optionsSliderDrag='sensitivity';if(optionsSliderDrag){cv.setPointerCapture?.(e.pointerId);updateOptionsSlider()}}
   if(e.button==2){e.preventDefault();requestEquippedAbility();return}
   M.down=true;if(coopMode&&coopRole==='guest'){coopInput.fire=true;coopInput.aimX=M.x;coopInput.aimY=M.y}
   if(scene=='adminCards'){
