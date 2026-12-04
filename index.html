@@ -45,7 +45,7 @@ p{display:none!important}
 </div>
 
 <canvas id="c" width="960" height="540"></canvas>
-<p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · E (ou botão direito) explosão sagrada · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
+<p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · E ou botão direito: habilidade equipada · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d');
 const bulletSprite=new Image(),impactSprite=new Image(),tintedSprites=new Map();
@@ -1414,7 +1414,7 @@ function drawPixelWorld(){
   // O piso é desenhado no render principal usando o visual clássico da v1.0.08.
 }
 
-const GAME_VERSION='ABYSFALL v1.0.54';
+const GAME_VERSION='ABYSFALL v1.0.55';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1753,7 +1753,7 @@ cv.addEventListener('pointermove',e=>{pos(e);if(coopMode&&coopRole==='guest'){co
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
   pos(e);AC&&AC.resume&&AC.resume();
-  if(e.button==2){requestSacredBlast();return}
+  if(e.button==2){e.preventDefault();requestEquippedAbility();return}
   M.down=true;if(coopMode&&coopRole==='guest'){coopInput.fire=true;coopInput.aimX=M.x;coopInput.aimY=M.y}
   if(scene=='adminCards'){
     const cols=W<760?2:3,perPage=6,items=CARDS.slice(adminCardPage*perPage,adminCardPage*perPage+perPage),gap=14,cardW=Math.min(290,(W-70-(cols-1)*gap)/cols),cardH=cols===2?104:142,totalW=cols*cardW+(cols-1)*gap,left=(W-totalW)/2,top=112;
