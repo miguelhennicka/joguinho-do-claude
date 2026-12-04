@@ -1529,8 +1529,8 @@ const HERO_ANIMS={
   run:{file:'Run.png',frames:8,fps:12,loop:true},
   jump:{file:'Jump.png',frames:2,fps:8,loop:false},
   fall:{file:'Fall.png',frames:2,fps:6,loop:true},
-  // Sem sprites próprios de voo: reutiliza a folha Idle com cadência contínua.
-  fly:{file:'Idle.png',frames:6,fps:7,loop:true},
+  // Durante Asas do Éter, usa a animação de queda (Fall) para manter a pose aérea.
+  fly:{file:'Fall.png',frames:2,fps:6,loop:true},
   hit:{file:'Hit.png',frames:4,fps:12,loop:false},
   death:{file:'Death.png',frames:7,fps:8,loop:false}
 };
@@ -1577,7 +1577,8 @@ function drawHero(p){
   const elapsed=Math.max(0,tm-(p._heroAnimStart||0));
   const rawFrame=Math.floor(elapsed*anim.fps);
   const frame=anim.loop?rawFrame%anim.frames:Math.min(anim.frames-1,rawFrame);
-  const bob=name==='idle'?Math.sin(tm*2.4)*1.2:name==='fly'?Math.sin(tm*8)*3.2:0;
+  // Flutuação lenta e contínua durante Asas do Éter, sem aparência de caminhada.
+  const bob=name==='idle'?Math.sin(tm*2.4)*1.2:name==='fly'?Math.sin(tm*2.8)*6:0;
   const scale=HERO_SCALE;
   X.save();
   X.translate(p.x,p.y+bob);
@@ -1993,7 +1994,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.13';;
+const GAME_VERSION='v1.1.14';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
