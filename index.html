@@ -374,6 +374,7 @@ CARDS.push(
 // ===== Estado =====
 let freeMode=false,freeStartWave=1,skillConsolePaused=false,dashZoom=0,offer2=[],rolls2=3;
 let scene='menu',P,S=base(),S2=base(),E=[],B=[],EB=[],FX=[],TX=[],Q=[],wave=0,spT=0,score=0,kills=0,tm=0,runTime=0,shake=0,offer=[],rolls=3,wt=0,deadT=0,rank=[],waveSelectValue=1;
+window.abysGetScene=()=>scene;
 const MAX_FX=LOW_POWER_MODE?110:180;
 function addFX(...items){if(!items.length)return;FX.push(...items);if(FX.length>MAX_FX)FX.splice(0,FX.length-MAX_FX);}
 function syncMobileControlsVisibility(){if(!mobileControls)return;const visible=scene==='play';mobileControls.style.visibility=visible?'visible':'hidden';mobileControls.style.pointerEvents=visible?'auto':'none'}
@@ -2046,7 +2047,7 @@ function drawPixelFloor(){
   }
   X.restore();
 }
-const GAME_VERSION='v1.1.40';;let noticeMessage='';
+const GAME_VERSION='v1.1.41';;let noticeMessage='';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2980,7 +2981,7 @@ function setAccountName(value){
 const syncAccountBar=()=>{
  // A barra da conta acompanha a cena do menu sem depender de um sinalizador
  // de perfil que poderia deixá-la escondida após uma falha de leitura do Firestore.
- const inMenu=scene==='menu';
+ const inMenu=(window.abysGetScene?.()||'menu')==='menu';
  const user=auth.currentUser;
  if(user&&inMenu&&!accountNameEl.textContent.trim()){
   const fallback=String(user.displayName||user.email||'Jogador').split('@')[0].trim()||'Jogador';
