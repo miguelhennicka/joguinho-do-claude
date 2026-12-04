@@ -1513,6 +1513,8 @@ const HERO_ANIMS={
   run:{file:'Run.png',frames:8,fps:12,loop:true},
   jump:{file:'Jump.png',frames:2,fps:8,loop:false},
   fall:{file:'Fall.png',frames:2,fps:6,loop:true},
+  // Sem sprites próprios de voo: reutiliza a folha Idle com cadência contínua.
+  fly:{file:'Idle.png',frames:6,fps:7,loop:true},
   hit:{file:'Hit.png',frames:4,fps:12,loop:false},
   death:{file:'Death.png',frames:7,fps:8,loop:false}
 };
@@ -1545,9 +1547,11 @@ function drawPlayerSlowEffect(p){
  X.restore();
 }
 function drawHero(p){
+  const flying=(p.flightTime||0)>0;
   const grounded=p.y>=GY-2;
   let name='idle';
   if(scene==='dead'&&p.hp<=0)name='death';
+  else if(flying)name='fly';
   else if(p.inv>0&&p.dash<=0)name='hit';
   else if(!grounded)name=p.vy<0?'jump':'fall';
   else if(Math.abs(p.vx)>12)name='run';
@@ -1557,10 +1561,18 @@ function drawHero(p){
   const elapsed=Math.max(0,tm-(p._heroAnimStart||0));
   const rawFrame=Math.floor(elapsed*anim.fps);
   const frame=anim.loop?rawFrame%anim.frames:Math.min(anim.frames-1,rawFrame);
-  const bob=name==='idle'?Math.sin(tm*2.4)*1.2:0;
+  const bob=name==='idle'?Math.sin(tm*2.4)*1.2:name==='fly'?Math.sin(tm*8)*3.2:0;
   const scale=HERO_SCALE;
   X.save();
   X.translate(p.x,p.y+bob);
+  // Aura e partículas orbitais deixam o voo legível sem criar sprites inexistentes.
+  if(name==='fly'){
+    const pulse=.5+.5*Math.sin(tm*9);
+    X.globalAlpha=.24+pulse*.12;X.fillStyle='#b88cff';X.fillRect(-25,-77,50,3);
+    X.globalAlpha=.75;X.fillStyle='#d9c5ff';
+    for(let i=0;i<4;i++){const a=tm*3.2+i*Math.PI/2;const px=Math.round(Math.cos(a)*27),py=Math.round(-70+Math.sin(a)*19);X.fillRect(px-2,py-2,4,4)}
+    X.globalAlpha=1;
+  }
   // Sombra pixelada sob os pés para dar peso ao personagem.
   X.globalAlpha=.28;X.fillStyle='#080914';
   X.fillRect(-17,1,34,3);X.fillRect(-12,4,24,2);X.globalAlpha=1;
@@ -1926,7 +1938,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.04';;
+const GAME_VERSION='v1.1.05';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1949,8 +1961,8 @@ function draw(){
   drawPixelFloor();
   if(scene=='menu'){
      drawMenuCity();
-     const ml=menuLayout(),titleSize=Math.min(58,Math.max(34,W*.07)),titleFloat=Math.sin(tm*1.35),titleSway=Math.sin(tm*.85),titleX=ml.panelX+titleSway*4,titleY=132+titleFloat*4;
-     X.save();X.translate(titleX,titleY);X.rotate(titleSway*.012);X.shadowBlur=18+Math.sin(tm*1.7)*4;X.shadowColor='#8c6cff';menuText('ABYSFALL',0,0,titleSize,'#f4efff','left',800);X.restore();
+     const ml=menuLayout(),titleSize=Math.min(58,Math.max(34,W*.07)),titleFloat=Math.sin(tm*1.8),titleSway=Math.sin(tm*1.15),titleX=ml.panelX+titleSway*13,titleY=132+titleFloat*10;
+     X.save();X.translate(titleX,titleY);X.rotate(titleSway*.04);X.shadowBlur=20+Math.sin(tm*2.2)*8;X.shadowColor='#8c6cff';menuText('ABYSFALL',0,0,titleSize,'#f4efff','left',800);X.restore();
      const savedWave=getSavedRunWave(),labels=[savedWave!==null?'CONTINUAR  ·  ONDA '+savedWave:'COMEÇAR  ·  ENTER','NOVA PARTIDA','MODO LIVRE · SEM RANKING','COOP ONLINE · EM DESENVOLVIMENTO','LOJA ABISSAL','RANKING','WIKI DO JOGO','OPÇÕES'],colors=['#9fe3ff','#eeeae1','#bca5ff','#777184','#d9b5ff','#e8e5dc','#d8c18a','#e8e5dc'];
      for(let i=0;i<8;i++){
        const by=ml.ys[i],hover=M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h;
