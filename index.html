@@ -1620,7 +1620,7 @@ function drawCardArt(cd,x,y,w){
 }
 function drawMenuCity(){
   // Cenário de fantasia sombria com movimento lento em camadas.
-  const t=performance.now()*.00012,drift=(speed,span)=>((t*speed)%span);
+  const t=performance.now()*.0003,drift=(speed,span)=>((t*speed)%span);
   const sky=X.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,'#080817');sky.addColorStop(.48,'#17142b');sky.addColorStop(1,'#292039');
   X.fillStyle=sky;X.fillRect(0,0,W,H);
@@ -1671,7 +1671,7 @@ function drawMenuCity(){
 function T(s,x,y,sz=16,col='#fff',al='left',w='normal'){X.font=w+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.fillText(s,x,y)}
 // Tipografia dedicada ao menu: fonte de sistema limpa, com antialiasing e pesos consistentes.
 function menuText(s,x,y,sz=14,col='#fff',al='left',weight=600){X.save();X.font=weight+' '+sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';X.fillStyle=col;X.textAlign=al;X.textBaseline='alphabetic';X.fillText(String(s),x,y);X.restore()}
-function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=margin,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
+function menuLayout(){const margin=Math.min(86,Math.max(16,W*.085)),panelW=Math.min(430,W-margin*2),panelX=(W-panelW)/2,btnX=panelX+14,btnW=panelW-28;return{panelX,panelW,btnX,btnW,ys:[214,250,286,322,358,394,430],h:30}}
 let menuHover=[0,0,0,0,0,0,0];
 function RR(x,y,w,h){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,10):X.rect(x,y,w,h)}
 function wrap(s,x,y,mw,lh,sz,col){X.font=sz+'px CedillaBlock,Saltblackcombat,Arial,sans-serif';let l='';for(const w of s.split(' ')){if(X.measureText(l+w).width>mw){T(l,x,y,sz,col);y+=lh;l=''}l+=w+' '}T(l,x,y,sz,col);return y}
@@ -1823,7 +1823,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.120';
+const GAME_VERSION='v1.0.121';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1846,20 +1846,23 @@ function draw(){
   drawPixelFloor();
   if(scene=='menu'){
      drawMenuCity();
-     const ml=menuLayout(),titleX=ml.panelX+8,titleSize=Math.min(58,Math.max(34,W*.07));
-     X.save();X.shadowBlur=14;X.shadowColor='#8c6cff';menuText('ABYSFALL',titleX,142,titleSize,'#f4efff','left',800);X.restore();
-     menuText('ROGUELIKE DE AÇÃO',titleX,168,11,'#c9b9e8','left',700);
-     menuText('Enfrente criaturas e sobreviva às ondas.',titleX,191,Math.min(15,Math.max(11,W*.018)),'#e2ddeb','left',500);
-     X.fillStyle='#101010';panel(ml.panelX,205,ml.panelW,269,10);X.fill();X.strokeStyle='#393630';X.lineWidth=1;panel(ml.panelX,205,ml.panelW,285,10);X.stroke();
+     const ml=menuLayout(),titleX=W/2,titleSize=Math.min(58,Math.max(34,W*.07));
+     X.save();X.shadowBlur=18;X.shadowColor='#8c6cff';menuText('ABYSFALL',titleX,132,titleSize,'#f4efff','center',800);X.restore();
+     menuText('ROGUELIKE DE AÇÃO',titleX,160,12,'#c9b9e8','center',700);
+     menuText('Enfrente criaturas e sobreviva às ondas.',titleX,184,Math.min(15,Math.max(11,W*.018)),'#e2ddeb','center',500);
      const labels=['COMEÇAR  ·  ENTER','MODO LIVRE · SEM RANKING','RANKING','OPÇÕES','COOP ONLINE','WIKI DO JOGO','LOJA ABISSAL'],colors=['#eeeae1','#bca5ff','#e8e5dc','#e8e5dc','#9fe3ff','#d8c18a','#d9b5ff'];
      for(let i=0;i<7;i++){
        const by=ml.ys[i],hover=M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h;
        menuHover[i]+=((hover?1:0)-menuHover[i])*.24;
        const k=menuHover[i],off=k*8,cx=ml.btnX+ml.btnW/2,cy=by+ml.h/2;
        X.save();X.translate(off,0);X.translate(cx,cy);X.scale(1+k*.018,1+k*.018);X.translate(-cx,-cy);
-       X.shadowBlur=k*13;X.shadowColor=i===4?'#65cfff':'#c9a9ff';X.fillStyle=hover?'#211d30':'#080808';
-       panel(ml.btnX,by,ml.btnW,ml.h,7);X.fill();X.strokeStyle=hover?'#a995d8':'#514b40';X.lineWidth=hover?1.5:1;panel(ml.btnX,by,ml.btnW,ml.h,7);X.stroke();
-       X.save();X.textAlign='center';X.textBaseline='middle';T(labels[i],ml.btnX+(ml.btnW/2),by+(ml.h/2)+1,14,hover?'#fff4d8':colors[i],'center','bold');X.restore();X.restore();
+       const grad=X.createLinearGradient(ml.btnX,by,ml.btnX,by+ml.h);grad.addColorStop(0,hover?'#39294e':'#211a30');grad.addColorStop(.52,hover?'#211a31':'#12101c');grad.addColorStop(1,'#090811');
+       X.shadowBlur=hover?18:5;X.shadowColor=i===4?'#65cfff':'#9c78d2';X.fillStyle=grad;
+       panel(ml.btnX,by,ml.btnW,ml.h,8);X.fill();
+       X.strokeStyle=hover?(i===4?'#8ce5ff':'#d0b0ff'):(i===4?'#547f91':'#655879');X.lineWidth=hover?1.8:1.15;panel(ml.btnX,by,ml.btnW,ml.h,8);X.stroke();
+       X.shadowBlur=0;X.fillStyle=hover?'#e5caff':'#8e79ad';X.fillRect(ml.btnX+12,by+8,3,ml.h-16);X.fillStyle=hover?'#fff0c9':'#b7a3d2';X.fillRect(ml.btnX+17,by+11,2,ml.h-22);
+       X.strokeStyle='#ffffff25';X.lineWidth=1;X.beginPath();X.moveTo(ml.btnX+25,by+4);X.lineTo(ml.btnX+ml.btnW-10,by+4);X.stroke();
+       X.save();X.textAlign='center';X.textBaseline='middle';T(labels[i],ml.btnX+(ml.btnW/2)+4,by+(ml.h/2)+1,14,hover?'#fff4d8':colors[i],'center','bold');X.restore();X.restore();
      }
      cv.style.cursor=ml.ys.some(by=>M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h)?'pointer':'default';
      if(rank.length)menuText('MELHOR RUN  '+rank[0].s+' PTS  •  ONDA '+rank[0].w,titleX,490,11,'#d8d2e7','left',700);
