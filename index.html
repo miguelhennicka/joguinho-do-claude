@@ -48,6 +48,8 @@ p{display:none!important}
 <p>A/D mover · W/Espaço pular e voar · Mouse mirar e atirar · E ou botão direito: habilidade equipada · Nas cartas: clique, 1–4 ou R para rolar de novo.</p>
 <script>
 const cv=document.getElementById('c'),X=cv.getContext('2d');
+// Perfil leve para computadores modestos: reduz resolução interna sem alterar a área de jogo.
+const LOW_POWER_MODE=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=4;
 const bulletSprite=new Image(),impactSprite=new Image(),tintedSprites=new Map();
 bulletSprite.src='bullet.png';impactSprite.src='bullet_impact.png';
 function tintedSprite(img,color){
@@ -125,7 +127,7 @@ function resizeCanvas(){
   W=vw/viewScale;
   GY=H-60;
   viewX=0;viewY=0;
-  viewDpr=Math.min(window.devicePixelRatio||1,2);
+  viewDpr=Math.min(window.devicePixelRatio||1,LOW_POWER_MODE?1:1.5);
   cv.style.width=vw+'px';cv.style.height=vh+'px';
   cv.width=Math.max(1,Math.round(vw*viewDpr));
   cv.height=Math.max(1,Math.round(vh*viewDpr));
@@ -368,12 +370,12 @@ function pick(i){if(!Number.isInteger(i)||!offer[i])return;if(coopMode){if(scene
 function nearest(x,y,mx=1e9){let b=null,bd=mx;for(const e of E)if(!e.dead){const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}
 function summonSidePosition(p,i,spacing=34,base=58){const side=i%2===0?-1:1,rank=Math.floor(i/2);return{x:clamp(p.x+side*(base+rank*spacing),28,W-28),y:p.y-18-(rank%2)*16,side,rank}}
 function pb(x,y,a,d,sp,o={}){  sp*=S.projSpeed||1;
-  if(B.length>700)return;
+  if(B.length>300)return;
   const cr=Math.random()<S.crit;d*=cr?S.cm:1;if(P.hp/P.max<.4)d*=1+S.low;
   const equipped=ABYS_PROFILE.equippedEffects,visualEffect=['shot_electric','shot_shadow','shot_arcane'].find(id=>equipped.includes(id))||'';
   B.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,pi:S.pierce,bn:S.bounce,l:1.6,h:new Set(),cr,sp:o.sp,visualEffect,storeEffect:!!visualEffect});
 }
-function fx(x,y,col,n=8,sp=160){if(!SETTINGS.particles)return;for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(30,sp);FX.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.7),c:col})}}
+function fx(x,y,col,n=8,sp=160){if(!SETTINGS.particles)return;const count=Math.min(n,LOW_POWER_MODE?4:7,Math.max(0,(LOW_POWER_MODE?150:210)-FX.length));for(let i=0;i<count;i++){const a=rnd(0,6.28),v=rnd(30,sp);FX.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.7),c:col})}}
 function ring(x,y,mr,col){FX.push({ring:1,x,y,r:10,mr,l:.35,c:col})}
 function hurtE(e,d,dot,cr){
   e.hp-=d;
@@ -642,7 +644,7 @@ function update(dt){
       }
     }else hitE(e,b);if(!b.soulTwin)FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.soul?'#8d62c8':'#8deaff',style:ABYS_PROFILE.equippedEffects.includes('impact_ring')?'ring':ABYS_PROFILE.equippedEffects.includes('impact_spark')?'spark':'burst'});if(b.pi>0)b.pi--;else{b.dead=1;break}}
   }
-  B=B.filter(b=>!b.dead);
+  B=B.filter(b=>!b.dead);if(B.length>300)B.splice(0,B.length-300);
   // inimigos
   for(const e of E){
     if(e.dead)continue;
@@ -809,7 +811,7 @@ function update(dt){
     if(Math.hypot(b.x-hitTarget.x,b.y-(hitTarget.y-16))<b.r+12){b.dead=1;FX.push({impact:1,x:b.x,y:b.y,l:.24,c:b.c||'#ff5b70'});const oldHp=hitTarget.hp;hurt(b.d||18,hitTarget);if(b.sealRegen&&hitTarget.hp<oldHp){hitTarget.regenSealed=1;ring(hitTarget.x,hitTarget.y-20,62,'#8d55b8');FX.push({x:hitTarget.x,y:hitTarget.y-28,l:.7,c:'#24152f',r:25,ring:1});TX.push({x:hitTarget.x,y:hitTarget.y-62,t:1.4,s:'REGENERAÇÃO BLOQUEADA',c:'#c49bff'})}}
     if(b.x<-30||b.x>W+30||b.y>GY+20||b.y<-50)b.dead=1;
   }
-  EB=EB.filter(b=>!b.dead);
+  EB=EB.filter(b=>!b.dead);if(EB.length>140)EB.splice(0,EB.length-140);
   // ondas
   spT-=dt;if(spT<=0&&Q.length&&E.length<(coopMode?68:28)){const q=Q.shift();mk(q.t,q.e,q.kind||1);spT=Math.max(.35,.95-wave*.018)}
   if(!Q.length&&!E.length&&wt<0){scene='cards';offer=roll(wave%10==0?4:3);coopPicks={host:null,guest:null};if(!P.regenSealed)P.hp=Math.min(P.max,P.hp+P.max*.15);if(P2&&!P2.regenSealed)P2.hp=Math.min(P2.max,P2.hp+P2.max*.15);B=[];EB=[]}
@@ -881,7 +883,7 @@ function update(dt){
   f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.985;f.vy*=.985;
  }
 }else if(f.vortex){const suction=Math.max(0,Math.min(1,(f.l-.28)/.72));if(suction>0){for(const e of E){if(e.dead)continue;const dx=f.x-e.x,dy=f.y-e.y,d=Math.hypot(dx,dy)||1;if(d<f.radius){const pull=(260+Math.min(420,(f.radius-d)*.9))*dt*suction;e.x=clamp(e.x+dx/d*pull,24,W-24);e.y=clamp(e.y+dy/d*pull,35,GY-10)}}}else if(!f.burstDone){f.burstDone=true;for(const e of E){if(e.dead)continue;const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1;if(d>f.radius)continue;hurtE(e,40);if(e.dead)continue;const kick=105+Math.min(95,(f.radius-d)*.18);e.x=clamp(f.x+dx/d*kick,24,W-24);e.y=clamp(f.y+dy/d*kick*.72,35,GY-10);e.stun=Math.max(e.stun||0,.5)}snd(170,.42,'sawtooth',.08);shake=Math.max(shake,22)}}if(f.ring){f.r+=(f.mr-f.r)*dt*14}else if(f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=240*dt}
-    else if(!f.ln&&!f.impact&&!f.bossBurst&&!f.vortex&&!f.playerDash&&!f.phantomMissile&&!f.phantomMiniMissile&&!f.familiarSoul&&!f.phantomExplosion&&!f.golemImpact&&!f.golemAirBurst&&!f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);
+    else if(!f.ln&&!f.impact&&!f.bossBurst&&!f.vortex&&!f.playerDash&&!f.phantomMissile&&!f.phantomMiniMissile&&!f.familiarSoul&&!f.phantomExplosion&&!f.golemImpact&&!f.golemAirBurst&&!f.phantomShard){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.l>0);const fxLimit=LOW_POWER_MODE?150:220;if(FX.length>fxLimit)FX.splice(0,FX.length-fxLimit);
   for(const t of TX){t.t-=dt;t.x+=(t.vx||0)*dt;t.y+=(t.vy||-36)*dt;t.vy=Math.min(0,(t.vy||-36)+72*dt);t.pop=Math.max(0,(t.pop||0)-dt*5)}TX=TX.filter(t=>t.t>0);if(scene!=='play')TX.length=0;
 }
 
@@ -1769,7 +1771,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.111';
+const GAME_VERSION='v1.0.112';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1831,7 +1833,7 @@ function draw(){
     if(b.homing){
       // Esfera de fogo sombrio: núcleo negro, borda violeta e partículas que escapam para trás.
       const a=Math.atan2(b.vy,b.vx);X.rotate(a);
-      for(let i=0;i<9;i++){
+      for(let i=0;i<(LOW_POWER_MODE?4:9);i++){
         const k=i/9,drift=Math.sin(tm*8+i*2.4)*3,back=-10-k*15;
         X.globalAlpha=(.48-k*.035)*(.72+.28*Math.sin(tm*10+i));
         X.fillStyle=i%3===0?'#9a78bd':i%2?'#51445f':'#17131f';
