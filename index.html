@@ -59,19 +59,25 @@ function tintedSprite(img,color){
 // bullet.png é uma spritesheet 4x8: 4 quadros de animação para cada uma das 8 direções.
 function projectileShade(hex,factor){const raw=String(hex||'#79dfff').replace('#',''),full=raw.length===3?raw.split('').map(v=>v+v).join(''):raw,n=parseInt(full.slice(0,6),16)||0x79dfff;const r=Math.max(0,Math.min(255,Math.round((n>>16)*factor))),g=Math.max(0,Math.min(255,Math.round(((n>>8)&255)*factor))),b=Math.max(0,Math.min(255,Math.round((n&255)*factor)));return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')}
 function drawPixelMap(map,palette,scale=3,angle=0){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));const h=map.length,w=Math.max(...map.map(row=>row.length)),ox=-Math.floor(w/2),oy=-Math.floor(h/2);for(let y=0;y<h;y++)for(let x=0;x<map[y].length;x++){const color=palette[map[y][x]];if(color){X.fillStyle=color;X.fillRect((ox+x)*scale,(oy+y)*scale,scale,scale)}}X.restore()}
-function drawMagicProjectile(color,size,angle,critical=false,style=0){const d=projectileShade(color,.34),m=projectileShade(color,.68),h=projectileShade(color,1.22),maps=[
-['     ###     ','   ##ccc##   ','  #ccchcc#   ',' #ccchhcc#   ','#ccchhhcc#   ','#ccchwhcc#   ',' #ccchhcc#   ','  #ccchcc#   ','   ##ccc##   ','     ###     ','      #      ','     #d#     ','    ##d##    '],
-['      #      ','     #d#     ','    #dcd#    ','   #dccc#    ','  #dcccc#    ',' #dcccch#    ','#dcccchh#    ',' #dcccch#    ','  #dcccc#    ','   #dccc#    ','    #dcd#    ','     #d#     ','      #      '],
-['      #      ','     #h#     ','    #chc#    ','   #cwhc#    ','  #cchcc#    ',' #cchcc#     ','#cchcc#      ',' #cchcc#     ','  #cchcc#    ','   #cwhc#    ','    #chc#    ','     #h#     ','      #      '],
-['     ###     ','   ##ddd##   ','  #ddcccdd#  ',' #ddccmccdd# ','#ddccmmmccdd#','#ddccmhmccdd#','#ddccmmmccdd#',' #ddccmccdd# ','  #ddcccdd#  ','   ##ddd##   ','     ###     ','      #      ','             '],
-['      #      ','     #d#     ','    #ddd#    ','   #dccc#    ','  #dchcc#    ',' #dchhc#     ','#dchwh#      ',' #dchhc#     ','  #dchcc#    ','   #dccc#    ','    #ddd#    ','     #d#     ','      #      '],
-['      ##     ','     #dd#    ','    #dccc#   ','   #dcccc#   ','  #dcccch#   ',' #dcccchh#   ','#dcccchhh#   ',' #dcccchh#   ','  #dcccch#   ','   #dcccc#   ','    #dccc#   ','     #dd#    ','      ##     '],
-['      #      ','     #d#     ','    #dcd#    ','   #dcccd#   ','  #dccchd#   ',' #dccchhd#   ','#dccchwhd#   ',' #dccchhd#   ','  #dccchd#   ','   #dcccd#   ','    #dcd#    ','     #d#     ','      #      '],
-['      #      ','     #d#     ','    #dcc#    ','   #dccc#    ','  #dccch#    ',' #dccchh#    ','#dccchwh#    ',' #dccchh#    ','  #dccch#    ','   #dccc#    ','    #dcc#    ','     #d#     ','      #      '],
-['             ','             ','#############','##ddddddddd##','#ddcccccccdd#','#ddccchhhcdd#','#ddccchhhcdd#','#ddccchhhcdd#','#ddcccccccdd#','##ddddddddd##','#############','             ','             '],
-['      #      ','     #d#     ','    #dcd#    ','   #dcccd#   ','  #dccchd#   ',' #dccchhd#   ','#dccchwhd#   ',' #dccchhd#   ','  #dccchd#   ','   #dcccd#   ','    #dcd#    ','     #d#     ','      #      '],
-['      #      ','     #d#     ','    #dcc#    ','   #dcccd#   ','  #dccchd#   ',' #dccchhd#   ','#dccchwhd#   ',' #dccchhd#   ','  #dccchd#   ','   #dcccd#   ','    #dcc#    ','     #d#     ','      #      ']];
-const map=maps[Math.max(0,Math.min(maps.length-1,style|0))];drawPixelMap(map,{'#':'#090812',d:d,m:m,c:color,h:h,w:critical?'#fff1ae':'#f5ffff'},Math.max(2,Math.min(4,Math.round(size/9))),angle)}
+function drawMagicProjectile(color,size,angle,critical=false,style=0){
+ const d=projectileShade(color,.28),m=projectileShade(color,.62),h=projectileShade(color,1.3),w=critical?'#fff0a8':'#f4f5ff';
+ const sprites=[
+ ['     ##     ','   ##dd##   ','  #ddccdd#  ',' #ddcchhdd# ','#ddccchhccd#','#ddccchwhcd#','#ddccchhccd#',' #ddcchhdd# ','  #ddccdd#  ','   ##dd##   ','     ##     '],
+ ['      #      ','     #d#     ','    #dcd#    ','   #dcccd#   ','  #dcccch#   ',' #dcccchh#   ','#ddcccchhh#  ',' #dcccchh#   ','  #dcccch#   ','   #dcccd#   ','    #dcd#    ','     #d#     ','      #      '],
+ ['      #      ','     #d#     ','    #dcd#    ','   #dcccd#   ','  #dccchd#   ',' #dccchhd#   ','#dccchwhd#   ',' #dccchhd#   ','  #dccchd#   ','   #dcccd#   ','    #dcd#    ','     #d#     ','      #      '],
+ ['     ####    ','   ##dddd#   ','  #ddccdd#   ',' #ddcccch#   ','#ddccchhh#   ',' #ddcchhh#   ','  #ddchhh#   ','   #ddhhh#   ','    ##hh#    ','      ##     '],
+ ['      ##     ','    ##dd#    ','   #ddcc#    ','  #ddcch#    ',' #ddccch#    ','#ddccchh#    ',' #ddccch#    ','  #ddcch#    ','   #ddcc#    ','    ##dd#    ','      ##     '],
+ ['       ##    ','     ##dd#   ','   ##ddcc#   ',' ##ddccch#   ','#ddccchhh#   ',' ##ddccch#   ','   ##ddcc#   ','     ##dd#   ','       ##    '],
+ ['      ##      ','     #dd#     ','    #dccc#    ','   #dcccc#    ','  #dcccch#    ',' #dcccchhh#   ','#ddcccchhhh#  ',' #dcccchhh#   ','  #dcccch#    ','   #dcccc#    ','    #dccc#    ','     #dd#     ','      ##      '],
+ ['     #        ','    #d#       ','   #dcc#      ','  #dccch#     ',' #dccchh#     ','#ddccchhh#    ',' #dccchh#     ','  #dccch#     ','   #dcc#      ','    #d#       ','     #        '],
+ ['             ','             ','#############','##ddddddddd##','#ddcccccccdd#','#ddccchhhcdd#','#ddccchhhcdd#','#ddccchhhcdd#','#ddcccccccdd#','##ddddddddd##','#############','             ','             '],
+ ['      ##      ','     #dd#     ','    #d##d#    ','   #dd##dd#   ','  #d##cc##d#  ',' #dd#cchh#dd# ','#dd##ccww##dd#',' #dd#cchh#dd# ','  #d##cc##d#  ','   #dd##dd#   ','    #d##d#    ','     #dd#     ','      ##      '],
+ ['     ##      ','   ##dd##    ','  #ddccdd#   ',' #ddcchhdd#  ','#ddccchhhdd# ',' #ddcchhdd#  ','  #ddccdd#   ','   ##dd##    ','     ##      ']
+ ];
+ const map=sprites[Math.max(0,Math.min(sprites.length-1,style|0))];
+ drawPixelMap(map,{'#':'#080812',d:d,m:m,c:color,h:h,w:w},Math.max(2,Math.min(4,Math.round(size/10))),angle);
+ if(critical){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));X.fillStyle=w;X.fillRect(9,-3,3,3);X.fillRect(-12,6,3,3);X.restore()}
+}
 function drawPixelFlameProjectile(color,size,angle){const map=['       ##      ','      #dd#     ','     #dmm#     ','    #dmmm#     ','   #dmmmc#     ','  #dmmccc#     ',' #dmmccch#     ','#ddmccchh#     ',' #dmmccch#     ','  #dmmccc#     ','   #dmmmc#     ','    #dmmm#     ','     #dd#      ','      ##       '];drawPixelMap(map,{'#':'#100b12',d:projectileShade(color,.34),m:projectileShade(color,.68),c:color,h:projectileShade(color,1.25)},Math.max(2,Math.min(4,Math.round(size/10))),angle)}
 function drawPixelSoulProjectile(){const map=['     ##     ','   ##dd##   ','  #ddccdd#  ',' #ddcwwcdd# ','#ddccwwccdd#','#dccwwwwccd#','#ddccwwccdd#',' #ddcwwcdd# ','  #ddccdd#  ','   ##dd##   ','     ##     '];drawPixelMap(map,{'#':'#090811',d:'#292438',c:'#625477',w:'#d9c7ff'},2,0)}
 function drawMagePixelProjectile(color,angle,critical=false){const map=['      ##      ','     #dd#     ','    #dmm#     ','   #dmmmc#    ','  #dmmccmc#   ',' #dmmccchmc#  ','#ddmmcchhhmc# ',' #dmmccchmc#  ','  #dmmccmc#   ','   #dmmmc#    ','    #dmm#     ','     #dd#     ','      ##      '];drawPixelMap(map,{'#':'#080713',d:projectileShade(color,.32),m:projectileShade(color,.7),c:color,h:projectileShade(color,1.28)},3,angle);if(critical){X.save();X.rotate(Math.round(angle/(Math.PI/4))*(Math.PI/4));X.fillStyle='#fff2b0';X.fillRect(9,-3,3,3);X.fillRect(-12,6,3,3);X.restore()}}
@@ -605,8 +611,7 @@ function update(dt){
               shake=Math.max(shake,ph2?13:9);
               // Impacto local com ondas rasteiras: não existe mais dano global.
               // O jogador pode saltar por cima das ondas enquanto elas atravessam a arena.
-              ring(e.x,GY-4,Math.min(150,W*.22),'#ffb347');
-              fx(e.x,GY-8,'#ffcf72',22,Math.min(180,W*.2));
+              FX.push({titanImpact:1,x:e.x,y:GY-5,l:.72,life:.72,phase:ph2?2:1});
               snd(82,.24,'sawtooth',.055);
               const waveCount=ph2?2:1;
               for(let lane=0;lane<waveCount;lane++){
@@ -1409,7 +1414,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.72';
+const GAME_VERSION='v1.0.73';
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1631,7 +1636,8 @@ function draw(){
       for(let yy=-outer;yy<=outer;yy++)for(let xx=-outer;xx<=outer;xx++){const d=Math.max(Math.abs(xx),Math.abs(yy));if(d<=outer&&d>=inner&&(xx+yy)%2===0)X.fillRect(xx*cell,yy*cell,cell,cell)}
       X.fillStyle='#ae79ed';for(let k=0;k<16;k++){const a=k*Math.PI/8,dist=outer*cell*(.62+(k%3)*.09),xx=Math.round(Math.cos(a)*dist/cell)*cell,yy=Math.round(Math.sin(a)*dist/cell)*cell;X.fillRect(xx-3,yy-3,6,6)}
       X.fillStyle='#f1dcff';X.fillRect(-12,-12,24,24);X.fillRect(-18,-6,36,12);X.fillRect(-6,-18,12,36);
-      X.fillStyle='#fff';X.fillRect(-6,-6,12,12);X.restore()}else if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;const style=f.style||'burst';if(style==='ring'){X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,7+(1-progress)*19,0,Math.PI*2);X.stroke()}else if(style==='spark'){X.strokeStyle='#b9f7ff';X.lineWidth=2;for(let i=0;i<6;i++){const a=i*Math.PI/3;X.beginPath();X.moveTo(f.x+Math.cos(a)*3,f.y+Math.sin(a)*3);X.lineTo(f.x+Math.cos(a)*(9+(1-progress)*13),f.y+Math.sin(a)*(9+(1-progress)*13));X.stroke()}}else if(impactSprite.complete&&impactSprite.naturalWidth){const size=42*(1+(1-progress)*.3);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,8+(1-progress)*12,0,7);X.stroke()}X.restore()}
+      X.fillStyle='#fff';X.fillRect(-6,-6,12,12);X.restore()}else if(f.titanImpact){X.save();const t=1-clamp(f.l/(f.life||.72),0,1),fade=1-t;X.globalAlpha=fade;const px=6,reach=30+t*145;X.fillStyle='#49372f';for(let side of [-1,1]){for(let i=0;i<18;i++){const xx=Math.round((f.x+side*(8+i*8))/px)*px,yy=GY-5-(i%3)*px;X.fillRect(xx,yy,px,px);if(i%2===0)X.fillRect(xx+side*px,yy-px,px,px)}}X.fillStyle='#b98b62';for(let side of [-1,1])for(let i=0;i<12;i++){const xx=Math.round((f.x+side*(12+i*10+t*22))/px)*px,yy=GY-11-(i%4)*px;X.fillRect(xx,yy,px,px);X.fillRect(xx+side*px,yy+px,px,px)}X.fillStyle='#f4c27b';for(let side of [-1,1]){X.fillRect(Math.round(f.x/px)*px+side*reach,GY-17,px*2,px);X.fillRect(Math.round(f.x/px)*px+side*(reach-12),GY-11,px*2,px)}X.fillStyle='#fff0c2';X.fillRect(Math.round(f.x/px)*px-12,GY-11,24,px);X.fillRect(Math.round(f.x/px)*px-6,GY-17,12,px);X.restore()}
+    else if(f.impact){X.save();const progress=clamp(f.l/.24,0,1);X.globalAlpha=progress;const style=f.style||'burst';if(style==='ring'){X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,7+(1-progress)*19,0,Math.PI*2);X.stroke()}else if(style==='spark'){X.strokeStyle='#b9f7ff';X.lineWidth=2;for(let i=0;i<6;i++){const a=i*Math.PI/3;X.beginPath();X.moveTo(f.x+Math.cos(a)*3,f.y+Math.sin(a)*3);X.lineTo(f.x+Math.cos(a)*(9+(1-progress)*13),f.y+Math.sin(a)*(9+(1-progress)*13));X.stroke()}}else if(impactSprite.complete&&impactSprite.naturalWidth){const size=42*(1+(1-progress)*.3);drawImpactFrame(impactSprite,f.x,f.y,size,f.c||'#8deaff',progress)}else{X.strokeStyle=f.c||'#8deaff';X.lineWidth=3;X.beginPath();X.arc(f.x,f.y,8+(1-progress)*12,0,7);X.stroke()}X.restore()}
     else if(f.ring){X.strokeStyle=f.c;X.globalAlpha=clamp(f.l*3,0,1);X.lineWidth=4;X.beginPath();X.arc(f.x,f.y,f.r,0,7);X.stroke();X.globalAlpha=1}
     else if(f.ln){X.strokeStyle=f.c||'#e8f4ff';X.lineWidth=2;X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.x2,f.y2);X.stroke()}
     else{X.globalAlpha=clamp(f.l*2,0,1);X.fillStyle=f.c;if(f.star){X.fillRect(Math.round(f.x),Math.round(f.y)-3,3,9);X.fillRect(Math.round(f.x)-3,Math.round(f.y),9,3)}else X.fillRect(f.x,f.y,f.pixel?2:3,f.pixel?2:3);X.globalAlpha=1}
