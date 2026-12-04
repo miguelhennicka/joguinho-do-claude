@@ -2,7 +2,7 @@
 
 > Guia completo para conhecer a arena, sobreviver às ondas e entender os sistemas do jogo.
 >
-> **Versão documentada: v1.1.26.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e Chão de pedra em pixel art redesenhado com placas largas e juntas limpas, sem texturas sobrepostas.ndo de ABYSFALL
+> **Versão documentada: v1.1.27.** Atualizado com o novo cenário de partida, movimento do menu 20% mais rápido, tipografia com brilho pulsante, contorno e sombra, escurecimento de 50% e Chão de pedra em pixel art redesenhado com placas largas e juntas limpas, sem texturas sobrepostas.ndo de ABYSFALL
 
 ABYSFALL é um roguelike de ação ambientado em uma arena celestial sombria. Você controla um serafim que precisa resistir a ondas cada vez mais difíceis, enfrentar chefes e combinar cartas para criar uma estratégia própria.
 
