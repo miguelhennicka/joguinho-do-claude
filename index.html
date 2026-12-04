@@ -1763,7 +1763,7 @@ function drawMenuCity(){
     // mantendo a imagem sempre cobrindo toda a área do menu.
     const motionZoom=1.035+Math.sin(t*1.15)*.012;
     const scale=Math.max(W/iw,H/ih)*motionZoom,dw=iw*scale,dh=ih*scale;
-    const driftX=Math.sin(t*.72)*W*.012;
+    const driftX=Math.sin(t*.58)*W*.02;
     const driftY=Math.cos(t*.58)*H*.009;
     const previousSmoothing=X.imageSmoothingEnabled;
     const previousQuality=X.imageSmoothingQuality;
@@ -1771,7 +1771,7 @@ function drawMenuCity(){
     X.imageSmoothingQuality='high';
     X.drawImage(MENU_BACKGROUND_IMAGE,(W-dw)/2+driftX,(H-dh)/2+driftY,dw,dh);
     // Escurece o cenário em 40% sem alterar a iluminação dos elementos do menu.
-    X.fillStyle='rgba(0,0,0,0.40)';
+    X.fillStyle='rgba(0,0,0,0.60)';
     X.fillRect(0,0,W,H);
     X.imageSmoothingEnabled=previousSmoothing;
     X.imageSmoothingQuality=previousQuality||'low';
@@ -2002,7 +2002,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.16';;
+const GAME_VERSION='v1.1.17';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
