@@ -705,7 +705,7 @@ function update(dt){
     if(e.dead)continue;
     const sl=e.slow>0?e.sf:1;e.slow-=dt;e.fl-=dt;e.oc-=dt;
     if(e.burn>0){e.burn-=dt;hurtE(e,e.bd*dt,true,false,e.burnStats?{stats:e.burnStats,owner:e.burnOwner}:undefined)}
-    if(e.pt>0){e.pt-=dt;const ps=e.poisonStats||S;hurtE(e,e.pois*.85*dt*ps.dmg/10,true,false,e.poisonStats?{stats:ps,owner:e.poisonOwner}:undefined)}else{e.pois=0;e.poisonStats=null;e.poisonOwner=null}
+    if(e.pt>0){e.pt-=dt;const ps=e.poisonStats||S,poisonDamage=e.pois*.85*dt*ps.dmg/10;hurtE(e,poisonDamage,true,false,e.poisonStats?{stats:ps,owner:e.poisonOwner}:undefined);e.poisonTextAccum=(e.poisonTextAccum||0)+poisonDamage;e.poisonTextTimer=(e.poisonTextTimer||0)-dt;if(e.poisonTextTimer<=0&&e.poisonTextAccum>=.5&&SETTINGS.damageNumbers&&scene==='play'){if(TX.length>=14)TX.shift();TX.push({x:e.x+rnd(-5,5),y:Math.max(58,Math.min(GY-105,e.y-e.r-42)),t:.82,life:.82,vy:-58,vx:rnd(-9,9),pop:1,s:Math.max(1,Math.round(e.poisonTextAccum)),g:1});e.poisonTextAccum=0;e.poisonTextTimer=.35}}else{e.pois=0;e.poisonStats=null;e.poisonOwner=null;e.poisonTextAccum=0;e.poisonTextTimer=0}
     if(e.dead)continue;
     if(e.stun>0){e.stun=Math.max(0,e.stun-dt);continue;}
      if(e.t==='boss'&&e.hp<=e.mhp*.5&&!e.guardHalfSpawned){e.guardHalfSpawned=1;spawnBossGuards(e,5)}
@@ -1885,7 +1885,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.0.137';
+const GAME_VERSION='v1.0.138';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -2131,13 +2131,13 @@ else if(f.playerDash){
     X.save();
     const life=clamp(t.t/(t.life||.72),0,1),fade=Math.min(1,life*2.8),pop=1+(t.pop||0)*.12;
     X.globalAlpha=fade;X.translate(t.x,Math.max(58,Math.min(GY-105,t.y)));X.rotate((t.vx||0)*-.0018);X.scale(pop,pop);
-    const critical=!!t.c,label=String(t.s);
+    const critical=!!t.c,poison=!!t.g,label=String(t.s);
     X.font=(critical?'bold 14px ':'normal 12px ')+'CedillaBlock,Saltblackcombat,Arial,sans-serif';
     X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';
-    X.shadowColor=critical?'#ff9d35':'#79cfff';X.shadowBlur=critical?13:8;
-    X.lineWidth=critical?2.5:2;X.strokeStyle='#10101b';X.strokeText(label,0,0);
-    X.fillStyle=critical?'#ffe08a':'#f3f7ff';X.fillText(label,0,0);
-    X.shadowBlur=0;X.fillStyle=critical?'#ffb84d':'#8feaff';
+    X.shadowColor=poison?'#42ff75':critical?'#ff9d35':'#79cfff';X.shadowBlur=poison?14:critical?13:8;
+    X.lineWidth=critical||poison?2.5:2;X.strokeStyle='#10101b';X.strokeText(label,0,0);
+    X.fillStyle=poison?'#65ff83':critical?'#ffe08a':'#f3f7ff';X.fillText(label,0,0);
+    X.shadowBlur=0;X.fillStyle=poison?'#24d957':critical?'#ffb84d':'#8feaff';
     X.fillRect(-label.length*3-4,-2,3,3);X.fillRect(label.length*3+1,2,2,2);
     X.restore();
   }}
