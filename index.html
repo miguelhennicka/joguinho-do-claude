@@ -1926,7 +1926,7 @@ function drawPixelFloor(){
     X.fillStyle='#242338';X.fillRect(x+2,y+2,6,2);
   }
 }
-const GAME_VERSION='v1.1.03';;
+const GAME_VERSION='v1.1.04';;
 const CW=210,CH=270,GAP=24;
 const cardX=i=>(W-(offer.length*CW+(offer.length-1)*GAP))/2+i*(CW+GAP);
 function bar(x,y,w,h,v,col){const ratio=Number.isFinite(v)?clamp(v,0,1):0;X.fillStyle='#0008';X.fillRect(x,y,w,h);X.fillStyle=col;X.fillRect(x,y,w*ratio,h)}
@@ -1949,8 +1949,8 @@ function draw(){
   drawPixelFloor();
   if(scene=='menu'){
      drawMenuCity();
-     const ml=menuLayout(),titleX=ml.panelX,titleSize=Math.min(58,Math.max(34,W*.07));
-     X.save();X.shadowBlur=18;X.shadowColor='#8c6cff';menuText('ABYSFALL',titleX,132,titleSize,'#f4efff','left',800);X.restore();
+     const ml=menuLayout(),titleSize=Math.min(58,Math.max(34,W*.07)),titleFloat=Math.sin(tm*1.35),titleSway=Math.sin(tm*.85),titleX=ml.panelX+titleSway*4,titleY=132+titleFloat*4;
+     X.save();X.translate(titleX,titleY);X.rotate(titleSway*.012);X.shadowBlur=18+Math.sin(tm*1.7)*4;X.shadowColor='#8c6cff';menuText('ABYSFALL',0,0,titleSize,'#f4efff','left',800);X.restore();
      const savedWave=getSavedRunWave(),labels=[savedWave!==null?'CONTINUAR  ·  ONDA '+savedWave:'COMEÇAR  ·  ENTER','NOVA PARTIDA','MODO LIVRE · SEM RANKING','COOP ONLINE · EM DESENVOLVIMENTO','LOJA ABISSAL','RANKING','WIKI DO JOGO','OPÇÕES'],colors=['#9fe3ff','#eeeae1','#bca5ff','#777184','#d9b5ff','#e8e5dc','#d8c18a','#e8e5dc'];
      for(let i=0;i<8;i++){
        const by=ml.ys[i],hover=M.x>=ml.btnX&&M.x<=ml.btnX+ml.btnW&&M.y>=by&&M.y<=by+ml.h;
