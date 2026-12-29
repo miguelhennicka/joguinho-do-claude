@@ -1,0 +1,11 @@
+{
+  "appId": "com.miguelhennicka.abysfall",
+  "appName": "ABYSFALL",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
