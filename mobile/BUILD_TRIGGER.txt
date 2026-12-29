@@ -1,0 +1,1 @@
+Trigger Android APK rebuild with Java 21 configuration.
